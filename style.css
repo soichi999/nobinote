@@ -926,6 +926,11 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .mq-form{text-align:center;font-size:1.1rem;margin:0}
 .mq-form.key{border:1.5px solid var(--ok-line);background:var(--ok-soft)}
 .mq-form.mine{border:1.5px dashed var(--err-line);background:var(--err-soft)}
+/* 答えの形の分数：分子・分母の枠と分数の線が重ならないよう、分子を上・分母を下にずらし、線を太く・枠より少し長くする */
+.mq-form .mfrac>.vlist-t>.vlist-r>.vlist>span:first-child{transform:translateY(.24em)}
+.mq-form .mfrac>.vlist-t>.vlist-r>.vlist>span:last-child{transform:translateY(-.24em)}
+.mq-form .mfrac .frac-line{border-bottom-width:.09em!important;width:calc(100% + .5em);margin-left:-.25em;border-color:var(--navy)}
+.mq-form:has(.mfrac){padding-block:.9rem}
 .mq-marks{margin-top:.8rem;gap:.55rem}
 .mq-marks .mark-row{align-items:flex-start}
 .mq-marks .mark-label{min-width:2.2rem;height:44px;display:flex;align-items:center;justify-content:center;font-size:.95rem;padding:0 .2rem}
@@ -933,6 +938,9 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .mq-marks .bubble{width:auto;height:44px;max-width:none;aspect-ratio:auto;min-width:0;border-radius:var(--r-md);font-size:1.05rem}
 .mq-check{display:block;width:100%;margin-top:1rem;min-height:48px}
 .mq-check:disabled{background:var(--blue-line);color:var(--muted);box-shadow:none;cursor:default;filter:none}
+/* パス：答え合わせの下に控えめに（押しまちがえにくいよう少し離す） */
+button.outline.mq-pass{display:block;width:100%;margin-top:.7rem;min-height:44px;font-size:.9rem;color:var(--muted);border-color:var(--line)}
+.vx-result.pass{background:var(--input-bg);border-color:var(--line);color:var(--muted)}
 .mq-card{border:1px solid var(--line);border-radius:var(--r-lg);padding:.8rem .9rem}
 .mq-miss{display:inline-flex;gap:.3rem;align-items:baseline;margin-right:.9rem;white-space:nowrap}
 .mq-miss s{color:var(--err)}.mq-miss b{color:var(--ok)}
@@ -1200,3 +1208,33 @@ header .who{min-width:0}
 /* 保護者：レベルは見るだけ（押せるように見せない） */
 .mc-lv:disabled{cursor:default;box-shadow:none}
 .mc-lv:disabled:not(.on){opacity:.5;background:transparent;border-style:dashed}
+
+/* 毎日の学習：点と矢印でカードを送る（パソコンのマウスでも動かせる） */
+.daily-dots{align-items:center;gap:.3rem}
+.dd-dot{width:.55rem;height:.55rem;min-height:0;padding:0;border:0;border-radius:50%;background:var(--line);cursor:pointer}
+.dd-dot.done{background:var(--ok-mid)}
+.dd-dot.on{background:var(--blue);width:1.2rem;border-radius:var(--r-pill)}
+.dd-arrow{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:1.2rem;line-height:1;font-weight:800;margin:0 .3rem}
+.dd-arrow:disabled{opacity:.35;cursor:default}
+@media (hover:none){ .dd-arrow{display:none} }
+.daily-dots i{display:none}
+.vc-hw{margin:-.3rem 0 .6rem;font-size:.8rem;font-weight:800;color:var(--warn);background:var(--warn-soft);border-radius:var(--r-pill);padding:.15rem .6rem;display:inline-block}
+.vocab-card.flash{animation:flash 1.6s ease}
+/* 宿題カード：期限は「12/3（木）明日まで」、進み具合は横棒、番号や日ごとの記録はたたむ */
+.item .date.due small{margin-left:.35rem;font-weight:800}
+.item .date.due.soon{background:var(--warn-soft);color:var(--warn)}
+.item .date.due.late{background:var(--err-soft);color:var(--err)}
+.hw-bar{display:flex;align-items:center;gap:.6rem;margin:.6rem 0 .2rem}
+.hw-bar-track{flex:1;height:8px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.hw-bar-track div{height:100%;border-radius:var(--r-pill);background:var(--blue)}
+.hw-bar.full .hw-bar-track div{background:var(--ok-mid)}
+.hw-bar span{flex:none;font-size:.85rem;font-weight:800;color:var(--navy)}
+.hw-open{margin-top:.3rem}
+.hw-open summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--blue);padding:.35rem 0;list-style:none}
+.hw-open summary::-webkit-details-marker{display:none}
+.hw-open summary::before{content:"›";display:inline-block;margin-right:.35rem;transition:transform .15s}
+.hw-open[open] summary::before{transform:rotate(90deg)}
+.hw-quota b.ok{color:var(--ok)}.hw-quota b.todo{color:var(--warn)}
+.hw-goto{margin:.3rem 0 0}
+.text-link{background:none;border:0;padding:.3rem 0;min-height:0;color:var(--blue);font-weight:800;font-size:.9rem;cursor:pointer}
+.daily-rail{position:relative}
