@@ -1350,3 +1350,14 @@ button.board-top .bt-label{font-size:.62rem;font-weight:800;line-height:1;letter
 .settings-fold[open] > summary{margin-bottom:.6rem}
 .sf-sec{border-top:1px solid var(--line);padding-top:.9rem;margin-top:.9rem}
 .sf-sec h4{margin:0 0 .5rem;font-size:1rem;color:var(--navy)}
+
+/* ---- 宿題：徹底基礎演習（ノビボードで解く）---- */
+.tt-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.4rem;margin:.2rem 0 .8rem}
+button.tt-chip{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;min-height:44px;padding:.4rem .6rem;
+  text-align:left;border:1px solid var(--blue-line);border-radius:var(--r-md);background:#fff;color:var(--fg);font-weight:400}
+button.tt-chip b{font-size:.85rem}
+button.tt-chip small{font-size:.7rem;color:var(--muted);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+button.tt-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+button.tt-chip.on small{color:#fff}
+.tt-pick .tt-all{grid-column:1/-1;justify-self:start}
+.tt-grid{grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr))}

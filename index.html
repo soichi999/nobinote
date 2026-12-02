@@ -305,6 +305,7 @@
           <optgroup label="ふつうの宿題">
             <option value="tf">完了・未完了</option>
             <option value="count">単位ごとにチェック（p.12〜15 など）</option>
+            <option value="tettei">徹底基礎演習（ノビボードで解く）</option>
           </optgroup>
           <optgroup label="毎日の英語（期間中、毎日）">
             <option value="daily-vocab">毎日の英単語</option>
@@ -337,6 +338,21 @@
           </select>
         </label>
         <label id="h-unit-custom-wrap" hidden>単位名<input type="text" id="h-unit-custom" placeholder="例：セクション"></label>
+      </div>
+      <!-- 徹底基礎演習：教材と単元を選び、出す問題を押して選ぶ（ノビボードの解説データから一覧を作る） -->
+      <div id="h-tt" hidden>
+        <div class="grid">
+          <label>教材
+            <select id="h-tt-src">
+              <option value="1a">数学ⅠA</option>
+              <option value="2b">数学ⅡB</option>
+              <option value="3c">数学ⅢC</option>
+            </select>
+          </label>
+          <label>単元<select id="h-tt-unit"></select></label>
+        </div>
+        <p class="hint left" id="h-tt-msg"></p>
+        <div class="tt-pick" id="h-tt-probs"></div>
       </div>
       <div class="grid" id="h-count-numbers" hidden>
         <label>開始<input type="number" id="h-count-from" min="1" value="1"></label>

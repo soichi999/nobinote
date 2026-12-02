@@ -90,6 +90,8 @@ $("h-type").addEventListener("change", () => {
   $("h-daily-range").hidden = !daily;
   $("h-start-wrap").hidden = !daily;
   $("h-pdf-wrap").hidden = !!daily;
+  $("h-tt").hidden = ty !== "tettei";
+  if (ty === "tettei") { $("h-subject").value = "math"; ttFillForm(true); } else ttSel.clear();
   if (daily) {
     if (!$("h-start").value) hwSetWeek();
     $("h-subject").value = daily.subject;
@@ -398,6 +400,84 @@ function hwDays(r) {
 }
 // 毎日の数（quota）：その日に終えた数（days[日付].total）が quota 以上で、直しまでやり切った日を1日分とする
 const hwQuota = (r) => Number(r.quota) || 0;
+
+/* ---------- 徹底基礎演習の宿題（ノビボードで解く） ----------
+   問題の一覧はノビボードの解説データ（kaisetsu/<教材>.json の items：A1, C3 …）から作る。
+   宿題には tpl（教材）と probs（問題ID）を入れ、終わった問題は cleared に入れる。
+   「ノビボードで解く」で ?hw=<教材>:<問題ID,…> をつけて開くと、ノビボードがその問題のページと解説を出す */
+const TT_NAME = { "1a": "ⅠA", "2b": "ⅡB", "3c": "ⅢC" };
+const ttData = {}, ttLoading = {};
+function ttLoad(src) {
+  if (ttData[src]) return Promise.resolve(ttData[src]);
+  return ttLoading[src] ??= fetch(`${BOARD_URL}kaisetsu/${src}.json`, { cache: "no-cache" })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => d?.items ? (ttData[src] = Object.entries(d.items).map(([id, v]) => ({ id, unit: id.match(/^[A-Z]+/)?.[0] ?? "", no: id.replace(/^[A-Z]+/, ""), s: v.s ?? "" }))) : null)
+    .catch(() => null).finally(() => { delete ttLoading[src]; });
+}
+const ttLabel = (id) => id.replace(/^([A-Z]+)(\d+)$/, "$1問$2");
+// 「C問3〜5」「C問3・D問1」のように短く
+function ttRangeText(ids) {
+  const parts = [];
+  for (const id of ids) {
+    const m = id.match(/^([A-Z]+)(\d+)$/), last = parts[parts.length - 1];
+    if (m && last && last.u === m[1] && last.to + 1 === Number(m[2])) last.to++;
+    else parts.push(m ? { u: m[1], from: Number(m[2]), to: Number(m[2]) } : { raw: id });
+  }
+  return parts.map(p => p.raw ?? `${p.u}問${p.from}${p.to > p.from ? `〜${p.to}` : ""}`).join("・");
+}
+const ttCleared = (r) => (r.cleared ?? []).filter(id => (r.probs ?? []).includes(id));
+let ttSel = new Set();
+async function ttFillForm(keepUnit) {
+  const src = $("h-tt-src").value, list = await ttLoad(src);
+  if ($("h-tt-src").value !== src || $("h-type").value !== "tettei") return;
+  if (!list) {
+    $("h-tt-unit").innerHTML = ""; $("h-tt-probs").innerHTML = "";
+    $("h-tt-msg").textContent = `数学${TT_NAME[src]}の問題は、ノビボードでまだ準備中です。`;
+    return;
+  }
+  const units = [...new Set(list.map(x => x.unit))];
+  const want = keepUnit && units.includes($("h-tt-unit").value) ? $("h-tt-unit").value : [...ttSel][0]?.match(/^[A-Z]+/)?.[0];
+  $("h-tt-unit").innerHTML = units.map(u => `<option value="${u}">${u}（${list.filter(x => x.unit === u).length}問）</option>`).join("");
+  $("h-tt-unit").value = units.includes(want) ? want : units[0];
+  ttRenderProbs();
+}
+function ttRenderProbs() {
+  const src = $("h-tt-src").value, list = ttData[src] ?? [], u = $("h-tt-unit").value;
+  const inUnit = list.filter(x => x.unit === u), all = inUnit.length && inUnit.every(x => ttSel.has(x.id));
+  $("h-tt-probs").innerHTML = inUnit.map(x => `<button type="button" class="tt-chip${ttSel.has(x.id) ? " on" : ""}" data-tt-pick="${esc(x.id)}" aria-pressed="${ttSel.has(x.id)}"><b>問${esc(x.no)}</b><small>${esc(x.s.replace(/\$/g, ""))}</small></button>`).join("")
+    + (inUnit.length ? `<button type="button" class="small outline tt-all" data-tt-all>${all ? "この単元を外す" : "この単元を全部"}</button>` : "");
+  const ids = list.filter(x => ttSel.has(x.id)).map(x => x.id);
+  $("h-tt-msg").textContent = ids.length ? `選んだ問題：${ttRangeText(ids)}（${ids.length}問）` : "出す問題を押して選んでください（ほかの単元もまぜられます）";
+  const tt = $("h-title").value.trim();
+  if (!tt || tt.startsWith("徹底基礎演習")) $("h-title").value = ids.length ? `徹底基礎演習${TT_NAME[src]} ${ttRangeText(ids)}` : "";
+}
+$("h-tt-src").addEventListener("change", () => { ttSel.clear(); ttFillForm(false); });
+$("h-tt-unit").addEventListener("change", ttRenderProbs);
+$("h-tt-probs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tt-pick]"), all = e.target.closest("[data-tt-all]");
+  if (b) ttSel.has(b.dataset.ttPick) ? ttSel.delete(b.dataset.ttPick) : ttSel.add(b.dataset.ttPick);
+  else if (all) {
+    const inUnit = (ttData[$("h-tt-src").value] ?? []).filter(x => x.unit === $("h-tt-unit").value).map(x => x.id);
+    const on = inUnit.every(id => ttSel.has(id));
+    inUnit.forEach(id => on ? ttSel.delete(id) : ttSel.add(id));
+  } else return;
+  ttRenderProbs();
+});
+function ttBoardURL(r) {
+  return `${BOARD_URL}?s=${encodeURIComponent(currentSid)}&role=${role === "tutor" ? "teacher" : "student"}&hw=${encodeURIComponent(`${r.tpl}:${(r.probs ?? []).join(",")}`)}`;
+}
+function ttHomeworkHTML(r) {
+  const probs = r.probs ?? [], done = ttCleared(r);
+  return `${hwBarHTML(hwProgress(r), `${done.length} / ${probs.length}問`)}
+    ${role === "parent" ? "" : `<div class="actions"><button type="button" class="${role === "student" && done.length < probs.length ? "primary" : "small outline"}" data-tt-board="${esc(r.id)}">${role === "tutor" ? "ノビボードで見る" : done.length ? "ノビボードで続ける" : "ノビボードで解く"}</button></div>`}
+    <details class="hw-open" data-hw-open="${esc(r.id)}"${hwOpenSet.has(r.id) ? " open" : ""}><summary>${role === "student" ? "終わった問題にチェックする" : "問題ごとの記録を見る"}</summary>
+    <div class="page-grid tt-grid">${probs.map(id => {
+      const on = done.includes(id);
+      return role === "student"
+        ? `<button type="button" class="page-chip${on ? " on" : ""}" data-tt-toggle="${esc(r.id)}" data-prob="${esc(id)}">${esc(ttLabel(id))}</button>`
+        : `<span class="page-chip${on ? " on" : ""} readonly">${esc(ttLabel(id))}</span>`;
+    }).join("")}</div></details>`;
+}
 const hwDayOk = (r, day) => !!day?.done && (day.units ?? day.total ?? 0) >= hwQuota(r);
 const hwDailyDone = (r) => { const days = DAILY_HW[r.type].days() ?? {}; return hwDays(r).filter(d => hwDayOk(r, days[d])); };
 // 今日が期間に入っている「毎日の○○」の宿題のうち、いちばん多い毎日の数（なければ null）。今日の問題数に使う
@@ -411,6 +491,7 @@ function hwCounts(r) {
 }
 function hwProgress(r) {
   if (DAILY_HW[r.type]) { const n = hwDays(r).length; return n ? Math.round(hwDailyDone(r).length / n * 100) : 0; }
+  if (r.type === "tettei") { const n = (r.probs ?? []).length; return n ? Math.round(ttCleared(r).length / n * 100) : 0; }
   if (r.type === "count") {
     const counts = hwCounts(r);
     const cleared = (r.clearedCounts ?? []).length;
@@ -433,6 +514,7 @@ function hwBadge(r) {
   if (DAILY_HW[r.type]) {
     return `<span class="badge${pct >= 100 ? " done" : ""}">${hwDailyDone(r).length}/${hwDays(r).length}日</span>${pct >= 100 ? "" : soonTag}`;
   }
+  if (r.type === "tettei") return `<span class="badge${pct >= 100 ? " done" : ""}">${ttCleared(r).length}/${(r.probs ?? []).length}問</span>`;
   if (r.type === "count") {
     const cleared = (r.clearedCounts ?? []).length, total = hwCounts(r).length;
     return `<span class="badge${pct >= 100 ? " done" : ""}">${cleared}/${total}${esc(r.unit ?? "")}</span>${pct >= 100 ? "" : soonTag}`;
@@ -582,7 +664,7 @@ function homeworkItemHTML(r) {
       <h4>${subjectChip(r.subject)} ${esc(r.title)}</h4>
       ${r.detail ? `<p>${esc(r.detail)}</p>` : ""}
       ${r.question ? `<p class="label">生徒からの質問</p><p>${esc(r.question)}</p>` : ""}
-      ${DAILY_HW[r.type] ? hwDailyHTML(r) : r.type === "count" ? `
+      ${DAILY_HW[r.type] ? hwDailyHTML(r) : r.type === "tettei" ? ttHomeworkHTML(r) : r.type === "count" ? `
         ${hwBarHTML(hwProgress(r), `${(r.clearedCounts ?? []).length} / ${hwCounts(r).length}${esc(r.unit ?? "")}`)}
         <details class="hw-open" data-hw-open="${esc(r.id)}"${hwOpenSet.has(r.id) ? " open" : ""}><summary>${role === "student" ? "終わった番号にチェックする" : "番号ごとの記録を見る"}</summary>
         <div class="page-grid">${hwCounts(r).map(p => {
@@ -647,6 +729,7 @@ function startEditHomework(r) {
     $("h-count-from").value = r.countFrom ?? 1;
     $("h-count-to").value = r.countTo ?? 10;
   }
+  if (r.type === "tettei") { $("h-tt-src").value = r.tpl ?? "1a"; ttSel = new Set(r.probs ?? []); ttFillForm(false); }
   $("h-start").value = r.startDate ?? "";
   if (DAILY_HW[r.type]) { $("h-quota").value = r.quota ?? DAILY_HW[r.type].quota; $("h-quota-unit").textContent = DAILY_HW[r.type].unit; }
   $("h-detail").value = r.detail ?? "";
@@ -690,6 +773,12 @@ $("hw-form").addEventListener("submit", async (e) => {
     // タイトルが初期値のままなら「毎日の英単語（毎日20語）」のように数を入れる
     if (base.title === DAILY_HW[type].title || base.title.startsWith(DAILY_HW[type].title + "（")) base.title = `${DAILY_HW[type].title}（毎日${base.quota}${DAILY_HW[type].unit}）`;
   }
+  if (type === "tettei") {
+    const list = ttData[$("h-tt-src").value] ?? [];
+    base.tpl = $("h-tt-src").value;
+    base.probs = list.filter(x => ttSel.has(x.id)).map(x => x.id);
+    if (!base.probs.length) { alert("出す問題を選んでください。"); return; }
+  }
   if (type === "count") {
     const unit = $("h-unit-select").value === "custom" ? $("h-unit-custom").value.trim() : $("h-unit-select").value;
     base.unit = unit || "回";
@@ -709,6 +798,7 @@ $("hw-form").addEventListener("submit", async (e) => {
     } else {
       base.question = ""; base.createdAt = serverTimestamp(); base.pdfs = newPdfs;
       if (type === "count") base.clearedCounts = []; else base.done = false;
+      if (type === "tettei") base.cleared = [];
       await addDoc(collection(db, "students", currentSid, "homework"), base);
     }
   } catch (err) {
@@ -923,7 +1013,7 @@ function renderTodayCard() {
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate)).forEach(h => {
       const late = h.dueDate < t;
       rows.push(`<li class="td-row due${late ? " late" : ""}"><span class="td-dot"></span>
-        <div class="td-main"><b>${esc(h.title)}</b><small>${late ? "期限切れ" : h.dueDate === t ? "今日まで" : "明日まで"}・宿題${h.type === "count" ? `（${(h.clearedCounts ?? []).length}/${hwCounts(h).length}）` : ""}</small></div>
+        <div class="td-main"><b>${esc(h.title)}</b><small>${late ? "期限切れ" : h.dueDate === t ? "今日まで" : "明日まで"}・宿題${h.type === "count" ? `（${(h.clearedCounts ?? []).length}/${hwCounts(h).length}）` : h.type === "tettei" ? `（${ttCleared(h).length}/${(h.probs ?? []).length}問）` : ""}</small></div>
         <button type="button" class="small outline" data-td-hw="${esc(h.id)}">見る</button></li>`);
     });
   mocks.filter(m => m.status === "started" || (m.status === "assigned" && m.dueDate && m.dueDate <= addDays(t, 2))).forEach(m => {
@@ -1061,12 +1151,15 @@ async function handleHomeworkFeedClick(e) {
   }
   const t = e.target.closest("[data-toggle]"), a = e.target.closest("[data-ask]"), d = e.target.closest("[data-del]");
   const p = e.target.closest("[data-photo]"), pg = e.target.closest("[data-count-toggle]");
+  const ttb = e.target.closest("[data-tt-board]"), ttt = e.target.closest("[data-tt-toggle]");
   const scd = e.target.closest("[data-sc-del]");
   const hwRef = (id) => doc(db, "students", currentSid, "homework", id);
   if (t) await updateDoc(hwRef(t.dataset.toggle), { done: t.dataset.done !== "1", doneAt: serverTimestamp() });
   else if (a) { const q = prompt("先生への質問を入力してください"); if (q) await updateDoc(hwRef(a.dataset.ask), { question: q }); }
   else if (d && confirm("この宿題を削除しますか？")) await deleteDoc(hwRef(d.dataset.del));
   else if (p) document.querySelector(`[data-photo-input="${p.dataset.photo}"]`).click();
+  else if (ttb) { const r = homework.find(h => h.id === ttb.dataset.ttBoard); if (r) openTab(ttBoardURL(r)); }
+  else if (ttt) await updateDoc(hwRef(ttt.dataset.ttToggle), { cleared: ttt.classList.contains("on") ? arrayRemove(ttt.dataset.prob) : arrayUnion(ttt.dataset.prob) });
   else if (pg) {
     const count = Number(pg.dataset.count);
     const op = pg.classList.contains("on") ? arrayRemove(count) : arrayUnion(count);
