@@ -1330,3 +1330,7 @@ button.board-btn{background:var(--card);color:var(--blue);border:1.5px solid var
 .day-done li.english{background:var(--vocab-day,#fef9c3)}.day-done li.math{background:var(--math-day,#dbeafe)}
 .day-done li .ic-check{width:1rem;height:1rem;stroke:var(--ok);flex:none}
 .day-done li small{margin-left:auto;font-weight:700;color:var(--muted);font-size:.8rem}
+/* ノビボードのボタン：アイコンの下に小さく「ボード」と添える（何のボタンかわかるように） */
+button.board-top{width:auto;min-width:46px;height:44px;padding:2px 7px 3px;flex-direction:column;gap:1px;border-radius:12px}
+button.board-top svg{width:19px;height:19px}
+button.board-top .bt-label{font-size:.62rem;font-weight:800;line-height:1;letter-spacing:.02em}
