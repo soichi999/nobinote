@@ -190,6 +190,35 @@ $("student-select").addEventListener("change", e => {
   watchAll();
 });
 
+/* ---------- 毎日の学習：横に並べたカード（今日のこり何個・いま何枚目か） ---------- */
+const dailyCards = () => [...document.querySelectorAll("#daily-rail .vocab-card")].filter(c => !c.hidden && c.offsetParent !== null);
+function updateDailyRail() {
+  const rail = $("daily-rail");
+  if (!rail) return;
+  const cards = [...rail.querySelectorAll(".vocab-card")].filter(c => !c.hidden && !c.hasAttribute("data-locked"));
+  cards.forEach(c => c.classList.toggle("is-done", !!c.querySelector(".vc-gauge.done")));
+  const done = cards.filter(c => c.classList.contains("is-done")).length;
+  $("daily-status").textContent = cards.length > 1 ? (done === cards.length ? `今日の${cards.length}つ 全部完了` : `のこり ${cards.length - done}つ ・ 横にスワイプ`) : "";
+  rail.classList.toggle("single", cards.length <= 1);
+  updateDailyDots();
+}
+function updateDailyDots() {
+  const rail = $("daily-rail"), dots = $("daily-dots");
+  if (!rail || !dots) return;
+  const cards = dailyCards().sort((a, b) => a.offsetLeft - b.offsetLeft);
+  if (cards.length <= 1 || rail.scrollWidth <= rail.clientWidth + 4) { dots.innerHTML = ""; return; }
+  const mid = rail.scrollLeft + rail.clientWidth / 2;
+  let cur = 0; cards.forEach((c, i) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cards[cur].offsetLeft + cards[cur].offsetWidth / 2 - mid)) cur = i; });
+  dots.innerHTML = cards.map((c, i) => `<i class="${i === cur ? "on" : ""}${c.classList.contains("is-done") ? " done" : ""}"></i>`).join("");
+}
+if ($("daily-rail")) {
+  let railTimer = 0;
+  new MutationObserver(() => { clearTimeout(railTimer); railTimer = setTimeout(updateDailyRail, 30); })
+    .observe($("daily-rail"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  $("daily-rail").addEventListener("scroll", () => requestAnimationFrame(updateDailyDots), { passive: true });
+  window.addEventListener("resize", () => requestAnimationFrame(updateDailyDots));
+}
+
 /* ---------- タブ ---------- */
 function scrollTodayIntoView(calendarId) {
   requestAnimationFrame(() => {
@@ -203,6 +232,7 @@ document.querySelectorAll(".tabs button").forEach(btn => {
     document.body.dataset.tab = btn.dataset.tab;
     btn.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (btn.dataset.tab === "calendar") scrollTodayIntoView("calendar");
+    if (btn.dataset.tab === "homework") requestAnimationFrame(updateDailyRail);
     if (btn.dataset.tab === "messages") { markMessagesRead(messages); }
     updateMsgBadge();
   });
@@ -228,7 +258,7 @@ function watchAll() {
   renderTuition(); $("msg-list").innerHTML = "";
   if (!currentSid) return;
   sub("lessons", "date", "desc", rows => { lessons = rows; renderCalendarFeed(); renderCalendars(); });
-  sub("homework", "dueDate", "asc", rows => { homework = rows; renderHomework(); renderCalendarFeed(); renderCalendars(); renderVocabCard(); renderMathCard(); });
+  sub("homework", "dueDate", "asc", rows => { homework = rows; renderHomework(); renderCalendarFeed(); renderCalendars(); renderVocabCard(); renderMathCard(); renderSeriesCards(); });
   sub("tests", "date", "asc", rows => { tests = rows; renderTests(); });
   srWatch();
   sub("messages", "createdAt", "asc", renderMessages);
@@ -272,8 +302,11 @@ function watchAll() {
 /* ---------- 宿題（単位ごとにチェック / 完了・未完了 / 毎日の英単語・数学） ---------- */
 // 毎日の英単語・数学ⅠA を宿題として出す：開始日〜期限の毎日、その日の分をやり切ったら1日分（記録は vocab.days / math.days から自動）
 const DAILY_HW = {
-  "daily-vocab": { subject: "english", title: "毎日の英単語", name: "今日の英単語", unit: "語", quota: 20, days: () => vocab.days, open: () => openVocab() },
-  "daily-math": { subject: "math", title: "毎日の数学ⅠA", name: "今日の数学ⅠA", unit: "問", quota: 5, days: () => math.days, open: () => openMath() },
+  "daily-vocab": { series: "vocab", subject: "english", title: "毎日の英単語", name: "今日の英単語", unit: "語", quota: 20, days: () => vocab.days, open: () => openVocab() },
+  "daily-math": { series: "math-1a", subject: "math", title: "毎日の数学ⅠA", name: "今日の数学ⅠA", unit: "問", quota: 5, days: () => math.days, open: () => openMath() },
+  "daily-en-grammar": { series: "en-grammar", subject: "english", title: "毎日の英文法", name: "今日の英文法", unit: "問", quota: 10, days: () => srState("en-grammar").days, open: () => srOpenView("en-grammar") },
+  "daily-en-interp": { series: "en-interp", subject: "english", title: "毎日の英文解釈", name: "今日の英文解釈", unit: "問", quota: 5, days: () => srState("en-interp").days, open: () => srOpenView("en-interp") },
+  "daily-en-reading": { series: "en-reading", subject: "english", title: "毎日の英語長文", name: "今日の英語長文", unit: "題", quota: 1, days: () => srState("en-reading").days, open: () => srOpenView("en-reading") },
 };
 function hwDays(r) {
   const from = r.startDate || r.dueDate, to = r.dueDate || from, out = [];
@@ -283,7 +316,7 @@ function hwDays(r) {
 }
 // 毎日の数（quota）：その日に終えた数（days[日付].total）が quota 以上で、直しまでやり切った日を1日分とする
 const hwQuota = (r) => Number(r.quota) || 0;
-const hwDayOk = (r, day) => !!day?.done && (day.total ?? 0) >= hwQuota(r);
+const hwDayOk = (r, day) => !!day?.done && (day.units ?? day.total ?? 0) >= hwQuota(r);
 const hwDailyDone = (r) => { const days = DAILY_HW[r.type].days() ?? {}; return hwDays(r).filter(d => hwDayOk(r, days[d])); };
 // 今日が期間に入っている「毎日の○○」の宿題のうち、いちばん多い毎日の数（なければ null）。今日の問題数に使う
 function hwQuotaToday(type) {
@@ -367,9 +400,10 @@ function renderHwTab() {
   const urgent = homework.filter(r => !hwDone(r) && r.dueDate && r.dueDate <= soon).length;
   $("hw-badge").hidden = !urgent || role === "tutor"; $("hw-badge").textContent = urgent;
   const upcoming = homework.filter(r => !hwLate(r)), past = homework.filter(hwLate);
-  const todoN = homework.filter(r => !hwDone(r)).length, lateN = past.filter(r => !hwDone(r)).length;
+  // 下の一覧（締め切り前・締め切り済み）と同じ数え方にする
+  const todoN = upcoming.filter(r => !hwDone(r)).length, lateN = past.filter(r => !hwDone(r)).length;
   $("hw-summary").innerHTML = `
-    <div class="${todoN ? "warn" : "ok"}"><b>${todoN}</b><span>まだの宿題</span></div>
+    <div class="${todoN ? "warn" : "ok"}"><b>${todoN}</b><span>締め切り前でまだ</span></div>
     <div class="${lateN ? "ng" : ""}"><b>${lateN}</b><span>期限切れでまだ</span></div>
     <div class="ok"><b>${homework.filter(hwDone).length}</b><span>できた宿題</span></div>`;
   document.querySelectorAll("[data-hw-view]").forEach(b => b.classList.toggle("active", b.dataset.hwView === hwView));
@@ -492,8 +526,8 @@ function hwDailyHTML(r) {
     <div class="hw-days">${hwDays(r).map(d => {
       const [y, m, dd] = d.split("-").map(Number), day = days[d], ok = hwDayOk(r, day), short = !ok && day?.done;
       const cls = ok ? "done" : short ? "short" : d < t ? "miss" : d === t ? "today" : "";
-      const mark = ok ? ICON_CHECK : short ? `<b>${day.total ?? 0}/${q}</b>` : d < t ? ICON_CROSS : "";
-      return `<span class="hw-day ${cls}" title="${d}${ok ? " できた" : short ? ` ${day.total ?? 0}${dh.unit}（${q}${dh.unit}に足りない）` : ""}"><small>${m}/${dd}(${wk[new Date(y, m - 1, dd).getDay()]})</small>${mark}</span>`;
+      const mark = ok ? ICON_CHECK : short ? `<b>${day.units ?? day.total ?? 0}/${q}</b>` : d < t ? ICON_CROSS : "";
+      return `<span class="hw-day ${cls}" title="${d}${ok ? " できた" : short ? ` ${day.units ?? day.total ?? 0}${dh.unit}（${q}${dh.unit}に足りない）` : ""}"><small>${m}/${dd}(${wk[new Date(y, m - 1, dd).getDay()]})</small>${mark}</span>`;
     }).join("")}</div>
     ${role === "student" && todayIn ? `<div class="actions"><button type="button" class="${todayOk ? "small outline" : "primary"}" data-hw-daily="${esc(r.type)}">${todayOk ? "見直す" : "はじめる"}</button></div>` : ""}`;
 }
@@ -1472,7 +1506,8 @@ function renderMockBanner() {
   if (role === "tutor") { bar.hidden = true; return; }
   const running = mocks.find(m => m.status === "started");
   const soon = addDays(today(), 2);
-  const pending = mocks.filter(m => m.status === "assigned" && !(m.dueDate && m.dueDate <= soon))   // 期限が近いものは「今日やること」に出す
+  // まだ受けていない模試（「今日やること」はカレンダーに出さなくなったので、期限が近いものもここに出す）
+  const pending = mocks.filter(m => m.status === "assigned")
     .sort((a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? ""));
   if (running && role === "student") {
     const def = mockDef(running.mockId);
@@ -1482,10 +1517,12 @@ function renderMockBanner() {
     bar.hidden = false;
   } else {
     bar.hidden = true;
-    // まだ受けていない模試は、カレンダーの「宿題の達成度」の下に赤で目立たせて出す
+    // まだ受けていない模試：ふだんは模試の色、期限が2日以内なら橙、期限切れだけ赤
     if (pending.length) {
-      const def = mockDef(pending[0].mockId);
-      pend.innerHTML = `<span>未受験の模試 ${pending.length}件｜${esc(def?.title ?? "")}（${fmtMD(pending[0].dueDate)}まで）</span>
+      const first = pending[0], def = mockDef(first.mockId), d = first.dueDate;
+      const tone = d && d < today() ? "late" : d && d <= soon ? "soon" : "";
+      pend.className = `mock-banner pending ${tone}`;
+      pend.innerHTML = `<span><b class="mp-tag">${tone === "late" ? "期限切れ" : "未受験の模試"}${pending.length > 1 ? ` ${pending.length}件` : ""}</b>${esc(def?.title ?? "")}${d ? `（${tone === "late" ? `${fmtMD(d)}まで` : d === today() ? "今日まで" : `${fmtMD(d)}まで`}）` : ""}</span>
         <button type="button" class="small" data-go-mock>模試へ</button>`;
       pend.hidden = false;
     }
@@ -2848,6 +2885,8 @@ function finishVocab() {
    解放の記録は生徒のドキュメント students/{sid}.unlocked（配列）。英語3つの記録は students/{sid}/series/{key}。
    流れは英単語と同じ：今日の分 → まちがえた問題は選択肢を並べかえて全部正解するまで → 完了。正解するたびに次の出題をあける */
 const SERIES = [
+  { key: "vocab", subj: "english", short: "英単語", builtin: true },
+  { key: "math-1a", subj: "math", short: "数学ⅠA", builtin: true },
   { key: "en-grammar", subj: "english", short: "英文法", name: "今日の英文法", unit: "問", n: 10 },
   { key: "en-interp", subj: "english", short: "英文解釈", name: "今日の英文解釈", unit: "問", n: 5 },
   { key: "en-reading", subj: "english", short: "英語長文", name: "今日の英語長文", unit: "題", n: 1 },
@@ -2856,11 +2895,21 @@ const SERIES = [
   { key: "math-adv", subj: "math", short: "難関大数学", ext: true },
 ];
 const SERIES_BY = Object.fromEntries(SERIES.map(s => [s.key, s]));
+// 英単語・数学ⅠAは、はじめから解放（先生が「しまう」と students/{sid}.locked に入る）
+const SERIES_DEFAULT_ON = new Set(["vocab", "math-1a"]);
+// 宿題「毎日の○○」の期間中は、先生の設定にかかわらず解放する
+const seriesForced = (key) => { const t = today(); return homework.some(r => DAILY_HW[r.type]?.series === key && hwDays(r).includes(t)); };
+// 毎日の数：宿題の期間中はその数、なければ決まった数
+const srN = (key) => hwQuotaToday(`daily-${key}`) ?? SERIES_BY[key].n;
 const EN_DATA = { "en-grammar": EN_GRAMMAR, "en-interp": EN_INTERP, "en-reading": EN_READING };
 const EN_BY_ID = Object.fromEntries(Object.entries(EN_DATA).map(([k, list]) => [k, Object.fromEntries(list.map(x => [x.id, x]))]));
 const curStudent = () => students.find(s => s.id === currentSid);
 // 今の生徒でそのシリーズが解放されているか（数学の部分もこれを使う）
-const seriesOn = (key) => (curStudent()?.unlocked ?? []).includes(key);
+const seriesOn = (key) => {
+  if (seriesForced(key)) return true;
+  const st = curStudent() ?? {};
+  return SERIES_DEFAULT_ON.has(key) ? !(st.locked ?? []).includes(key) : (st.unlocked ?? []).includes(key);
+};
 const sr = {};          // key → { items, days, today, level }
 let srOpen = null, srTrial = false, srReal = null;
 const srRef = (key) => doc(db, "students", currentSid, "series", key);
@@ -2870,15 +2919,15 @@ const srLevel = (key) => srState(key).level ?? 1;
 const srRefsOf = (key, id) => key === "en-reading" ? EN_BY_ID[key][id].qs.map((_, i) => `${id}:${i}`) : [id];
 const srItemOf = (key, ref) => key === "en-reading" ? ref.split(":")[0] : ref;
 function srPick(key) {
-  const st = srState(key), data = EN_DATA[key], byId = EN_BY_ID[key], n = SERIES_BY[key].n, t = localToday();
+  const st = srState(key), data = EN_DATA[key], byId = EN_BY_ID[key], n = srN(key), t = localToday();
   const due = Object.entries(st.items).filter(([id, w]) => byId[id] && w.due <= t)
     .sort((a, b) => a[1].due.localeCompare(b[1].due) || (a[1].box ?? 0) - (b[1].box ?? 0)).map(([id]) => id);
   const lv = srLevel(key), order = [lv, ...[1, 2, 3].filter(x => x > lv), ...[1, 2, 3].filter(x => x < lv)];
   const fresh = order.flatMap(x => data.filter(d => d.lv === x && !st.items[d.id]).map(d => d.id));
   const reviewN = Math.min(due.length, fresh.length ? Math.max(n === 1 ? 0 : 1, Math.round(n * 0.4)) : n);
   let ids = [...due.slice(0, reviewN), ...fresh.slice(0, n - reviewN)];
-  // 長文は1日1題：復習の時期が来た題があっても、新しい題を優先して日をずらす
-  if (key === "en-reading") ids = fresh.length ? [fresh[0]] : due.slice(0, 1);
+  // 長文：復習の時期が来た題があっても、新しい題を優先する
+  if (key === "en-reading") ids = [...fresh, ...due].slice(0, n);
   if (ids.length < n) ids = [...ids, ...Object.keys(st.items).filter(id => byId[id] && !ids.includes(id)).sort((a, b) => (st.items[a].box ?? 0) - (st.items[b].box ?? 0))].slice(0, n);
   return key === "en-reading" ? ids : shuffle(ids);
 }
@@ -2899,7 +2948,7 @@ function srStreak(key) {
   return n;
 }
 function srWatch() {
-  SERIES.filter(s => !s.ext).forEach(s => {
+  SERIES.filter(s => !s.ext && !s.builtin).forEach(s => {
     unsubs.push(onSnapshot(srRef(s.key), snap => {
       const d = snap.exists() ? snap.data() : {};
       const data = { items: d.items ?? {}, days: d.days ?? {}, today: d.today ?? null, level: d.level ?? null };
@@ -2918,20 +2967,27 @@ function renderSeriesUnlock() {
   if (!box) return;
   if (role !== "tutor" || !currentSid) { box.hidden = true; return; }
   box.hidden = false;
-  const on = curStudent()?.unlocked ?? [];
-  const group = (subj, label) => `<div class="su-row"><span class="su-subj ${subj}">${label}</span><div class="su-chips">${SERIES.filter(s => s.subj === subj).map(s =>
-    `<button type="button" class="su-chip${on.includes(s.key) ? " on" : ""}" data-unlock="${s.key}" aria-pressed="${on.includes(s.key)}">${on.includes(s.key) ? ICON_CHECK : ICON_LOCK}${s.short}</button>`).join("")}</div></div>`;
-  if (!("unlock" in cardMoreOpen)) cardMoreOpen.unlock = !on.length;
-  box.innerHTML = `<details class="su-box" data-more="unlock"${cardMoreOpen.unlock ? " open" : ""}><summary><b>毎日シリーズを解放</b><span>${on.length ? `${on.length}個 解放中` : "英単語・数学ⅠAのほかに出す"}</span></summary>
-    ${group("english", "英語")}${group("math", "数学")}
-    <p class="su-note">解放すると、生徒の「毎日の学習」にカードが出ます。</p></details>`;
+  const n = SERIES.filter(s => seriesOn(s.key)).length;
+  const chip = (s) => {
+    const forced = seriesForced(s.key), on = seriesOn(s.key);
+    return `<button type="button" class="su-chip${on ? " on" : ""}${forced ? " forced" : ""}" data-unlock="${s.key}" aria-pressed="${on}" ${forced ? "disabled" : ""}>${on ? ICON_CHECK : ICON_LOCK}${s.short}${forced ? `<small>宿題中</small>` : ""}</button>`;
+  };
+  const group = (subj, label) => `<div class="su-row"><span class="su-subj ${subj}">${label}</span><div class="su-chips">${SERIES.filter(s => s.subj === subj).map(chip).join("")}</div></div>`;
+  if (!("unlock" in cardMoreOpen)) cardMoreOpen.unlock = false;
+  box.innerHTML = `<details class="su-box" data-more="unlock"${cardMoreOpen.unlock ? " open" : ""}><summary><b>毎日シリーズを解放</b><span>${n}個 解放中</span></summary>
+    ${group("english", "英語")}${group("math", "数学")}</details>`;
 }
 $("series-unlock")?.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-unlock]");
   if (!b || role !== "tutor" || !currentSid) return;
-  const key = b.dataset.unlock, on = (curStudent()?.unlocked ?? []).includes(key);
+  const key = b.dataset.unlock, st = curStudent() ?? {};
+  if (seriesForced(key)) return;
   b.disabled = true;
-  try { await updateDoc(doc(db, "students", currentSid), { unlocked: on ? arrayRemove(key) : arrayUnion(key) }); }
+  // 英単語・数学ⅠAは、はじめから解放（しまうと locked に入る）。ほかは解放すると unlocked に入る
+  const patch = SERIES_DEFAULT_ON.has(key)
+    ? { locked: (st.locked ?? []).includes(key) ? arrayRemove(key) : arrayUnion(key) }
+    : { unlocked: (st.unlocked ?? []).includes(key) ? arrayRemove(key) : arrayUnion(key) };
+  try { await updateDoc(doc(db, "students", currentSid), patch); }
   catch { alert("保存できませんでした。通信を確かめてください。"); b.disabled = false; }
 });
 // 英語3つのカード（英単語カードと同じ形：見出しの横に今日のゲージ・レベル・ボタン・円グラフ・くわしく）
@@ -2940,7 +2996,9 @@ function renderSeriesCards() {
   const host = $("series-cards");
   if (!host) return;
   ["math-2b", "math-3c", "math-adv"].forEach(k => { const el = $(`${k}-card`); if (el && !seriesOn(k)) el.hidden = true; });
-  const keys = SERIES.filter(s => !s.ext && currentSid && seriesOn(s.key)).map(s => s.key);
+  // 英単語・数学ⅠAのカードは、しまっているあいだ data-locked で隠す（カードの描き直しで hidden が戻っても隠れたまま）
+  [["vocab", "vocab-card"], ["math-1a", "math-card"]].forEach(([k, id]) => $(id)?.toggleAttribute("data-locked", !!currentSid && !seriesOn(k)));
+  const keys = SERIES.filter(s => !s.ext && !s.builtin && currentSid && seriesOn(s.key)).map(s => s.key);
   host.innerHTML = keys.map(seriesCardHTML).join("");
 }
 function seriesCardHTML(key) {
@@ -2950,7 +3008,7 @@ function seriesCardHTML(key) {
   const cur = statOf(lv);
   const lvRow = `<div class="mc-levels ${S.subj === "english" ? "vocab" : ""}" role="group" aria-label="レベル">${[1, 2, 3].map(l => { const s = statOf(l);
     return `<button type="button" class="mc-lv${l === lv ? " on" : ""}" data-sr-level="${l}" aria-pressed="${l === lv}" ${role === "parent" ? "disabled" : ""}><b>レベル${l}</b><span>${s.total ? Math.round(s.mastered / s.total * 100) : 0}%</span></button>`; }).join("")}</div>`;
-  const n = td?.refs.length ?? (key === "en-reading" ? 3 : S.n);
+  const n = td?.refs.length ?? (key === "en-reading" ? srN(key) * 3 : srN(key));
   let state, prog = 0, g;
   if (day?.done) { state = "done"; prog = 100; g = "完了"; }
   else if (td?.phase === "review") { state = "review"; prog = 100; g = `復習 あと${td.queue.length}`; }
@@ -3169,7 +3227,8 @@ $("series-body")?.addEventListener("click", async (e) => {
 function srFinish(key) {
   const st = srState(key), td = st.today;
   td.phase = "done";
-  st.days = { ...(st.days ?? {}), [td.date]: { done: true, first: td.refs.filter(r => td.results[r]).length, total: td.refs.length, finishedAt: Date.now() } };
+  // units：宿題の「毎日○題」と比べる数（長文は題、ほかは問）
+  st.days = { ...(st.days ?? {}), [td.date]: { done: true, first: td.refs.filter(r => td.results[r]).length, total: td.refs.length, units: td.ids.length, finishedAt: Date.now() } };
 }
 
 /* ---------- 今日の数学ⅠA：1日5問 → 1問ずつマーク → 答え合わせ → 解答・解説 → まちがえた問題は数値を変えて全部正解するまで ---------- */

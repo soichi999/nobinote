@@ -104,14 +104,18 @@
       <div><h2 class="section-title">宿題</h2></div>
       <button type="button" class="primary tutor-only" hidden data-open-modal="hw-modal">宿題を出す</button>
     </div>
-    <p class="hw-section-label">毎日の学習</p>
+    <div class="daily-head"><p class="hw-section-label">毎日の学習</p><span id="daily-status" class="daily-status"></span></div>
     <div id="series-unlock" class="card series-unlock" hidden></div>
+    <!-- 毎日のカードは横に並べてスワイプ（縦に長くならないように）。今日終わったカードは後ろへ回す -->
+    <div id="daily-rail" class="daily-rail">
     <div id="vocab-card" class="card vocab-card" hidden></div>
     <div id="math-card" class="card vocab-card math-card" hidden></div>
     <div id="series-cards"></div>
     <div id="math-2b-card" class="card vocab-card math-card" hidden></div>
     <div id="math-3c-card" class="card vocab-card math-card" hidden></div>
     <div id="math-adv-card" class="card vocab-card math-card" hidden></div>
+    </div>
+    <div id="daily-dots" class="daily-dots" aria-hidden="true"></div>
     <p class="hw-section-label">宿題</p>
     <div id="hw-summary" class="hw-summary"></div>
     <div class="hw-view" role="tablist" aria-label="並べ方">
@@ -299,6 +303,9 @@
             <option value="count">単位ごとにチェック</option>
             <option value="daily-vocab">毎日の英単語（期間中、毎日）</option>
             <option value="daily-math">毎日の数学ⅠA（期間中、毎日）</option>
+            <option value="daily-en-grammar">毎日の英文法（期間中、毎日）</option>
+            <option value="daily-en-interp">毎日の英文解釈（期間中、毎日）</option>
+            <option value="daily-en-reading">毎日の英語長文（期間中、毎日）</option>
           </select>
         </label>
       </div>

@@ -5,7 +5,7 @@
   --ok-soft:#e9f7f2; --ok-line:#bfe6d8; --err-soft:#fdeeec; --err-line:#f3ccc6; --warn-soft:#fdf4e5; --warn-line:#f0dcb8;
   --ok-mid:#2f9e74; --err-mid:#d9534f; --warn-mid:#e6a23c;   /* グラフ・アニメ・塗りつぶし用の明るめ */
   --c-plan:#7c4dc9; --c-plan-soft:#f3edfc; --c-plan-line:#c9b5ef;
-  --c-mock:#d6336c; --c-mock-soft:var(--c-mock-soft); --c-mock-line:var(--c-mock-line);
+  --c-mock:#d6336c; --c-mock-soft:#fdeef4; --c-mock-line:#f5c2d6;
   --c-vocab:#0f766e; --c-vocab-mid:#2bb3a3; --c-vocab-soft:#e6fffb;
   --input-bg:var(--input-bg); --accent-w:4px;
   --r-sm:6px; --r-md:10px; --r-lg:16px; --r-pill:999px;
@@ -481,8 +481,14 @@ button.big-action{padding:.85rem 1.6rem;font-size:1rem}
   padding:.65rem .9rem;margin-bottom:1rem;font-size:.85rem;font-weight:700;color:var(--navy);box-shadow:var(--shadow)}
 .mock-banner button{background:var(--blue);color:#fff;font-weight:700}
 .mock-banner.running{position:sticky;top:4.2rem;z-index:6;border-left-color:var(--warn);background:var(--warn-soft)}
-.mock-banner.pending{background:var(--err);border-color:var(--err);color:#fff}
-.mock-banner.pending button{background:#fff;color:var(--err);font-weight:800}
+.mock-banner.pending{background:var(--c-mock-soft);border-color:var(--c-mock-line);border-left-color:var(--c-mock);color:var(--navy);box-shadow:none}
+.mock-banner.pending button{background:var(--c-mock);color:#fff;font-weight:800}
+.mock-banner.pending.soon{background:var(--warn-soft);border-color:var(--warn-line,var(--warn-mid));border-left-color:var(--warn)}
+.mock-banner.pending.soon button{background:var(--warn)}
+.mock-banner.pending.late{background:var(--err);border-color:var(--err);color:#fff}
+.mock-banner.pending.late button{background:#fff;color:var(--err)}
+.mp-tag{display:block;font-size:.78rem;font-weight:800;color:var(--c-mock);margin-bottom:.1rem}
+.mock-banner.pending.soon .mp-tag{color:var(--warn)}.mock-banner.pending.late .mp-tag{color:#fff}
 .banner-timer{font-size:1.15rem;color:var(--warn);font-variant-numeric:tabular-nums;margin-left:auto}
 @media (max-width:640px){ .mock-banner.running{top:4.6rem} }
 
@@ -1104,7 +1110,6 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .su-chip .ic-check{width:1rem;height:1rem}
 .su-lock{width:1rem;height:1rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .su-lock .dot{fill:currentColor;stroke:none}
-.su-note{margin:.6rem 0 0;font-size:.8rem;color:var(--muted)}
 #series-cards:empty{display:none}
 .vq-choice.ja{font-size:1rem;line-height:1.5}
 .sr-passage{border:1px solid var(--line);border-radius:var(--r-md);background:#fff;margin-bottom:.9rem}
@@ -1156,3 +1161,21 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .msg-read.read{color:var(--muted)}
 /* タッチの端末：押している間だけ色を変える（押したあとに色が残らない） */
 .vq-choice:active:not(:disabled),.bubble:active:not(:disabled){background:var(--blue-soft);border-color:var(--blue)}
+
+/* 毎日の学習：カードを横に並べてスワイプ。今日終わったカードは後ろへ */
+.daily-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem}
+.daily-status{font-size:.8rem;font-weight:800;color:var(--muted)}
+.daily-rail{display:flex;gap:.7rem;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;
+  margin:0 -1rem;padding:.1rem 1rem .4rem;scroll-padding:0 1rem;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.daily-rail::-webkit-scrollbar{display:none}
+.daily-rail > .vocab-card,.daily-rail #series-cards > .vocab-card{flex:0 0 calc(100% - 2.2rem);max-width:440px;scroll-snap-align:start;margin:0}
+.daily-rail #series-cards{display:contents}
+.daily-rail .is-done{order:2}
+.daily-rail.single > .vocab-card{flex-basis:100%;max-width:none}
+.daily-dots{display:flex;justify-content:center;gap:.35rem;margin:.2rem 0 1rem;min-height:.5rem}
+.daily-dots i{width:.45rem;height:.45rem;border-radius:50%;background:var(--line)}
+.daily-dots i.done{background:var(--ok-mid)}
+.daily-dots i.on{background:var(--blue);width:1.1rem;border-radius:var(--r-pill)}
+.vocab-card[data-locked]{display:none !important}
+.su-chip.forced{border-color:var(--warn-mid);background:var(--warn-soft);color:var(--warn);opacity:1;cursor:default}
+.su-chip small{font-size:.72rem;font-weight:800;margin-left:.15rem;padding:0 .35rem;border-radius:var(--r-pill);background:#fff}
