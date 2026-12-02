@@ -1421,4 +1421,136 @@ add("cplx-prodroots", "cplx", "1の n 乗根の積", 3, (t, F) => {
   };
 });
 
+/* ---------- ⓪①…から選ぶ問題・会話の問題（2026-12-02 追加） ---------- */
+// 数列 r^n のふるまい
+const RN = [[1, 2], [-1, 3], [1, 1], [-1, 1], [2, 1], [3, 2], [-2, 1], [-3, 2], [2, 3], [-3, 4]];
+const rnKind = ([p, q]) => (Math.abs(p) < q ? 0 : p === q ? 1 : p > q ? 3 : 2);
+const RN_CH = ["$0$ に収束する", "$1$ に収束する", "振動する（極限はない）", "正の無限大に発散する"];
+add("lim-rn-choice", "lim", "r の n 乗の極限（選ぶ）", 1, (t, F) => {
+  const a = t.pick(RN), b = t.pick(RN); need(rnKind(a) !== rnKind(b));
+  const rT = ([p, q]) => frT(p, q), why = (r) => [`$|r|<1$ なので $0$ に収束`, `$r=1$ なので、いつも $1$`, `$r\\le -1$ なので、符号が入れかわりながら（$r=-1$ なら $\\pm 1$ をくり返し）振動`, `$r>1$ なので、正の無限大に発散`][rnKind(r)];
+  return {
+    q: `数列 $\\{r^n\\}$ の $n\\to\\infty$ のときの極限について、$r=${rT(a)}$ のときと $r=${rT(b)}$ のときに当てはまるものを、それぞれ選べ。`,
+    choices: RN_CH,
+    form: `$r=${rT(a)}$ のとき ${F.ch(rnKind(a), 4)}、$r=${rT(b)}$ のとき ${F.ch(rnKind(b), 4)}`,
+    steps: [`$r=${rT(a)}$：${why(a)}`, `$r=${rT(b)}$：${why(b)}`],
+    point: `$\\{r^n\\}$ は $|r|<1$ で $0$、$r=1$ で $1$、$r>1$ で正の無限大、$r\\le -1$ で振動。$r=-1$ も収束しないことに注意。`,
+  };
+});
+
+// 増減と凹凸：f'(x) と f''(x) の符号から区間を選ぶ
+const BEND = [
+  { d1: ">", d2: "<", s: "増加して、グラフが上に凸", at: 0 },
+  { d1: "<", d2: "<", s: "減少して、グラフが上に凸", at: 1 },
+  { d1: "<", d2: ">", s: "減少して、グラフが下に凸", at: 2 },
+  { d1: ">", d2: ">", s: "増加して、グラフが下に凸", at: 3 },
+];
+add("diff-bend-choice", "diff", "増減と凹凸の区間（選ぶ）", 2, (t, F) => {
+  const al = t.ri(-3, 1), be = al + 2 * t.ri(1, 2), m = (al + be) / 2, c = t.pick(BEND), k = t.ri(-4, 4);
+  const B = -3 * (al + be), C = 3 * al * be;   // f'(x)=3(x-α)(x-β)、f(x)=x^3+(B/2)x^2+Cx+k
+  need(B % 2 === 0);
+  const IV = [`x<${al}`, `${al}<x<${m}`, `${m}<x<${be}`, `x>${be}`];
+  return {
+    talk: [["太郎", `$f(x)=${poly([1, B / 2, C, k])}$ のグラフが「${c.s}」になるのはどこだろう。`], ["花子", "$f'(x)$ で増減、$f''(x)$ で凹凸がわかるから、2つの符号を両方見ればいいね。"]],
+    q: `$f(x)=${poly([1, B / 2, C, k])}$ について、$f'(x)${c.d1}0$ かつ $f''(x)${c.d2}0$ となる $x$ の範囲を選べ。`,
+    choices: IV.map(x => `$${x}$`),
+    form: `${F.ch(c.at, 4)}`,
+    steps: [
+      `$f'(x)=${poly([3, B, C])}=3${xm(al)}${xm(be)}$。$f'(x)>0$ は $x<${al},\\ x>${be}$、$f'(x)<0$ は $${al}<x<${be}$`,
+      `$f''(x)=${poly([6, B])}$。$f''(x)<0$ は $x<${m}$、$f''(x)>0$ は $x>${m}$（$x=${m}$ が変曲点）`,
+      `両方を満たすのは $${IV[c.at]}$`,
+    ],
+    point: `$f'>0$ で増加、$f''<0$ で上に凸。3次関数では、極値の2点の真ん中が変曲点になる。符号を数直線に並べて重ねると速い。`,
+  };
+});
+
+// x と π−x の対称性を使う定積分
+const SYM = [
+  { f: "\\sin x", I: [2, 1], st: "\\int_0^{\\pi}\\sin x\\,dx=2" },
+  { f: "\\sin^3 x", I: [4, 3], st: "\\int_0^{\\pi}\\sin^3 x\\,dx=\\int_0^{\\pi}(1-\\cos^2 x)\\sin x\\,dx=\\dfrac{4}{3}" },
+  { f: "\\sin x\\cos^2 x", I: [2, 3], st: "\\int_0^{\\pi}\\sin x\\cos^2 x\\,dx=\\left[-\\dfrac{\\cos^3 x}{3}\\right]_0^{\\pi}=\\dfrac{2}{3}" },
+  { f: "\\sin^5 x", I: [16, 15], st: "\\int_0^{\\pi}\\sin^5 x\\,dx=\\int_0^{\\pi}(1-\\cos^2 x)^2\\sin x\\,dx=\\dfrac{16}{15}" },
+];
+add("int-sym-talk", "int", "x と π−x の対称性（会話）", 3, (t, F) => {
+  const s = t.pick(SYM), [N, D] = s.I, ans = red(N, 2 * D);
+  return {
+    talk: [["太郎", `$\\displaystyle\\int_0^{\\pi}x${s.f}\\,dx$ は、$x$ があるから部分積分かな。`], ["花子", "$x$ を $\\pi-x$ におきかえてみたら？ $\\sin(\\pi-x)=\\sin x$ だから、同じ形が出てくるよ。"]],
+    q: `$I=\\displaystyle\\int_0^{\\pi}x${s.f}\\,dx$ を求めよ。`,
+    form: `$I=${F.fr(...ans)}\\pi$`,
+    steps: [
+      `$x=\\pi-u$ とおくと、$\\sin x=\\sin u$${s.f.includes("cos") ? "、$\\cos^2 x=\\cos^2 u$" : ""} なので、$I=\\displaystyle\\int_0^{\\pi}(\\pi-u)${s.f.replace(/x/g, "u")}\\,du$`,
+      `もとの $I$ と足すと $2I=\\pi\\displaystyle\\int_0^{\\pi}${s.f}\\,dx$`,
+      `$\\displaystyle ${s.st}$ より $I=\\dfrac{\\pi}{2}\\times ${frT(N, D)}=${frT(...ans) === "1" ? "" : frT(...ans)}\\pi$`,
+    ],
+    point: `$\\displaystyle\\int_0^{\\pi}xf(\\sin x)\\,dx=\\dfrac{\\pi}{2}\\int_0^{\\pi}f(\\sin x)\\,dx$。$x\\to\\pi-x$ のおきかえで、$x$ を消せる。`,
+  };
+});
+
+// 点 P の存在範囲
+const REGION = [
+  { c: "s+t=1", at: 1, why: "$s+t=1$ なら P は直線 AB 上（$s,\\ t$ に制限がないので直線全体）" },
+  { c: "s+t=1,\\ s\\ge 0,\\ t\\ge 0", at: 0, why: "$s+t=1$ で直線 AB 上、さらに $s,\\ t\\ge 0$ で A と B の間（線分 AB）" },
+  { c: "s+t\\le 1,\\ s\\ge 0,\\ t\\ge 0", at: 2, why: "$s+t=k\\ (0\\le k\\le 1)$ ごとに AB に平行な線分を動くので、三角形 OAB の周と内部" },
+  { c: "0\\le s\\le 1,\\ 0\\le t\\le 1", at: 3, why: "$s,\\ t$ がそれぞれ $0$ から $1$ まで動くので、OA・OB を2辺とする平行四辺形の周と内部" },
+];
+add("vec-region-choice", "vec", "点の存在範囲（選ぶ）", 1, (t, F) => {
+  const [a, b] = t.shuffle(REGION);
+  return {
+    q: `三角形 OAB で、$\\overrightarrow{\\mathrm{OP}}=s\\overrightarrow{\\mathrm{OA}}+t\\overrightarrow{\\mathrm{OB}}$ とする。次の条件のとき、点 P の存在範囲をそれぞれ選べ。（1）$${a.c}$　（2）$${b.c}$`,
+    choices: ["線分 AB", "直線 AB", "三角形 OAB の周と内部", "OA・OB を2辺とする平行四辺形の周と内部"],
+    form: `（1）${F.ch(a.at, 4)}、（2）${F.ch(b.at, 4)}`,
+    steps: [`（1）${a.why}`, `（2）${b.why}`],
+    point: `$s+t=1$ が「直線 AB」の合図。$s,\\ t\\ge 0$ がつくと線分、$s+t\\le 1$ なら三角形、$s,\\ t$ が別々に動くなら平行四辺形。`,
+  };
+});
+
+// 2次曲線の種類
+add("curve-kind-choice", "curve", "2次曲線の種類（選ぶ）", 1, (t, F) => {
+  const make = (k) => {
+    const a = t.ri(1, 5), b = t.ri(1, 5), c = t.ri(1, 9) * t.pick([1, 4]);
+    if (k === 0) { need(a !== b); return `${cf1(a, "x^2")}+${cf1(b, "y^2")}=${c}`; }
+    if (k === 1) return t.ri(0, 1) ? `${cf1(a, "x^2")}-${cf1(b, "y^2")}=${c}` : `${cf1(b, "y^2")}-${cf1(a, "x^2")}=${c}`;
+    if (k === 2) return t.ri(0, 1) ? `y^2=${cf1(a * t.pick([1, -1]), "x")}` : `x^2=${cf1(b * t.pick([1, -1]), "y")}`;
+    return `${cf1(a, "x^2")}+${cf1(a, "y^2")}=${c}`;
+  };
+  const [k1, k2] = t.shuffle([0, 1, 2, 3]), e1 = make(k1), e2 = make(k2);
+  const why = ["$x^2,\\ y^2$ の係数がどちらも正で、ちがう値なので楕円", "$x^2$ と $y^2$ の係数の符号が反対なので双曲線", "片方の文字だけが2乗なので放物線", "$x^2,\\ y^2$ の係数が等しく正なので円"];
+  return {
+    q: `次の方程式が表す曲線を、それぞれ選べ。（1）$${e1}$　（2）$${e2}$`,
+    choices: ["楕円", "双曲線", "放物線", "円"],
+    form: `（1）${F.ch(k1, 4)}、（2）${F.ch(k2, 4)}`,
+    steps: [`（1）${why[k1]}`, `（2）${why[k2]}`],
+    point: `2乗の項を見る：$x^2,\\ y^2$ の係数が同符号なら楕円（等しければ円）、異符号なら双曲線、片方だけなら放物線。`,
+  };
+});
+
+// 三角形 OAB の形（w=αz）
+const SHAPE = [
+  { a: "\\dfrac{1+\\sqrt{3}i}{2}", at: 0, ang: 3, r: "1", th: "\\dfrac{\\pi}{3}" },
+  { a: "\\dfrac{1-\\sqrt{3}i}{2}", at: 0, ang: 3, r: "1", th: "-\\dfrac{\\pi}{3}" },
+  { a: "i", at: 1, ang: 2, r: "1", th: "\\dfrac{\\pi}{2}" },
+  { a: "-i", at: 1, ang: 2, r: "1", th: "-\\dfrac{\\pi}{2}" },
+  { a: "2i", at: 2, ang: 2, r: "2", th: "\\dfrac{\\pi}{2}" },
+  { a: "-3i", at: 2, ang: 2, r: "3", th: "-\\dfrac{\\pi}{2}" },
+  { a: "1+\\sqrt{3}i", at: 3, ang: 3, r: "2", th: "\\dfrac{\\pi}{3}" },
+  { a: "\\dfrac{3-3\\sqrt{3}i}{2}", at: 3, ang: 3, r: "3", th: "-\\dfrac{\\pi}{3}" },
+];
+add("cplx-shape-talk", "cplx", "三角形の形（会話）", 2, (t, F) => {
+  const s = t.pick(SHAPE), z = [t.ri(-4, 4), t.ri(-4, 4)]; need(z[0] || z[1]);
+  const zT = (() => { const [a, b] = z; let r = a ? `${a}` : ""; if (b) r += (b < 0 ? "-" : a ? "+" : "") + (Math.abs(b) === 1 ? "" : Math.abs(b)) + "i"; return r; })();
+  const shapeWhy = ["長さの比が $1$ で角が $\\dfrac{\\pi}{3}$ なので、正三角形", "長さの比が $1$ で角が $\\dfrac{\\pi}{2}$ なので、OA＝OB の直角二等辺三角形", `角 O が直角で、OB は OA の $${s.r}$ 倍なので、二等辺でない直角三角形`, `角 O が $\\dfrac{\\pi}{3}$ で、OB は OA の $${s.r}$ 倍なので、二等辺でない三角形（OB：OA＝$${s.r}:1$）`];
+  return {
+    talk: [["花子", `$\\mathrm{A}(z)$、$\\mathrm{B}(w)$ で $w=\\left(${s.a}\\right)z$ のとき、三角形 OAB はどんな形かな。`], ["太郎", "$\\dfrac{w}{z}$ を極形式にすれば、長さの比と角がわかるね。"]],
+    q: `$z=${zT}$、$w=\\left(${s.a}\\right)z$ とし、複素数平面上の3点 $\\mathrm{O}(0)$、$\\mathrm{A}(z)$、$\\mathrm{B}(w)$ を考える。$\\angle\\mathrm{AOB}$ の大きさと、三角形 OAB の形を答えよ。`,
+    choices: ["正三角形", "直角二等辺三角形", "直角三角形（二等辺でない）", "$\\angle\\mathrm{O}=\\dfrac{\\pi}{3}$ の三角形（二等辺でない）"],
+    form: `$\\angle\\mathrm{AOB}=\\dfrac{\\pi}{${F.n(s.ang)}}$、形 ${F.ch(s.at, 4)}`,
+    steps: [
+      `$\\dfrac{w}{z}=${s.a}$ を極形式にすると、絶対値 $${s.r}$、偏角 $${s.th}$`,
+      `$\\dfrac{\\mathrm{OB}}{\\mathrm{OA}}=\\left|\\dfrac{w}{z}\\right|=${s.r}$、$\\angle\\mathrm{AOB}=\\dfrac{\\pi}{${s.ang}}$（向きを考えない角の大きさ）。$z$ の値は形に関係しない`,
+      shapeWhy[s.at],
+    ],
+    point: `$\\dfrac{w}{z}=r(\\cos\\theta+i\\sin\\theta)$ なら、OB は OA を $\\theta$ 回転して $r$ 倍したもの。比 $r$ と角 $\\theta$ で三角形の形が決まる。`,
+  };
+});
+
 export const COURSE = makeCourse({ key: "math-3c", name: "数学ⅢC", short: "数学ⅢC", fields: FIELDS, levels: LEVELS, types: T });
