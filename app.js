@@ -860,7 +860,7 @@ function renderCalendarFeed() {
   const group = (date) => {
     const { hw, lesson, sched, plan, mock } = dateMap[date];
     return `<div class="feed-date-group">
-      <h4 class="feed-date-heading">${date === t ? "今日・" : ""}${fmtDateLong(date)}</h4>
+      <h4 class="feed-date-heading">${date === t ? "今日・" : date === addDays(t, 1) ? "明日・" : ""}${fmtDateLong(date)}</h4>
       ${mock.map(mockFeedItemHTML).join("")}
       ${sched.map(scheduleItemHTML).join("")}
       ${lesson.map(lessonItemHTML).join("")}
@@ -1016,7 +1016,7 @@ function renderTuitionSummary() {
     const pW = Math.round(paid / maxTotal * 100);
     const uW = Math.round(unpaid / maxTotal * 100);
     return `<div class="month-bar-row">
-      <span class="month-bar-label">${y}/${Number(mo)}月</span>
+      <span class="month-bar-label"><small>${y}年</small>${Number(mo)}月</span>
       <div class="month-bar-track">
         <div class="month-bar-fill paid" style="width:${pW}%"></div>
         <div class="month-bar-fill unpaid" style="width:${uW}%;left:${pW}%"></div>
@@ -1108,7 +1108,7 @@ function renderCalendars() {
     const dueCount = list.filter(k => k.kind === "due").length;
     const tuitionCount = list.filter(k => k.kind === "tuition").length;
     const merged = list.filter(k => k.kind === "lesson" || k.kind === "plan" || k.kind === "mock");
-    if (dueCount) merged.unshift({ kind: "due", text: dueCount > 1 ? `期限×${dueCount}` : "期限" });
+    if (dueCount) merged.unshift({ kind: "due", text: dueCount > 1 ? `期限${dueCount}` : "期限" });
     if (tuitionCount) merged.push({ kind: "tuition", text: "月謝" });
     marks[date] = merged;
   });
@@ -2425,9 +2425,9 @@ function renderWeakCard() {
   const card = $("weak-card");
   if (!card) return;
   if (!currentSid || role === "student") { card.hidden = true; return; }
-  const v = vocabWeakHTML(), m = typeof mathWeakHTML === "function" ? mathWeakHTML() : "";
+  const v = vocabWeakHTML(), m = typeof mathWeakHTML === "function" ? mathWeakHTML() : "", e = typeof srWeakHTML === "function" ? srWeakHTML() : "";
   card.hidden = false;
-  card.innerHTML = `<h3 class="h3-plain">苦手まとめ</h3>${v}${m ? `<section class="wk-sec"><p class="wk-h wk-math">数学ⅠA</p>${m}</section>` : ""}${v || m ? "" : `<p class="hint left">英単語・数学を解くと、ここに苦手がまとまります。</p>`}`;
+  card.innerHTML = `<h3 class="h3-plain">苦手まとめ</h3>${v}${e}${m ? `<section class="wk-sec"><p class="wk-h wk-math">数学ⅠA</p>${m}</section>` : ""}${v || m || e ? "" : `<p class="hint left">毎日の学習を解くと、ここに苦手がまとまります。</p>`}`;
 }
 // 英語・数学カードの見出し：タイトルの横に今日の分の横ゲージ（未実施 0/20 → とちゅう 7/20 → 復習 あと3 → 完了）
 function cardHead(name, state, prog, text) {
@@ -2956,6 +2956,7 @@ function srWatch() {
       if (role === "student" && srOpen === s.key) return;   // 解いている最中は上書きしない
       sr[s.key] = data;
       renderSeriesCards();
+      renderWeakCard();
     }));
   });
 }
@@ -3224,6 +3225,30 @@ $("series-body")?.addEventListener("click", async (e) => {
   }
   if (e.target.closest("[data-sr-finish]")) { srFinish(key); renderSeriesView(); srSave(key); }
 });
+// 苦手まとめ（英文法・英文解釈・英語長文）：1回目の正答率と、まちがいが多い単元
+function srWeakHTML() {
+  return SERIES.filter(S => !S.ext && !S.builtin).map(S => {
+    const st = sr[S.key]; if (!st) return "";
+    const ws = Object.entries(st.items ?? {}).filter(([id]) => EN_BY_ID[S.key][id]);
+    if (!ws.length) return "";
+    const ok = ws.reduce((a, [, w]) => a + (w.ok ?? 0), 0), ng = ws.reduce((a, [, w]) => a + (w.ng ?? 0), 0);
+    const tagOf = (id) => S.key === "en-reading" ? EN_BY_ID[S.key][id].genre : EN_BY_ID[S.key][id].tag;
+    const tags = {};
+    ws.forEach(([id, w]) => { const t = tagOf(id) || "その他"; (tags[t] ??= { ok: 0, ng: 0 }); tags[t].ok += w.ok ?? 0; tags[t].ng += w.ng ?? 0; });
+    const weak = Object.entries(tags).filter(([, x]) => x.ng > 0).sort((a, b) => b[1].ng / (b[1].ok + b[1].ng) - a[1].ng / (a[1].ok + a[1].ng) || b[1].ng - a[1].ng).slice(0, 6);
+    const mastered = ws.filter(([, w]) => (w.box ?? 0) >= 3).length;
+    return `<section class="wk-sec">
+      <p class="wk-h">${S.short}</p>
+      <div class="wk-stats">
+        <div><b>${ws.length}</b><span>出た${S.unit}</span></div>
+        <div><b>${ok + ng ? Math.round(ok / (ok + ng) * 100) : 0}<small>%</small></b><span>1回目の正答率</span></div>
+        <div><b>${mastered}</b><span>定着した${S.unit}</span></div>
+      </div>
+      ${weak.length ? `<p class="wk-sub">まちがいが多い${S.key === "en-reading" ? "ジャンル" : "単元"}</p>
+      <ul class="wk-list">${weak.map(([t, x]) => `<li><span class="wk-w ja">${esc(t)}</span><span class="wk-j">正答率 ${Math.round(x.ok / (x.ok + x.ng) * 100)}%</span><span class="wk-n">${x.ng}回</span></li>`).join("")}</ul>` : ""}
+    </section>`;
+  }).join("");
+}
 function srFinish(key) {
   const st = srState(key), td = st.today;
   td.phase = "done";
@@ -3757,29 +3782,34 @@ function renderTests() {
     <article class="item">
       <div class="meta"><span class="date">${fmtDate(ex.date)}</span><span class="label">${esc(name)}</span></div>
       <p class="score">${totalScore}<small> / ${totalMax}（${Math.round(totalScore / totalMax * 100)}%）合計</small></p>
-      <p class="hint left rank-row">順位：<span data-rank-view>${esc(meta.rank || "未登録")}</span>
-        ${canEdit ? `<button type="button" class="small outline" data-rank-edit="${slug}">編集</button>` : ""}</p>
+      <p class="hint left rank-row">順位：<span data-rank-view>${esc(meta.rank || "未登録")}</span></p>
       <div class="test-rows">
         ${ex.rows.map(r => `<div class="test-row">
           ${subjectChip(r.subject)}
           <span class="score">${r.score}<small> / ${r.max}（${Math.round(r.score / r.max * 100)}%）</small>${r.deviation != null ? `<small> 偏差値${r.deviation}</small>` : ""}</span>
-          ${role === "student" ? `<button class="small outline danger" data-test-del="${esc(r.id)}">削除</button>` : ""}
         </div>`).join("")}
       </div>
       <div class="judgment-block">
         <p class="label">志望校判定</p>
-        ${judgments.length ? judgments.map((j, i) => `<div class="judgment-row">
+        ${judgments.length ? judgments.map(j => `<div class="judgment-row">
           <span class="badge">${esc(j.school)}</span><span class="judgment-rank">${esc(j.rank)}判定</span>
-          ${canEdit ? `<button type="button" class="small outline danger" data-judgment-del="${slug}" data-idx="${i}">削除</button>` : ""}
         </div>`).join("") : `<p class="hint left">まだ登録がありません。</p>`}
-        ${canEdit ? `<div class="judgment-add">
-          <select data-judgment-school="${slug}">
-            ${targetSchools.length ? targetSchools.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("") : `<option value="">（設定タブで志望校を登録）</option>`}
-          </select>
-          <select data-judgment-rank="${slug}">${JUDGMENT_RANKS.map(r => `<option value="${r}">${r}判定</option>`).join("")}</select>
-          <button type="button" class="small outline" data-judgment-add="${slug}">追加</button>
-        </div>` : ""}
       </div>
+      ${canEdit ? `<details class="more test-edit"><summary>編集する（順位・判定の追加・削除）</summary>
+        <div class="te-body">
+          <button type="button" class="small outline" data-rank-edit="${slug}">順位を${meta.rank ? "直す" : "入れる"}</button>
+          <p class="label">志望校判定を追加</p>
+          ${targetSchools.length ? `<div class="judgment-add">
+            <select data-judgment-school="${slug}">${targetSchools.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select>
+            <select data-judgment-rank="${slug}">${JUDGMENT_RANKS.map(r => `<option value="${r}">${r}判定</option>`).join("")}</select>
+            <button type="button" class="small outline" data-judgment-add="${slug}">追加</button>
+          </div>` : `<p class="hint left">設定タブで志望校を登録すると、判定を追加できます。</p>`}
+          ${judgments.length ? `<p class="label">判定を消す</p>${judgments.map((j, i) => `<div class="te-row"><span>${esc(j.school)} ${esc(j.rank)}判定</span>
+            <button type="button" class="te-del" data-judgment-del="${slug}" data-idx="${i}">削除</button></div>`).join("")}` : ""}
+          <p class="label">教科の点を消す</p>
+          ${ex.rows.map(r => `<div class="te-row"><span>${esc(subjectLabel(r.subject))} ${r.score} / ${r.max}</span>
+            <button type="button" class="te-del" data-test-del="${esc(r.id)}">削除</button></div>`).join("")}
+        </div></details>` : ""}
     </article>`;
   }).join("") : `<div class="empty">まだ成績がありません。</div>`;
   drawChart(chartRows(allTests));
@@ -3816,16 +3846,24 @@ function drawChart(rows) {
   const W = 340, H = 220, P = 30, PT = 12;
   const bySubject = {};
   rows.forEach(r => (bySubject[r.subject] ??= []).push(r));
-  const xs = (i, n) => P + (W - P - 12) * (n === 1 ? .5 : i / (n - 1));
+  // 横は日付：どの教科も同じ日なら同じ位置。下に日付（多いときは間引く）
+  const dates = [...new Set(rows.map(r => r.date))].sort(), nd = dates.length;
+  const xd = (d) => P + 8 + (W - P - 28) * (nd === 1 ? .5 : dates.indexOf(d) / (nd - 1));
+  const step = Math.ceil(nd / 5);
   const ys = (p) => H - 24 - (H - 24 - PT) * (p / 100);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="得点率の推移">`;
   [0, 50, 100].forEach(p => {
     svg += `<line x1="${P}" y1="${ys(p)}" x2="${W - 8}" y2="${ys(p)}" style="stroke:var(--line)"/>`
         +  `<text x="${P - 5}" y="${ys(p) + 4}" font-size="12" style="fill:var(--muted)" text-anchor="end">${p}</text>`;
   });
+  dates.forEach((d, i) => {
+    if (i % step && i !== nd - 1) return;
+    const [, m, dd] = d.split("-").map(Number);
+    svg += `<text x="${xd(d)}" y="${H - 6}" font-size="12" style="fill:var(--muted)" text-anchor="middle">${m}/${dd}</text>`;
+  });
   Object.entries(bySubject).forEach(([subject, list]) => {
     const c = subjectColor(subject).line;
-    const pts = list.map((r, i) => [xs(i, list.length), ys(r.score / r.max * 100)]);
+    const pts = list.map(r => [xd(r.date), ys(r.score / r.max * 100)]);
     svg += `<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${pts.map(p => p.join(",")).join(" ")}"/>`;
     pts.forEach(([x, y]) => svg += `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="${c}" stroke-width="3"/>`);
   });

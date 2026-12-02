@@ -229,7 +229,7 @@ p.hint.cal-legend{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;
 
 /* ---- 科目ピッカー（折りたたみ＋複数選択） ---- */
 .subject-picker{border:1px solid var(--blue-line);border-radius:var(--r-md);margin-top:.3rem;
-  background:var(--input-bg);max-height:14rem;overflow-y:auto}
+  background:var(--input-bg)}
 .subj-group{border-bottom:1px solid var(--line)}
 .subj-group:last-child{border-bottom:none}
 .subj-group summary{padding:.55rem .7rem;font-size:.85rem;font-weight:700;color:var(--navy);
@@ -1166,7 +1166,7 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .daily-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem}
 .daily-status{font-size:.8rem;font-weight:800;color:var(--muted)}
 .daily-rail{display:flex;gap:.7rem;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start;
-  margin:0 -1rem;padding:.1rem 1rem .4rem;scroll-padding:0 1rem;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  margin:0 -1.2rem;padding:.1rem 1.2rem .4rem;scroll-padding:0 1.2rem;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .daily-rail::-webkit-scrollbar{display:none}
 .daily-rail > .vocab-card,.daily-rail #series-cards > .vocab-card{flex:0 0 calc(100% - 2.2rem);max-width:440px;scroll-snap-align:start;margin:0}
 .daily-rail #series-cards{display:contents}
@@ -1179,3 +1179,24 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .vocab-card[data-locked]{display:none !important}
 .su-chip.forced{border-color:var(--warn-mid);background:var(--warn-soft);color:var(--warn);opacity:1;cursor:default}
 .su-chip small{font-size:.72rem;font-weight:800;margin-left:.15rem;padding:0 .35rem;border-radius:var(--r-pill);background:#fff}
+/* 成績：削除や判定の追加は「編集する」の中へ */
+.test-edit{margin-top:.6rem}
+.te-body{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem;padding-top:.5rem}
+.te-body .label{margin:.5rem 0 0}
+.te-body .judgment-add{width:100%}
+.te-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;padding:.35rem .6rem;border-radius:var(--r-md);background:var(--bg);font-size:.9rem}
+.te-del{background:none;border:0;color:var(--err);font-weight:800;font-size:.85rem;padding:.3rem .4rem;min-height:32px}
+/* 先生：生徒の選択は上の青いバーに */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top-student select{margin:0;width:auto;max-width:11rem;min-height:36px;padding:.25rem 2rem .25rem .8rem;border-radius:var(--r-pill);
+  border:1px solid rgba(255,255,255,.45);background-color:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:.9rem}
+.top-student select option{color:var(--fg)}
+header{flex-wrap:nowrap}
+header .who{min-width:0}
+@media (max-width:520px){ .daily-rail{margin:0 -.8rem;padding:.1rem .8rem .4rem;scroll-padding:0 .8rem} }
+.wk-w.ja{font-family:inherit;font-size:.92rem}
+.month-bar-label{white-space:nowrap}
+.month-bar-label small{display:block;font-size:.72rem;color:var(--muted);line-height:1.1}
+/* 保護者：レベルは見るだけ（押せるように見せない） */
+.mc-lv:disabled{cursor:default;box-shadow:none}
+.mc-lv:disabled:not(.on){opacity:.5;background:transparent;border-style:dashed}

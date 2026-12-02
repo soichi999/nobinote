@@ -17,7 +17,7 @@
 <body data-tab="calendar">
 <header id="topbar" hidden>
   <h1><img src="icon-192.png" alt="" class="brand-icon">ノビノート</h1>
-  <div class="who"><span id="whoami"></span><button id="logout" class="ghost">ログアウト</button></div>
+  <div class="who"><label id="student-picker" class="top-student" hidden><span class="sr-only">生徒</span><select id="student-select"></select></label><span id="whoami"></span><button id="logout" class="ghost">ログアウト</button></div>
 </header>
 
 <!-- 入口：役割の選択 -->
@@ -52,9 +52,6 @@
     <button id="notif-dismiss" type="button" class="notice-x" aria-label="閉じる">×</button>
   </div>
   <div id="mock-banner" class="mock-banner" hidden></div>
-  <div id="student-picker" class="row" hidden>
-    <label>生徒<select id="student-select"></select></label>
-  </div>
 
   <nav class="tabs" aria-label="メニュー">
     <button data-tab="calendar" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>カレンダー</span></button>
@@ -85,7 +82,7 @@
         <button type="button" class="small outline" data-cal="main" data-nav="1">›</button>
       </div>
       <div id="calendar" class="calendar"></div>
-      <p class="hint left cal-legend"><span class="pill lesson">指導日</span><span class="pill due">宿題期限</span><span class="pill tuition tutor-only" hidden>月謝</span><span class="pill plan">予定</span><span class="pill mock">模試</span><span class="legend-vocab">英単語を完了した日</span><span class="legend-math">数学を完了した日</span><span class="legend-both">両方</span></p>
+      <p class="hint left cal-legend"><span class="pill lesson">指導日</span><span class="pill due">宿題期限</span><span class="pill tuition tutor-only" hidden>月謝</span><span class="pill plan">予定</span><span class="pill mock">模試</span><span class="legend-vocab">英単語 完了</span><span class="legend-math">数学 完了</span><span class="legend-both">両方 完了</span></p>
     </div>
     <div class="calendar-action-grid">
       <button type="button" class="cal-action-btn tutor-only" hidden data-open-modal="hw-modal">宿題を出す</button>
