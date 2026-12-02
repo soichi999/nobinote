@@ -758,14 +758,13 @@ $("lesson-form").addEventListener("submit", async (e) => {
 
 /* ---------- ノビボード（先生と生徒の2台で書くホワイトボード。別サイト） ----------
    生徒ごとの部屋は生徒ID（students/{sid} の sid）で決まり、その生徒と先生はいつも同じ部屋・同じボードに入る（招待コードはない）。
-   #s=<生徒ID>&role=teacher|student&name=<名前> で開く（# のあとなのでサーバーには送られない）。名前・役割はノビボードで入れなくてよい */
+   ?s=<生徒ID>&role=teacher|student で開く。名前は渡さない（先生は「先生」、生徒の名前はノビボードが students/{sid}.name から読む） */
 const BOARD_URL = "https://soichi999.github.io/nobiboard/";
 const boardBtnHTML = (label = "ノビボード") => (role === "parent" ? "" : `<button type="button" class="zoom-btn board-btn" data-board-open>${label}</button>`);
 function openBoard() {
   if (role === "parent") return;
   if (!currentSid) { alert("生徒を選んでから開いてください。"); return; }
-  const tutor = role === "tutor", name = tutor ? "先生" : (curStudent()?.name || "生徒");
-  const url = `${BOARD_URL}#s=${encodeURIComponent(currentSid)}&role=${tutor ? "teacher" : "student"}&name=${encodeURIComponent(name)}`;
+  const url = `${BOARD_URL}?s=${encodeURIComponent(currentSid)}&role=${role === "tutor" ? "teacher" : "student"}`;
   // "noopener" をつけると戻り値が null になり開けたか分からないので、開いてから opener を切る
   const win = window.open(url, "_blank");
   if (win) win.opener = null; else location.href = url;
