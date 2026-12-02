@@ -279,6 +279,10 @@ function watchAll() {
 const DAILY_HW = {
   "daily-vocab": { subject: "english", title: "毎日の英単語", name: "今日の英単語", unit: "語", quota: 20, days: () => vocab.days, open: () => openVocab() },
   "daily-math": { subject: "math", title: "毎日の数学ⅠA", name: "今日の数学ⅠA", unit: "問", quota: 5, days: () => math.days, open: () => openMath() },
+  // 数学ⅡB・ⅢC・難関大：宿題の期間中は、先生の解放の設定にかかわらずカードが出る（series のキー）
+  "daily-math-2b": { series: "math-2b", subject: "math", title: "毎日の数学ⅡB", name: "今日の数学ⅡB", unit: "問", quota: 5, days: () => mstateOf("math-2b").days, open: () => openMath("math-2b") },
+  "daily-math-3c": { series: "math-3c", subject: "math", title: "毎日の数学ⅢC", name: "今日の数学ⅢC", unit: "問", quota: 5, days: () => mstateOf("math-3c").days, open: () => openMath("math-3c") },
+  "daily-math-adv": { series: "math-adv", subject: "math", title: "毎日の難関大数学", name: "今日の難関大数学", unit: "問", quota: 3, days: () => mstateOf("math-adv").days, open: () => openMath("math-adv") },
 };
 function hwDays(r) {
   const from = r.startDate || r.dueDate, to = r.dueDate || from, out = [];
@@ -3185,8 +3189,9 @@ function srFinish(key) {
 const MATH_N = 5;
 // 1日の問題数：宿題「毎日の数学ⅠA」の期間中は、その宿題の数（毎日○問）。なければ5問
 const mathN = () => {
-  if (mc.key !== "math-1a") return mc.n;
-  const q = typeof hwQuotaToday === "function" ? hwQuotaToday("daily-math") : null;
+  // ⅡB・ⅢC・難関大も、宿題「毎日の数学ⅡB」などの期間中はその宿題の数
+  const q = typeof hwQuotaToday === "function" ? hwQuotaToday(mc.key === "math-1a" ? "daily-math" : `daily-${mc.key}`) : null;
+  if (mc.key !== "math-1a") return Number.isInteger(q) && q > 0 ? Math.min(q, 30) : mc.n;
   return Number.isInteger(q) && q > 0 ? Math.min(q, 30) : MATH_N;
 };
 // まだ出していない型は、分野が順番にまわるように並べておく
@@ -3380,7 +3385,7 @@ function mathProgressHTML(lv) {
 function renderMathCard() {
   const card = $(mc.card);
   if (!card) return;
-  if (!currentSid || (mc.key !== "math-1a" && !seriesOn(mc.key))) { card.hidden = true; return; }
+  if (!currentSid || (mc.key !== "math-1a" && !mathCourseOn(mc.key))) { card.hidden = true; return; }
   card.hidden = false;
   const t = localToday(), td = math.today?.date === t ? math.today : null, day = math.days?.[t];
   const lv = role === "student" ? mathLevel() : (mathViewLv ?? mathLevel());
@@ -3670,6 +3675,8 @@ function finishMath() {
 }
 
 // 解放した数学のコース（ⅡB・ⅢC・難関大）：カードの描画・記録の購読・苦手まとめ
+// 出すかどうか：先生が解放したか、宿題「毎日の数学ⅡB」などの期間中（seriesOn も宿題中は解放にするが、念のためここでも見る）
+const mathCourseOn = (k) => seriesOn(k) || hwQuotaToday(`daily-${k}`) != null;
 function renderExtMathCards() { EXT_MATH.forEach(k => withCourse(k, renderMathCard)); }
 function resetExtMath() { EXT_MATH.forEach(k => { delete MSTATE[k]; delete MVIEW[k]; }); renderExtMathCards(); }
 function watchExtMath() {
@@ -3683,11 +3690,12 @@ function watchExtMath() {
       MSTATE[k] = data;
       withCourse(k, renderMathCard);
       renderWeakCard();
+      if (homework.some(r => r.type === `daily-${k}`)) { renderHomework(); renderCalendarFeed(); }
     }));
   });
 }
 function extMathWeakHTML() {
-  return EXT_MATH.filter(k => seriesOn(k)).map(k => withCourse(k, () => { const h = mathWeakHTML(); return h ? `<section class="wk-sec"><p class="wk-h wk-math">${esc(mc.short)}</p>${h}</section>` : ""; })).join("");
+  return EXT_MATH.filter(k => mathCourseOn(k)).map(k => withCourse(k, () => { const h = mathWeakHTML(); return h ? `<section class="wk-sec"><p class="wk-h wk-math">${esc(mc.short)}</p>${h}</section>` : ""; })).join("");
 }
 
 /* ---------- 成績（外部の模試・テスト） ---------- */
