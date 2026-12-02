@@ -463,6 +463,8 @@ function renderHwTab() {
   const upcoming = homework.filter(r => !hwLate(r)), past = homework.filter(hwLate);
   // 「急ぎ」＝タブの赤い数字と同じ（期限切れか、期限まで2日以内でまだの宿題）
   const todoAll = homework.filter(r => !hwDone(r)).length, restN = todoAll - urgent;
+  $("hw-summary").hidden = !homework.length;
+  document.querySelector("#tab-homework .hw-view")?.toggleAttribute("hidden", !homework.length);
   $("hw-summary").innerHTML = `
     <div class="${urgent ? "ng" : ""}"><b>${urgent}</b><span>急ぎ・期限切れ</span></div>
     <div class="${restN ? "warn" : ""}"><b>${restN}</b><span>そのほかのまだ</span></div>
@@ -1246,8 +1248,17 @@ function openDayModal(iso) {
   const dayTuition = tuition.filter(t => (t.dates ?? []).includes(iso));
   const sections = [];
 
+  // 毎日の学習：その日に終えたもの（カレンダーの黄・青の色の中身）
+  const doneDaily = Object.values(DAILY_HW).map(d => ({ d, day: d.days?.()?.[iso] })).filter(x => x.day?.done);
+  if (doneDaily.length) {
+    sections.push(`<div class="modal-section"><h4 class="modal-sub">毎日の学習（完了）</h4>
+      <ul class="day-done">${doneDaily.map(({ d, day }) => `<li class="${d.subject}">${ICON_CHECK}<span>${esc(d.name.replace(/^今日の/, ""))}</span>${day.total && day.first != null ? `<small>1回目 ${day.first}/${day.total}</small>` : ""}</li>`).join("")}</ul>
+    </div>`);
+  }
+  // 指導：まだ来ていない日は「指導予定」、終わった日（記録あり）は「指導記録」
   if (daySchedule.length || dayLessons.length) {
-    sections.push(`<div class="modal-section"><h4 class="modal-sub">指導日</h4>
+    const subTitle = dayLessons.length && !daySchedule.length ? "指導記録" : dayLessons.length ? "指導予定・記録" : iso < today() ? "指導日" : "指導予定";
+    sections.push(`<div class="modal-section"><h4 class="modal-sub">${subTitle}</h4>
       ${daySchedule.map(s => `<div class="item">
         <div class="meta"><span class="date">${esc(s.time || "時間未設定")}</span></div>
         ${s.memo ? `<p>${esc(s.memo)}</p>` : ""}
@@ -2008,7 +2019,9 @@ async function openExam(id, review = false, mode) {
   examKey = null; examSec = 0; practiceChecked = {};
   $("exam-view").hidden = false;
   document.body.classList.add("exam-open");
-  $("exam-title").textContent = (id === TRIAL_ID ? "【お試し】" : "") + (examMode === "practice" ? `弱点の復習：${def.title}` : def.title);
+  // 「数学ⅠA 実力テスト 第1部」→「数学ⅠA 第1部」（狭い上のバーでも、どの部かが読めるように）
+  const shortTitle = def.title.replace(/\s*実力テスト\s*/, " ");
+  $("exam-title").textContent = (id === TRIAL_ID ? "【お試し】" : "") + (examMode === "practice" ? `弱点の復習：${shortTitle}` : shortTitle);
   clearInterval(trialTimer);
   if (id === TRIAL_ID && examMode === "exam") trialTimer = setInterval(refreshExamHead, 1000);
   $("exam-body").innerHTML = `<p class="hint">読み込み中…</p>`;
