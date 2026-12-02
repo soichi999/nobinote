@@ -185,6 +185,16 @@
 - 時間をはかる：問題画面に経過時間と目安（レベル1＝1分30秒・レベル2＝2分30秒・レベル3＝4分）、解答画面に「かかった時間／目安」。画面を見ている間だけ数え、アプリを裏に回すと止まる。1回目の答えの時間を `items.<id>.tsum`（合計秒）・`tn`（回数）・`tlast`（前回）に記録
 - 苦手まとめ（先生・保護者が成績タブで見る）：`mathWeakHTML()` が、分野ごとの正答率（1回目）と平均時間、何回もまちがえている問題（まちがい2回以上か、直近でまちがえたまま）、時間がかかっている問題（平均が目安の1.3倍より長い）を出す。記録がなければ空
 
+### 毎日シリーズ（先生が生徒ごとに解放）
+- 宿題タブ「毎日の学習」の一番上に、先生だけ「毎日シリーズを解放」が出る。押すと、その生徒に次のカードが出る（もう一度押すとしまう）
+  - 英語：英文法（1日10問）・英文解釈（1日5問）・英語長文（1日1題・設問3つ）
+  - 数学：数学ⅡB・数学ⅢC・難関大数学（数学ⅠAと同じ共通テスト式。数学の部分が作る）
+- 英語3つの流れは英単語と同じ：今日の分 → まちがえた問題は選択肢を並べかえて全部正解するまで復習 → 完了。正解するたびに次の出題日をのばす（1→2→4→7→15→30日）。
+  長文は1題の設問が全部正解のときだけ間をあける
+- カードはレベル1〜3（定着％）・「はじめる」・「くわしく見る」（円グラフ・連続日数・この1週間）。先生は「お試しで解く」（記録されない）
+- 問題はすべてこのアプリ用の自作。`tools/en_series_src/*.json` を直して `python3 tools/build_en_series.py` で `moshi/en_series.js` を作り直す（選択肢は先頭が正解。並べかえはアプリ側）
+- 記録は `students/{sid}/series/{en-grammar|en-interp|en-reading}`（items・days・today・level）。解放の記録は `students/{sid}.unlocked`
+
 ### 先生用のお試し（記録されない・何度でも）
 - 模試タブの「先生用：お試し受験」から、どのテストでも受験→自動採点→答案と正解→弱点の解き直しまで試せる。
   データベースには何も書かない（生徒の記録・成績に影響しない）
@@ -289,7 +299,9 @@ config/mockkey-{id}-{n}             { data }              ← PDFをbase64で分
 config/mockans-{id}                 { data }              ← ウェブ模試の正解（JSON文字列。提出後の自動採点で使う）
 config/mockexp-{id}                 { data }              ← 問題ごとの解説（JSON文字列。解き直しで使う）
 students/{sid}                      { name, studentPasscode, parentPasscode,
-                                       birthday, targetSchools[], goodSubjects[], weakSubjects[] }
+                                       birthday, targetSchools[], goodSubjects[], weakSubjects[],
+                                       unlocked[] }                       // 解放した毎日シリーズ（en-grammar など）
+students/{sid}/series/{key}         { items: { 問題id: { box, due, ok, ng, at } }, days, today, level }  // 英文法・英文解釈・英語長文
 students/{sid}/lessons/{id}         { date, subject, range, content, notes }
 students/{sid}/schedule/{id}        { date, time, zoomUrl, memo, reminded }
 students/{sid}/plans/{id}           { title, date, time, memo, authorRole }
