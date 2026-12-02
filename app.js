@@ -789,16 +789,25 @@ $("lesson-form").addEventListener("submit", async (e) => {
    生徒ごとの部屋は生徒ID（students/{sid} の sid）で決まり、その生徒と先生はいつも同じ部屋・同じボードに入る（招待コードはない）。
    ?s=<生徒ID>&role=teacher|student で開く。名前は渡さない（先生は「先生」、生徒の名前はノビボードが students/{sid}.name から読む） */
 const BOARD_URL = "https://soichi999.github.io/nobiboard/";
-const boardBtnHTML = (label = "ノビボード") => (role === "parent" ? "" : `<button type="button" class="zoom-btn board-btn" data-board-open>${label}</button>`);
-function openBoard() {
-  if (role === "parent") return;
-  if (!currentSid) { alert("生徒を選んでから開いてください。"); return; }
-  const url = `${BOARD_URL}?s=${encodeURIComponent(currentSid)}&role=${role === "tutor" ? "teacher" : "student"}`;
+// 先生にはその横に「画面共有」：Zoom 用 PC で開いて画面共有するページ（share.html）。
+// 先生の iPad で見ている徹底基礎演習のページを大きく出し、iPad の「解説へ」で解答・解説つきに切りかわる
+const boardBtnHTML = (label = "ノビボード", shareLabel = "画面共有") => (role === "parent" ? "" : `<button type="button" class="zoom-btn board-btn" data-board-open>${label}</button>`
+  + (role === "tutor" ? `<button type="button" class="zoom-btn board-btn" data-board-share title="Zoom 用の PC で開いて画面共有します">${shareLabel}</button>` : ""));
+function openTab(url) {
   // "noopener" をつけると戻り値が null になり開けたか分からないので、開いてから opener を切る
   const win = window.open(url, "_blank");
   if (win) win.opener = null; else location.href = url;
 }
-document.addEventListener("click", (e) => { if (e.target.closest("[data-board-open]")) { e.preventDefault(); openBoard(); } });
+function openBoard(share = false) {
+  if (role === "parent" || (share && role !== "tutor")) return;
+  if (!currentSid) { alert("生徒を選んでから開いてください。"); return; }
+  openTab(share ? `${BOARD_URL}share.html?s=${encodeURIComponent(currentSid)}`
+    : `${BOARD_URL}?s=${encodeURIComponent(currentSid)}&role=${role === "tutor" ? "teacher" : "student"}`);
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-board-open]")) { e.preventDefault(); openBoard(); }
+  else if (e.target.closest("[data-board-share]")) { e.preventDefault(); openBoard(true); }
+});
 
 /* ---------- 指導予定（Zoom URL付き） ---------- */
 function scheduleItemHTML(s) {
@@ -904,7 +913,7 @@ function renderTodayCard() {
   const rows = [];
   schedule.filter(s => s.date === t).forEach(s => rows.push(`<li class="td-row lesson">
       <span class="td-dot"></span><div class="td-main"><b>今日の指導 ${esc(s.time || "")}</b>${s.memo ? `<small>${esc(s.memo)}</small>` : ""}</div>
-      <span class="lesson-links">${s.zoomUrl ? `<a class="zoom-btn" href="${esc(s.zoomUrl)}" target="_blank" rel="noopener">ZOOM</a>` : ""}${boardBtnHTML("ボード")}</span></li>`));
+      <span class="lesson-links">${s.zoomUrl ? `<a class="zoom-btn" href="${esc(s.zoomUrl)}" target="_blank" rel="noopener">ZOOM</a>` : ""}${boardBtnHTML("ボード", "共有")}</span></li>`));
   const lateHw = homework.filter(h => h.dueDate && h.dueDate < t && h.dueDate >= startOfWeekISO() && hwProgress(h) < 100);
   if (lateHw.length) rows.push(`<li class="td-row due late"><span class="td-dot"></span>
       <div class="td-main"><b>期限切れの宿題 ${lateHw.length}件</b><small>${lateHw.map(h => esc(h.title)).slice(0, 2).join("、")}${lateHw.length > 2 ? " ほか" : ""}</small></div>
