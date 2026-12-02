@@ -1334,3 +1334,19 @@ button.board-btn{background:var(--card);color:var(--blue);border:1.5px solid var
 button.board-top{width:auto;min-width:46px;height:44px;padding:2px 7px 3px;flex-direction:column;gap:1px;border-radius:12px}
 button.board-top svg{width:19px;height:19px}
 button.board-top .bt-label{font-size:.62rem;font-weight:800;line-height:1;letter-spacing:.02em}
+
+/* 先生：いま見ている生徒の帯（上のバーの下。名前を切らずに出す） */
+.student-strip{display:flex;align-items:center;gap:.6rem;margin:0 0 .9rem;padding:.4rem .5rem .4rem .8rem;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-sm,0 1px 2px rgba(15,23,42,.06))}
+.student-strip > span{flex:none;font-size:.8rem;font-weight:800;color:var(--muted)}
+.student-strip select{flex:1;min-width:0;margin:0;font-weight:800;font-size:1rem;color:var(--navy);border:0;background-color:transparent;padding:.35rem .4rem}
+/* 指導予定：ZOOM・ボード・画面共有を1行に */
+.sc-links{flex-wrap:nowrap}
+.sc-links > *{flex:1 1 0;min-width:0;text-align:center;justify-content:center;white-space:nowrap;padding-left:.4rem;padding-right:.4rem}
+/* 設定：先生の「生徒とパスコードの管理」は畳んでおく */
+.settings-fold > summary{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap;cursor:pointer;list-style:none}
+.settings-fold > summary::-webkit-details-marker{display:none}
+.settings-fold > summary h3{margin:0}
+.settings-fold > summary span{font-size:.8rem;color:var(--muted);font-weight:700}
+.settings-fold[open] > summary{margin-bottom:.6rem}
+.sf-sec{border-top:1px solid var(--line);padding-top:.9rem;margin-top:.9rem}
+.sf-sec h4{margin:0 0 .5rem;font-size:1rem;color:var(--navy)}

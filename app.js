@@ -813,11 +813,12 @@ document.addEventListener("click", (e) => {
 function scheduleItemHTML(s) {
   return `
     <article class="item">
-      <div class="meta"><span class="date">指導予定${s.time ? " " + s.time : ""}</span>
-        ${role === "tutor" ? `<button class="small outline" data-sc-edit="${esc(s.id)}">編集</button>
-        <button class="small outline danger" data-sc-del="${esc(s.id)}">削除</button>` : ""}</div>
+      <div class="meta"><span class="date">指導予定${s.time ? " " + s.time : ""}</span></div>
       ${s.memo ? `<p>${esc(s.memo)}</p>` : ""}
-      <p class="lesson-links">${s.zoomUrl ? `<a href="${esc(s.zoomUrl)}" target="_blank" rel="noopener" class="zoom-btn">ZOOMで参加</a>` : ""}${boardBtnHTML("ノビボードを開く")}</p>
+      <p class="lesson-links sc-links">${s.zoomUrl ? `<a href="${esc(s.zoomUrl)}" target="_blank" rel="noopener" class="zoom-btn">ZOOM</a>` : ""}${boardBtnHTML("ボード")}</p>
+      ${role === "tutor" ? `<details class="more"><summary>くわしく（編集・削除）</summary><div class="actions">
+        <button class="small outline" data-sc-edit="${esc(s.id)}">編集</button>
+        <button class="small outline danger" data-sc-del="${esc(s.id)}">削除</button></div></details>` : ""}
     </article>`;
 }
 const ZOOM_KEY = "tnote.lastZoomUrl";
@@ -4366,6 +4367,8 @@ async function loadProfile() {
   const snap = await getDoc(doc(db, "students", sid));
   if (sid !== currentSid) return;   // 読んでいる間に別の生徒に切り替わった
   const d = snap.data() ?? {};
+  // 先生・保護者には、だれのプロフィールかを見出しに出す
+  $("profile-title").textContent = role === "student" || !d.name ? "プロフィール" : `${d.name}さんのプロフィール`;
   const nameEditable = role !== "parent";
   const targetSubjectsEditable = role === "student";
 
@@ -4424,10 +4427,11 @@ function renderStudentAdmin() {
     <article class="item">
       <div class="meta"><span class="date">${esc(s.name)}</span></div>
       <div class="grid">
-        <label>生徒用パスコード<input type="text" inputmode="numeric" value="${esc(s.studentPasscode ?? "")}" data-pass-student="${esc(s.id)}"></label>
-        <label>保護者用パスコード<input type="text" inputmode="numeric" value="${esc(s.parentPasscode ?? "")}" data-pass-parent="${esc(s.id)}"></label>
+        <label>生徒用パスコード<input type="password" inputmode="numeric" autocomplete="off" value="${esc(s.studentPasscode ?? "")}" data-pass-student="${esc(s.id)}"></label>
+        <label>保護者用パスコード<input type="password" inputmode="numeric" autocomplete="off" value="${esc(s.parentPasscode ?? "")}" data-pass-parent="${esc(s.id)}"></label>
       </div>
       <div class="actions">
+        <button type="button" class="small outline" data-pass-show="${esc(s.id)}">パスコードを見る</button>
         <button class="small save-btn" data-save="${esc(s.id)}">保存</button>
         <button class="small outline danger" data-remove="${esc(s.id)}">この生徒を削除</button>
       </div>
@@ -4438,6 +4442,14 @@ $("student-admin").addEventListener("input", (e) => {
   if (btn) btn.classList.add("dirty");
 });
 $("student-admin").addEventListener("click", async (e) => {
+  // パスコードはふだん「●●●●」で隠し、押したときだけ見せる（画面共有や横からのぞかれても分からないように）
+  const sh = e.target.closest("[data-pass-show]");
+  if (sh) {
+    const box = sh.closest("article"), hide = box.querySelector("input").type === "text";
+    box.querySelectorAll("input[data-pass-student],input[data-pass-parent]").forEach(i => { i.type = hide ? "password" : "text"; });
+    sh.textContent = hide ? "パスコードを見る" : "隠す";
+    return;
+  }
   const save = e.target.closest("[data-save]"), rm = e.target.closest("[data-remove]");
   if (save) {
     const id = save.dataset.save;

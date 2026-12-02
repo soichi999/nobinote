@@ -17,7 +17,7 @@
 <body data-tab="calendar">
 <header id="topbar" hidden>
   <h1><img src="icon-192.png" alt="" class="brand-icon">ノビノート</h1>
-  <div class="who"><label id="student-picker" class="top-student" hidden><span class="sr-only">生徒</span><select id="student-select"></select></label><button type="button" id="board-open" class="board-top" data-board-open aria-label="ノビボード（ホワイトボード）を開く" title="ノビボード" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21l4-4 4 4"/><path d="M7.5 12.5l3-3 2 2 4-4"/></svg><span class="bt-label">ボード</span></button><span id="whoami"></span><button id="logout" class="ghost">ログアウト</button></div>
+  <div class="who"><button type="button" id="board-open" class="board-top" data-board-open aria-label="ノビボード（ホワイトボード）を開く" title="ノビボード" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21l4-4 4 4"/><path d="M7.5 12.5l3-3 2 2 4-4"/></svg><span class="bt-label">ボード</span></button><span id="whoami"></span><button id="logout" class="ghost">ログアウト</button></div>
 </header>
 
 <!-- 入口：役割の選択 -->
@@ -46,6 +46,8 @@
 
 <!-- 本体 -->
 <main id="app-view" hidden>
+  <!-- 先生：いま見ている生徒（名前が切れないよう、上のバーの下に1行で） -->
+  <label id="student-picker" class="student-strip" hidden><span>生徒</span><select id="student-select" aria-label="表示する生徒"></select></label>
   <div id="notif-bar" class="notice" hidden>
     <span id="notif-text">宿題や連絡を通知で受け取る</span>
     <button id="notif-enable" class="small primary">オンにする</button>
@@ -219,7 +221,7 @@
       </div>
     </div>
     <form id="profile-form" class="card">
-      <h3>プロフィール</h3>
+      <h3 id="profile-title">プロフィール</h3>
       <div class="grid">
         <label>名前<input type="text" id="p-name"></label>
         <label>誕生日<input type="date" id="p-birthday"></label>
@@ -238,14 +240,17 @@
       <button id="p-save-btn" type="submit" class="save-btn">保存</button>
     </form>
 
-    <div class="card tutor-only" hidden>
-      <h3>生徒とパスコード</h3>
+    <!-- 先生だけ：生徒とパスコードの管理（ふだんは畳んでおく） -->
+    <details class="card settings-fold tutor-only" hidden>
+    <summary><h3>生徒とパスコードの管理</h3><span>生徒の追加・パスコードの変更</span></summary>
+    <div class="sf-sec">
+      <h4>生徒とパスコード</h4>
       <p class="hint left">生徒用・保護者用、それぞれ別のパスコードを設定できます。入力したパスコードによって
         「生徒」「保護者」が自動で判定されます。</p>
       <div id="student-admin" class="list"></div>
     </div>
-    <form id="add-student-form" class="card tutor-only" hidden>
-      <h3>生徒を追加</h3>
+    <form id="add-student-form" class="sf-sec">
+      <h4>生徒を追加</h4>
       <label>名前<input type="text" id="s-name" placeholder="山田太郎" required></label>
       <div class="grid">
         <label>生徒用パスコード<input type="text" id="s-pass-student" inputmode="numeric" placeholder="1234" required></label>
@@ -253,13 +258,14 @@
       </div>
       <button id="s-save-btn" type="submit" class="save-btn">追加</button>
     </form>
-    <form id="tutor-pass-form" class="card tutor-only" hidden>
-      <h3>チューターのパスコードを変更</h3>
+    <form id="tutor-pass-form" class="sf-sec">
+      <h4>先生のパスコードを変更</h4>
       <div class="grid">
         <label>新しいパスコード<input type="text" id="tp-new" inputmode="numeric" required></label>
       </div>
       <button id="tp-save-btn" type="submit" class="save-btn">変更する</button>
     </form>
+    </details>
   </section>
 </main>
 
