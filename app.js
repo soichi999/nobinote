@@ -13,7 +13,6 @@ import { MOCKS } from "./moshi/catalog.js";
 import { VOCAB as VOCAB_BASE } from "./moshi/vocab.js";
 import { SYN as SYN_BASE } from "./moshi/vocab_syn.js";
 import { MORE, EX as EX_BASE } from "./moshi/vocab_more.js";
-import { EN_GRAMMAR, EN_INTERP, EN_READING, EN_IDIOM, EN_HARD, EN_ULTRA } from "./moshi/en_series.js";
 import { MATH_TYPES, MATH_BY_ID, MATH_FIELDS, MATH_LEVELS, MARK_OPTS, CIRC, makeProblem } from "./moshi/math_daily.js";
 import { COURSE as MATH_2B } from "./moshi/math_2b.js";
 import { COURSE as MATH_3C } from "./moshi/math_3c.js";
@@ -213,20 +212,33 @@ function updateDailyRail() {
     if (!tag && head) { tag = document.createElement("p"); tag.className = "vc-hw"; head.after(tag); }
     if (tag && tag.textContent !== txt) tag.textContent = txt;
   });
+  cards.forEach(c => c.classList.toggle("is-hw", !!c.querySelector(".vc-hw")));
   const done = cards.filter(c => c.classList.contains("is-done")).length;
   $("daily-status").textContent = cards.length > 1 ? (done === cards.length ? `今日の${cards.length}つ 全部完了` : `のこり ${cards.length - done}つ`) : "";
   rail.classList.toggle("single", cards.length <= 1);
   updateDailyDots();
 }
 function updateDailyDots() {
-  const rail = $("daily-rail"), dots = $("daily-dots");
+  const rail = $("daily-rail"), dots = $("daily-dots"), idx = $("daily-index");
   if (!rail || !dots) return;
   const cards = dailyCards().sort((a, b) => a.offsetLeft - b.offsetLeft);
-  if (cards.length <= 1 || rail.scrollWidth <= rail.clientWidth + 4) { dots.innerHTML = ""; return; }
+  if (cards.length <= 1 || rail.scrollWidth <= rail.clientWidth + 4) { dots.innerHTML = ""; if (idx) idx.innerHTML = ""; return; }
   const mid = rail.scrollLeft + rail.clientWidth / 2;
   let cur = 0; cards.forEach((c, i) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cards[cur].offsetLeft + cards[cur].offsetWidth / 2 - mid)) cur = i; });
+  // 一覧：「英単語 0/20」「英文法 ✓」のボタン。いま見ているカードを青く、宿題は橙の点、終わったものは緑
+  if (idx) {
+    idx.innerHTML = cards.map((c, i) => {
+      const name = (c.querySelector(".vc-kicker")?.textContent ?? `${i + 1}`).replace(/^今日の/, "");
+      const done = c.classList.contains("is-done"), prog = c.querySelector(".vc-gauge span")?.textContent ?? "";
+      return `<button type="button" class="di-chip${i === cur ? " on" : ""}${done ? " done" : ""}${c.classList.contains("is-hw") ? " hw" : ""}" data-rail-go="${i}" role="tab" aria-selected="${i === cur}">
+        <span class="di-n">${esc(name)}</span><span class="di-p">${done ? ICON_CHECK : esc(prog)}</span></button>`;
+    }).join("");
+    // いま見ているボタンが一覧の中で見えるように（ページ全体は動かさない）
+    const on = idx.children[cur];
+    if (on && (on.offsetLeft < idx.scrollLeft || on.offsetLeft + on.offsetWidth > idx.scrollLeft + idx.clientWidth)) idx.scrollLeft = on.offsetLeft - 12;
+  }
   dots.innerHTML = `<button type="button" class="dd-arrow" data-rail-step="-1" aria-label="前のカード" ${cur === 0 ? "disabled" : ""}>‹</button>`
-    + cards.map((c, i) => `<button type="button" class="dd-dot${i === cur ? " on" : ""}${c.classList.contains("is-done") ? " done" : ""}" data-rail-go="${i}" aria-label="${esc(c.querySelector(".vc-kicker")?.textContent ?? `${i + 1}枚目`)}"></button>`).join("")
+    + `<span class="dd-count">${cur + 1} / ${cards.length}</span>`
     + `<button type="button" class="dd-arrow" data-rail-step="1" aria-label="次のカード" ${cur === cards.length - 1 ? "disabled" : ""}>›</button>`;
   dots.dataset.cur = cur;
 }
@@ -237,14 +249,16 @@ if ($("daily-rail")) {
   let dotTimer = 0;
   $("daily-rail").addEventListener("scroll", () => { clearTimeout(dotTimer); dotTimer = setTimeout(updateDailyDots, 60); }, { passive: true });
   // 点や矢印を押すと、そのカードへ送る（パソコンのマウスでも動かせるように）
-  $("daily-dots").addEventListener("click", (e) => {
+  const railGo = (e) => {
     const b = e.target.closest("[data-rail-go],[data-rail-step]");
     if (!b) return;
     const rail = $("daily-rail"), cards = dailyCards().sort((a, c) => a.offsetLeft - c.offsetLeft);
     const i = b.dataset.railGo != null ? Number(b.dataset.railGo) : Number($("daily-dots").dataset.cur ?? 0) + Number(b.dataset.railStep);
     const c = cards[Math.max(0, Math.min(cards.length - 1, i))];
     if (c) rail.scrollTo({ left: c.offsetLeft - parseFloat(getComputedStyle(rail).paddingLeft || 0), behavior: "smooth" });
-  });
+  };
+  $("daily-dots").addEventListener("click", railGo);
+  $("daily-index")?.addEventListener("click", railGo);
   window.addEventListener("resize", () => requestAnimationFrame(updateDailyDots));
 }
 
@@ -2983,7 +2997,19 @@ const SERIES_DEFAULT_ON = new Set(["vocab", "math-1a"]);
 const seriesForced = (key) => { const t = today(); return homework.some(r => DAILY_HW[r.type]?.series === key && hwDays(r).includes(t)); };
 // 毎日の数：宿題の期間中はその数、なければ決まった数
 const srN = (key) => hwQuotaToday(`daily-${key}`) ?? SERIES_BY[key].n;
-const EN_DATA = { "en-grammar": EN_GRAMMAR, "en-interp": EN_INTERP, "en-reading": EN_READING, "en-idiom": EN_IDIOM, "en-hard": EN_HARD, "en-ultra": EN_ULTRA };
+// 英語の問題データ（約700KB）は、英語のシリーズが解放されているときだけ読み込む（アプリを開くのを速くする）
+const EN_FILE_VARS = { "en-grammar": "EN_GRAMMAR", "en-interp": "EN_INTERP", "en-reading": "EN_READING", "en-idiom": "EN_IDIOM", "en-hard": "EN_HARD", "en-ultra": "EN_ULTRA" };
+const EN_DATA = Object.fromEntries(Object.keys(EN_FILE_VARS).map(k => [k, []]));
+let enLoading = null;
+function loadEn() {
+  return enLoading ??= import("./moshi/en_series.js").then(m => {
+    Object.entries(EN_FILE_VARS).forEach(([k, v]) => {
+      EN_DATA[k] = m[v] ?? [];
+      EN_BY_ID[k] = Object.fromEntries(EN_DATA[k].map(x => [x.id, x]));
+    });
+    renderSeriesCards(); renderWeakCard();
+  }).catch(() => { enLoading = null; });
+}
 const isRead = (key) => SERIES_BY[key]?.kind === "reading";
 const EN_BY_ID = Object.fromEntries(Object.entries(EN_DATA).map(([k, list]) => [k, Object.fromEntries(list.map(x => [x.id, x]))]));
 const curStudent = () => students.find(s => s.id === currentSid);
@@ -3060,7 +3086,8 @@ function renderSeriesUnlock() {
   const group = (subj, label) => `<div class="su-row"><span class="su-subj ${subj}">${label}</span><div class="su-chips">${SERIES.filter(s => s.subj === subj).map(chip).join("")}</div></div>`;
   if (!("unlock" in cardMoreOpen)) cardMoreOpen.unlock = false;
   box.innerHTML = `<details class="su-box" data-more="unlock"${cardMoreOpen.unlock ? " open" : ""}><summary><b>毎日シリーズを解放</b><span>${n}個 解放中</span></summary>
-    ${group("english", "英語")}${group("math", "数学")}</details>`;
+    ${group("english", "英語")}${group("math", "数学")}
+    ${SERIES.some(s => seriesForced(s.key)) ? `<p class="su-legend"><i></i>橙＝宿題に出しているので、期間中は解放したまま</p>` : ""}</details>`;
 }
 $("series-unlock")?.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-unlock]");
@@ -3085,6 +3112,7 @@ function renderSeriesCards() {
   [["vocab", "vocab-card"], ["math-1a", "math-card"]].forEach(([k, id]) => $(id)?.toggleAttribute("data-locked", !!currentSid && !seriesOn(k)));
   renderExtMathCards();
   const keys = SERIES.filter(s => !s.ext && !s.builtin && currentSid && seriesOn(s.key)).map(s => s.key);
+  if (keys.length) loadEn();
   host.innerHTML = keys.map(seriesCardHTML).join("");
 }
 function seriesCardHTML(key) {
@@ -3139,12 +3167,14 @@ async function srSetLevel(key, lv) {
   if (role === "tutor") { try { await setDoc(srRef(key), { level: lv, ...(st.today ? {} : { today: null }) }, { merge: true }); } catch {} }
 }
 const srNewToday = (key, ids) => ({ date: localToday(), ids, refs: ids.flatMap(id => srRefsOf(key, id)), idx: 0, results: {}, order: {}, phase: "main", queue: [], answered: null });
-function srOpenView(key) {
+async function srOpenView(key) {
+  await loadEn();
   const st = srState(key);
   if (st.today?.date !== localToday()) { st.today = srNewToday(key, srPick(key)); srSave(key); }
   srOpen = key; srShow();
 }
-function srStartTrial(key) {
+async function srStartTrial(key) {
+  await loadEn();
   srReal = srState(key); srTrial = true;
   const lv = srLevel(key), pool = EN_DATA[key].filter(d => d.lv === lv).map(d => d.id);
   sr[key] = { level: lv, items: {}, days: {}, today: null };

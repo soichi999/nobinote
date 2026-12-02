@@ -1266,3 +1266,34 @@ header .who{min-width:0}
 .vx-choices li .cnum{flex:none}
 .sr-choices li{align-items:flex-start}
 .sr-choices li b{line-height:1.45}
+
+/* 毎日の学習：上にカードの一覧（名前と進み具合）。宿題に出ているカードは先頭、終わったカードは最後 */
+.daily-index{display:flex;gap:.4rem;overflow-x:auto;margin:0 -1.2rem .6rem;padding:.1rem 1.2rem .2rem;scrollbar-width:none}
+.daily-index::-webkit-scrollbar{display:none}
+@media (max-width:520px){ .daily-index{margin:0 -.8rem .6rem;padding:.1rem .8rem .2rem} }
+.daily-index:empty{display:none}
+.di-chip{flex:none;display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:.3rem .7rem;border-radius:var(--r-pill);
+  border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:800;font-size:.85rem;position:relative}
+.di-chip .di-p{font-size:.78rem;font-weight:800;color:var(--muted)}
+.di-chip .di-p .ic-check{width:.95rem;height:.95rem;stroke:var(--ok)}
+.di-chip.hw::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:var(--warn-mid);flex:none}
+.di-chip.done{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.di-chip.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.di-chip.on .di-p{color:var(--blue)}
+.daily-rail .is-hw{order:-1}
+.daily-rail .is-done{order:2}
+.dd-count{font-size:.8rem;font-weight:800;color:var(--muted);min-width:3.5em;text-align:center}
+@media (hover:none){ .daily-dots{display:none} }
+/* カードの高さをそろえ、「くわしく見る」をカードの下にそろえる */
+.daily-rail{align-items:stretch}
+.daily-rail .vocab-card:not([hidden]):not([data-locked]){display:flex;flex-direction:column}
+.daily-rail .vocab-card .vc-more{margin-top:auto}
+/* 先生の解放の欄：ボタンを小さく3列に */
+.su-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;flex:1}
+.su-chip{min-height:38px;padding:.3rem .4rem;font-size:.82rem;justify-content:center;gap:.2rem;flex-wrap:nowrap;line-height:1.2;white-space:nowrap}
+.su-chip .ic-check,.su-chip .su-lock{width:.85rem;height:.85rem;flex:none}
+/* 宿題中は橙のボタンで示す（文字は下の説明に1回だけ） */
+.su-chip small{display:none}
+.su-legend{margin:.5rem 0 0;font-size:.78rem;color:var(--muted)}
+.su-legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;background:var(--warn-soft);border:1.5px solid var(--warn-mid);vertical-align:-1px;margin-right:.25rem}
+.su-row{align-items:flex-start}
