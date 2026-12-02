@@ -1297,3 +1297,18 @@ header .who{min-width:0}
 .su-legend{margin:.5rem 0 0;font-size:.78rem;color:var(--muted)}
 .su-legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;background:var(--warn-soft);border:1.5px solid var(--warn-mid);vertical-align:-1px;margin-right:.25rem}
 .su-row{align-items:flex-start}
+
+/* ノビボード（先生と生徒のホワイトボード）を開くボタン：上のバーと、指導予定の ZOOM の横 */
+button.board-top{flex:none;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-pill);border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff}
+button.board-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){button.board-top:hover{background:rgba(255,255,255,.14)}}
+.lesson-links{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0 0}
+.lesson-links:empty{display:none}
+button.board-btn{background:var(--card);color:var(--blue);border:1.5px solid var(--blue);font:inherit;font-weight:700;min-height:44px;cursor:pointer}
+.td-row .lesson-links{margin:0;flex:none}
+/* 上のバー：アイコンが増えても「ノビノート」が2行に折れないように、名前の選択を縮める */
+#topbar h1{white-space:nowrap;flex:none}
+#topbar .who{gap:.5rem;flex:1 1 auto;justify-content:flex-end}
+#topbar .top-student{min-width:0;flex:0 1 auto}
+#topbar .top-student select{min-width:0;max-width:100%;text-overflow:ellipsis}
+#topbar #whoami{white-space:nowrap;flex:none}

@@ -151,6 +151,7 @@ function start(r, code) {
   document.querySelectorAll(".student-hide").forEach(el => { el.hidden = role === "student"; });
   document.querySelectorAll(".parent-hide").forEach(el => { el.hidden = role === "parent"; });
   document.querySelectorAll(".student-only-form").forEach(el => { el.hidden = role !== "student"; });
+  $("board-open").hidden = role === "parent";
   show("app-view"); $("topbar").hidden = false;
   refreshStudentUI();
   renderStudentAdmin();
@@ -753,6 +754,28 @@ $("lesson-form").addEventListener("submit", async (e) => {
   $("lesson-modal").hidden = true;
 });
 
+/* ---------- ノビボード（先生と生徒の2台で書くホワイトボード。別サイト） ----------
+   生徒ごとに決まったボード（8文字の招待コード）を students/{sid}.boardCode に持ち、先生も生徒も同じボードを開く。
+   最初に開いた人がコードを作って保存する。役割は ?role= で渡す（名前はノビボード側で入れる） */
+const BOARD_URL = "https://soichi999.github.io/nobiboard/";
+const BOARD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const boardBtnHTML = (label = "ノビボード") => (role === "parent" ? "" : `<button type="button" class="zoom-btn board-btn" data-board-open>${label}</button>`);
+async function openBoard() {
+  if (role === "parent") return;
+  if (!currentSid) { alert("生徒を選んでから開いてください。"); return; }
+  // 先に新しいタブを開いておく（あとから開くと、iPad の Safari に止められることがある）
+  const win = window.open("", "_blank");
+  let code = curStudent()?.boardCode;
+  if (!/^[A-Z2-9]{8}$/.test(code ?? "")) {
+    const a = new Uint32Array(8); crypto.getRandomValues(a);
+    code = Array.from(a, n => BOARD_CHARS[n % BOARD_CHARS.length]).join("");
+    try { await updateDoc(doc(db, "students", currentSid), { boardCode: code }); } catch {}
+  }
+  const url = `${BOARD_URL}?auto&role=${role === "tutor" ? "teacher" : "student"}#${code}`;
+  if (win) { win.opener = null; win.location.href = url; } else location.href = url;
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-board-open]")) { e.preventDefault(); openBoard(); } });
+
 /* ---------- 指導予定（Zoom URL付き） ---------- */
 function scheduleItemHTML(s) {
   return `
@@ -761,7 +784,7 @@ function scheduleItemHTML(s) {
         ${role === "tutor" ? `<button class="small outline" data-sc-edit="${esc(s.id)}">編集</button>
         <button class="small outline danger" data-sc-del="${esc(s.id)}">削除</button>` : ""}</div>
       ${s.memo ? `<p>${esc(s.memo)}</p>` : ""}
-      ${s.zoomUrl ? `<p><a href="${esc(s.zoomUrl)}" target="_blank" rel="noopener" class="zoom-btn">ZOOMで参加</a></p>` : ""}
+      <p class="lesson-links">${s.zoomUrl ? `<a href="${esc(s.zoomUrl)}" target="_blank" rel="noopener" class="zoom-btn">ZOOMで参加</a>` : ""}${boardBtnHTML("ノビボードを開く")}</p>
     </article>`;
 }
 const ZOOM_KEY = "tnote.lastZoomUrl";
@@ -857,7 +880,7 @@ function renderTodayCard() {
   const rows = [];
   schedule.filter(s => s.date === t).forEach(s => rows.push(`<li class="td-row lesson">
       <span class="td-dot"></span><div class="td-main"><b>今日の指導 ${esc(s.time || "")}</b>${s.memo ? `<small>${esc(s.memo)}</small>` : ""}</div>
-      ${s.zoomUrl ? `<a class="zoom-btn" href="${esc(s.zoomUrl)}" target="_blank" rel="noopener">ZOOM</a>` : ""}</li>`));
+      <span class="lesson-links">${s.zoomUrl ? `<a class="zoom-btn" href="${esc(s.zoomUrl)}" target="_blank" rel="noopener">ZOOM</a>` : ""}${boardBtnHTML("ボード")}</span></li>`));
   const lateHw = homework.filter(h => h.dueDate && h.dueDate < t && h.dueDate >= startOfWeekISO() && hwProgress(h) < 100);
   if (lateHw.length) rows.push(`<li class="td-row due late"><span class="td-dot"></span>
       <div class="td-main"><b>期限切れの宿題 ${lateHw.length}件</b><small>${lateHw.map(h => esc(h.title)).slice(0, 2).join("、")}${lateHw.length > 2 ? " ほか" : ""}</small></div>
@@ -1228,7 +1251,7 @@ function openDayModal(iso) {
       ${daySchedule.map(s => `<div class="item">
         <div class="meta"><span class="date">${esc(s.time || "時間未設定")}</span></div>
         ${s.memo ? `<p>${esc(s.memo)}</p>` : ""}
-        ${s.zoomUrl ? `<p><a href="${esc(s.zoomUrl)}" target="_blank" rel="noopener" class="zoom-btn">ZOOMで参加</a></p>` : ""}
+        <p class="lesson-links">${s.zoomUrl ? `<a href="${esc(s.zoomUrl)}" target="_blank" rel="noopener" class="zoom-btn">ZOOMで参加</a>` : ""}${boardBtnHTML("ノビボードを開く")}</p>
       </div>`).join("")}
       ${dayLessons.map(l => `<div class="item">
         <div class="meta">${subjectChip(l.subject)}</div>
