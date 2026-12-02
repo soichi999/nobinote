@@ -65,6 +65,9 @@ let currentSid = null;
 let tutorPass = "0000";
 let pendingRole = null;
 let unsubs = [];
+// 記録（英単語・数学・英語シリーズ）がデータベースから届いたか。届く前は保存も「はじめる」もしない（空の記録で上書きしないため）
+const loadedDocs = new Set();
+const waitLoaded = (key) => { if (loadedDocs.has(key)) return true; alert("記録を読み込んでいます。少し待ってから、もう一度押してください。"); return false; };
 const off = () => { unsubs.forEach(u => u()); unsubs = []; };
 
 // 教科セレクトの初期化
@@ -92,6 +95,7 @@ $("h-type").addEventListener("change", () => {
     $("h-subject").value = daily.subject;
     $("h-quota-unit").textContent = daily.unit;
     if (!editingHwId) $("h-quota").value = daily.quota;
+    $("h-quota").max = hwQuotaMax(ty);
     const tt = $("h-title").value.trim();
     if (!tt || Object.values(DAILY_HW).some(x => tt === x.title || tt.startsWith(x.title + "（"))) $("h-title").value = daily.title;
   }
@@ -101,15 +105,22 @@ $("h-unit-select").addEventListener("change", () => {
   $("h-unit-custom-wrap").hidden = $("h-unit-select").value !== "custom";
 });
 
+// 毎日の数の上限：数学は1日30問まで（それ以上は作らないので、宿題も30まで）
+const hwQuotaMax = (type) => (DAILY_HW[type]?.subject === "math" ? 30 : 100);
+
 /* ---------- 起動 ---------- */
+let bootResolve, cfgLoaded = false, studentsLoaded = false;
+const bootReady = new Promise(r => { bootResolve = r; });
+const bootCheck = () => { if (cfgLoaded && studentsLoaded) bootResolve(); };
 (async function boot() {
   await signInAnonymously(auth);
   const cfgRef = doc(db, "config", "tutor");
   const cfg = await getDoc(cfgRef);
   if (!cfg.exists()) await setDoc(cfgRef, { passcode: "0000" });
-  onSnapshot(cfgRef, s => { tutorPass = s.data()?.passcode ?? "0000"; });
+  onSnapshot(cfgRef, s => { tutorPass = s.data()?.passcode ?? "0000"; cfgLoaded = true; bootCheck(); });
   onSnapshot(query(collection(db, "students"), orderBy("name")), s => {
     students = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    studentsLoaded = true; bootCheck();
     if (role) { refreshStudentUI(); renderSeriesCards(); }
     renderStudentAdmin();
   });
@@ -119,7 +130,10 @@ $("h-unit-select").addEventListener("change", () => {
 $("go-family").addEventListener("click", () => enter("family"));
 $("go-tutor").addEventListener("click", () => enter("tutor"));
 
-function enter(r) {
+async function enter(r) {
+  // 読み込みが終わる前は判定しない（変える前の「0000」で入れたり、正しいコードが通らなかったりしないように）
+  const btn = $(r === "tutor" ? "go-tutor" : "go-family"), label = btn.textContent;
+  if (!cfgLoaded || !studentsLoaded) { btn.disabled = true; btn.textContent = "読み込み中…"; await bootReady; btn.disabled = false; btn.textContent = label; }
   const saved = store.get(r === "tutor" ? TUTOR_KEY : FAMILY_KEY);
   if (saved && verify(r, saved)) return start(r, saved);
   pendingRole = r;
@@ -160,7 +174,8 @@ function start(r, code) {
   registerPushToken().catch(() => {});
   scrollTodayIntoView("calendar");
 }
-$("pass-ok").addEventListener("click", () => {
+$("pass-ok").addEventListener("click", async () => {
+  await bootReady;
   const code = $("pass-input").value.trim();
   if (verify(pendingRole, code)) return start(pendingRole, code);
   $("pass-error").textContent = "パスコードが違います。";
@@ -293,6 +308,7 @@ function watchAll() {
   off();
   // 生徒切り替え時に前の生徒のデータが一瞬でも表示され続けないよう、即座に状態をリセットしてから再描画する
   lessons = []; homework = []; tests = []; schedule = []; examMeta = {}; tuition = []; plans = []; mocks = [];
+  loadedDocs.clear(); mathViewLv = null;
   vocab = { words: {}, days: {}, today: null }; renderVocabCard();
   math = { items: {}, days: {}, today: null }; renderMathCard();
   resetExtMath();
@@ -303,13 +319,23 @@ function watchAll() {
   renderTuition(); $("msg-list").innerHTML = "";
   if (!currentSid) return;
   sub("lessons", "date", "desc", rows => { lessons = rows; renderCalendarFeed(); renderCalendars(); });
-  sub("homework", "dueDate", "asc", rows => { homework = rows; renderHomework(); renderCalendarFeed(); renderCalendars(); renderVocabCard(); renderMathCard(); renderSeriesCards(); });
+  sub("homework", "dueDate", "asc", rows => {
+    homework = rows; renderHomework(); renderCalendarFeed(); renderCalendars(); renderVocabCard(); renderMathCard(); renderSeriesCards();
+    // 日の詳細を開いたまま宿題にチェックしたときも、表示を新しくする（開いていた「くわしく」はそのまま）
+    if (!$("day-modal").hidden && dayModalIso) {
+      // 開いていた欄は、並び順で覚えて開き直す（見出しの数字が変わっても）
+      const open = [...$("day-modal-body").querySelectorAll("details")].map(d => d.open);
+      openDayModal(dayModalIso);
+      $("day-modal-body").querySelectorAll("details").forEach((d, i) => { if (open[i]) d.open = true; });
+    }
+  });
   sub("tests", "date", "asc", rows => { tests = rows; renderTests(); });
   srWatch();
   sub("messages", "createdAt", "asc", renderMessages);
   unsubs.push(onSnapshot(doc(db, "students", currentSid, "vocab", "state"), snap => {
     const d = snap.exists() ? snap.data() : {};
     const data = { words: d.words ?? {}, days: d.days ?? {}, today: d.today ?? null, level: d.level ?? null };
+    loadedDocs.add("vocab");
     if (vocabTrial) { vocabReal = data; return; }
     // 自分が答えている最中は、画面の内容を上書きしない
     if (role === "student" && !$("vocab-view").hidden) return;
@@ -323,9 +349,12 @@ function watchAll() {
   unsubs.push(onSnapshot(doc(db, "students", currentSid, "math", "state"), snap => {
     const d = snap.exists() ? snap.data() : {};
     const data = { items: d.items ?? {}, days: d.days ?? {}, today: d.today ?? null, level: d.level ?? 1 };
-    if (mathTrial) { mathReal = data; return; }
+    loadedDocs.add("math-1a");
+    // ⅠAを開いているときだけ止める（ⅡBなどを解いている間に届いたⅠAの記録は、そのままⅠAに入れる）
+    const open1a = !$("math-view").hidden && mqKey === "math-1a";
+    if (mathTrial && open1a) { mathReal = data; return; }
     // 自分が解いている最中は、画面の内容を上書きしない
-    if (role === "student" && !$("math-view").hidden) return;
+    if (role === "student" && open1a) return;
     math = data;
     renderMathCard();
     renderTodayCard();
@@ -571,9 +600,9 @@ function homeworkItemHTML(r) {
       ${role === "parent" && !hwPdfList(r).length && !hwPhotoList(r).length ? "" : `<details class="more">
         <summary>くわしく${hwPdfList(r).length ? `（添付 ${hwPdfList(r).length}）` : ""}${hwPhotoList(r).length ? `（写真 ${hwPhotoList(r).length}）` : ""}</summary>
         ${hwPdfList(r).length ? `<div class="pdf-list">${hwPdfList(r).map((p, i) =>
-          `<p><a href="${p.url}" class="zoom-link pdf-open-link">${ICON_CLIP}${esc(p.name || `添付PDF${i + 1}`)}</a></p>`
+          `<p><a href="${esc(p.url)}" class="zoom-link pdf-open-link">${ICON_CLIP}${esc(p.name || `添付PDF${i + 1}`)}</a></p>`
         ).join("")}</div>` : ""}
-        ${hwPhotoList(r).length ? `<div class="hw-photo-grid">${hwPhotoList(r).map(src => `<img class="hw-photo" src="${src}" alt="提出写真">`).join("")}</div>` : ""}
+        ${hwPhotoList(r).length ? `<div class="hw-photo-grid">${hwPhotoList(r).map(src => `<img class="hw-photo" src="${esc(src)}" alt="提出写真">`).join("")}</div>` : ""}
         <div class="actions">
           ${role !== "parent" ? `<button class="small outline" data-photo="${esc(r.id)}">写真を添付</button>` : ""}
           ${role === "student" ? `<button class="small outline" data-ask="${esc(r.id)}">先生に質問する</button>` : ""}
@@ -626,7 +655,7 @@ function startEditHomework(r) {
   if (existingPdfs.length) {
     $("h-pdf-current").hidden = false;
     $("h-pdf-current-list").innerHTML = existingPdfs.map((p, i) =>
-      `<a href="${p.url}" target="_blank" rel="noopener">${esc(p.name || `PDF${i + 1}`)}</a>`).join("　");
+      `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name || `PDF${i + 1}`)}</a>`).join("　");
   } else {
     $("h-pdf-current").hidden = true;
   }
@@ -657,7 +686,7 @@ $("hw-form").addEventListener("submit", async (e) => {
   if (DAILY_HW[type]) {
     base.startDate = $("h-start").value || today();
     if (base.startDate > base.dueDate) { alert("開始日は提出期限より前にしてください。"); return; }
-    base.quota = Math.max(1, Math.min(100, Math.round(Number($("h-quota").value) || DAILY_HW[type].quota)));
+    base.quota = Math.max(1, Math.min(hwQuotaMax(type), Math.round(Number($("h-quota").value) || DAILY_HW[type].quota)));
     // タイトルが初期値のままなら「毎日の英単語（毎日20語）」のように数を入れる
     if (base.title === DAILY_HW[type].title || base.title.startsWith(DAILY_HW[type].title + "（")) base.title = `${DAILY_HW[type].title}（毎日${base.quota}${DAILY_HW[type].unit}）`;
   }
@@ -982,11 +1011,17 @@ async function handleHomeworkFeedClick(e) {
   if (gh) {
     $("day-modal").hidden = true;
     document.querySelector('.tabs [data-tab="homework"]').click();
-    requestAnimationFrame(() => {
-      const card = document.querySelector(`#hw-list [data-hw-card="${CSS.escape(gh.dataset.gotoHw)}"]`) ?? $("hw-list");
+    setTimeout(() => {
+      const find = () => document.querySelector(`#hw-list [data-hw-card="${CSS.escape(gh.dataset.gotoHw)}"]`);
+      // 科目別で別の教科に絞っているときは「すべて」に戻す
+      if (!find() && hwSubject !== "all") { hwSubject = "all"; renderHwTab(); }
+      let card = find();
+      // 「できた宿題」はたたんだ中にあるので開く
+      card?.closest("details")?.setAttribute("open", "");
+      card ??= $("hw-list");
       card?.scrollIntoView({ block: "center", behavior: "smooth" });
       card?.classList.add("flash"); setTimeout(() => card?.classList.remove("flash"), 1600);
-    });
+    }, 60);
     return;
   }
   const fm = e.target.closest("[data-feed-mock]");
@@ -1158,6 +1193,7 @@ const calState = { main: new Date() };
 document.querySelectorAll("[data-cal]").forEach(btn => {
   btn.addEventListener("click", () => {
     const key = btn.dataset.cal;
+    calState[key].setDate(1);   // 31日などに月を動かすと、次の月を飛ばしてしまうので、先に1日にする
     calState[key].setMonth(calState[key].getMonth() + Number(btn.dataset.nav));
     renderCalendars();
     if (key === "main") renderCalendarFeed();
@@ -1233,7 +1269,9 @@ function fmtDateLong(iso) {
   const [y, m, d] = iso.split("-").map(Number);
   return `${m}月${d}日（${weekdayJP[new Date(y, m - 1, d).getDay()]}）`;
 }
+let dayModalIso = null;
 function openDayModal(iso) {
+  dayModalIso = iso;
   $("day-modal-title").textContent = fmtDateLong(iso);
   const daySchedule = schedule.filter(s => s.date === iso);
   const dayLessons = lessons.filter(l => l.date === iso);
@@ -1272,7 +1310,7 @@ function openDayModal(iso) {
       </details>`).join("")}
     </div>`);
   }
-  if (role !== "student" && dayTuition.length) {
+  if (role === "tutor" && dayTuition.length) {
     sections.push(`<div class="modal-section"><h4 class="modal-sub">月謝</h4>
       ${dayTuition.map(t => `<div class="item">
         <p class="score">${Number(t.amount).toLocaleString()}<small>円</small></p>
@@ -1302,8 +1340,18 @@ $("day-modal-close").addEventListener("click", () => { $("day-modal").hidden = t
 $("day-modal").addEventListener("click", (e) => { if (e.target.id === "day-modal") $("day-modal").hidden = true; });
 
 /* ---------- カレンダーの登録フォーム用モーダル（宿題を出す／指導予定／指導記録／予定を追加） ---------- */
+// 「宿題を出す」などで新しく開くときは、前に「編集」で開いたまま閉じた内容を消す（前の記録を上書きしないように）
+function resetEditForm(id) {
+  if (id === "hw-modal" && editingHwId != null) {
+    editingHwId = null; $("hw-form").reset(); $("h-save-btn").textContent = "追加"; $("h-pdf-current").hidden = true;
+    $("h-type").dispatchEvent(new Event("change"));
+  }
+  if (id === "lesson-modal" && editingLessonId != null) { editingLessonId = null; $("lesson-form").reset(); $("l-date").value = today(); $("l-save-btn").textContent = "保存"; }
+  if (id === "schedule-modal" && editingScheduleId != null) { editingScheduleId = null; $("schedule-form").reset(); $("sc-save-btn").textContent = "登録"; }
+  if (id === "plan-modal" && editingPlanId != null) { editingPlanId = null; $("plan-form").reset(); $("pl-save-btn").textContent = "追加"; }
+}
 document.querySelectorAll("[data-open-modal]").forEach(btn => {
-  btn.addEventListener("click", () => { $(btn.dataset.openModal).hidden = false; });
+  btn.addEventListener("click", () => { resetEditForm(btn.dataset.openModal); $(btn.dataset.openModal).hidden = false; });
 });
 document.querySelectorAll("[data-modal-close]").forEach(btn => {
   btn.addEventListener("click", () => { $(btn.dataset.modalClose).hidden = true; });
@@ -2330,15 +2378,18 @@ function confirmSubmitWeb() {
   const msg = done < total ? `まだマークしていない欄が ${total - done} か所あります。\nこのまま提出しますか？` : "提出しますか？";
   if (confirm(msg + "\n提出すると答えは変えられません。すぐに採点結果と解答・解説が見られます。")) submitWeb(examMockId, false);
 }
+const submittingIds = new Set();   // 提出の途中（手での提出と、時間切れの自動提出が重ならないように）
 async function submitWeb(id, auto) {
   if (id === TRIAL_ID) return submitTrial();
   const r = mocks.find(m => m.id === id);
-  if (!r || r.status !== "started") return;
+  if (!r || r.status !== "started" || submittingIds.has(id)) return;
+  submittingIds.add(id);
   const answers = id === examMockId ? examAnswers : mergedAnswers(r);
   try {
     await updateDoc(mockRef(id), { answers, status: "submitted", submittedAt: Date.now(), autoSubmitted: !!auto });
     try { localStorage.removeItem(backupKey(id)); } catch {}
   } catch (err) {
+    submittingIds.delete(id);
     alert("提出できませんでした（" + (err?.message ?? err) + "）。電波のよい場所でもう一度提出してください。");
     return;
   }
@@ -2490,7 +2541,7 @@ function makeChoices(id, prev) {
   return list;
 }
 async function saveVocab() {
-  if (role !== "student" || vocabTrial) return;
+  if (role !== "student" || vocabTrial || !loadedDocs.has("vocab")) return;
   try { await setDoc(vocabRef(), vocab); } catch {}
 }
 function vocabStreak() {
@@ -2612,6 +2663,7 @@ $("vocab-card")?.addEventListener("click", (e) => {
 });
 // レベルを変える：今日の分をまだ始めていなければ、新しいレベルで作り直す。先生も生徒のレベルを決められる
 async function setVocabLevel(lv) {
+  if (!loadedDocs.has("vocab")) return;
   if (!VOCAB_LEVELS.some(L => L.lv === lv) || lv === vocabLevel()) return;
   vocab.level = lv;
   const td = vocab.today;
@@ -2632,8 +2684,10 @@ function startVocabTrial() {
 }
 
 function openVocab() {
-  const t = localToday();
-  if (vocab.today?.date !== t) {
+  if (!waitLoaded("vocab")) return;
+  const t = localToday(), td0 = vocab.today;
+  const untouched0 = td0?.phase === "main" && td0.idx === 0 && !td0.answered;
+  if (td0?.date !== t || (untouched0 && td0.ids.length !== vocabN())) {
     vocab.today = { date: t, ids: pickDaily(), idx: 0, results: {}, phase: "main", queue: [], answered: null };
     saveVocab();
   }
@@ -3076,7 +3130,7 @@ function srOrder(prevAt) {
   return o;
 }
 async function srSave(key) {
-  if (role !== "student" || srTrial) return;
+  if (role !== "student" || srTrial || !loadedDocs.has(key)) return;
   try { await setDoc(srRef(key), sr[key]); } catch {}
 }
 function srStreak(key) {
@@ -3090,12 +3144,14 @@ function srWatch() {
     unsubs.push(onSnapshot(srRef(s.key), snap => {
       const d = snap.exists() ? snap.data() : {};
       const data = { items: d.items ?? {}, days: d.days ?? {}, today: d.today ?? null, level: d.level ?? null };
+      loadedDocs.add(s.key);
       if (srTrial && srOpen === s.key) { srReal = data; return; }
       if (role === "student" && srOpen === s.key) return;   // 解いている最中は上書きしない
       sr[s.key] = data;
       renderSeriesCards();
       renderWeakCard();
       renderCalendars();
+      if (homework.some(r => DAILY_HW[r.type]?.series === s.key)) { renderHomework(); renderCalendarFeed(); }
     }));
   });
 }
@@ -3186,6 +3242,7 @@ $("series-cards")?.addEventListener("click", (e) => {
   if (lvb && role !== "parent") srSetLevel(key, Number(lvb.dataset.srLevel));
 });
 async function srSetLevel(key, lv) {
+  if (role === "student" && !loadedDocs.has(key)) return;
   const st = srState(key);
   if (lv === srLevel(key)) return;
   st.level = lv;
@@ -3197,14 +3254,21 @@ async function srSetLevel(key, lv) {
 }
 const srNewToday = (key, ids) => ({ date: localToday(), ids, refs: ids.flatMap(id => srRefsOf(key, id)), idx: 0, results: {}, order: {}, phase: "main", queue: [], answered: null });
 async function srOpenView(key) {
+  if (!waitLoaded(key)) return;
   await loadEn();
-  const st = srState(key);
-  if (st.today?.date !== localToday()) { st.today = srNewToday(key, srPick(key)); srSave(key); }
+  if (!EN_DATA[key]?.length) { alert("問題を読み込めませんでした。通信を確かめて、もう一度押してください。"); return; }
+  const st = srState(key), td = st.today;
+  // まだ1問も答えていなければ、宿題の数が変わったときに作り直す
+  const untouched = td?.phase === "main" && td.idx === 0 && !td.answered;
+  if (td?.date !== localToday() || (untouched && td.ids.length !== srN(key))) { st.today = srNewToday(key, srPick(key)); srSave(key); }
   srOpen = key; srShow();
 }
 async function srStartTrial(key) {
   await loadEn();
-  srReal = srState(key); srTrial = true;
+  if (!EN_DATA[key]?.length) { alert("問題を読み込めませんでした。通信を確かめて、もう一度押してください。"); return; }
+  // 14. 「もう一度」のときは、本物の記録の控えをお試しの結果で上書きしない
+  if (!srTrial) srReal = srState(key);
+  srTrial = true;
   const lv = srLevel(key), pool = EN_DATA[key].filter(d => d.lv === lv).map(d => d.id);
   sr[key] = { level: lv, items: {}, days: {}, today: null };
   sr[key].today = srNewToday(key, shuffle(pool).slice(0, SERIES_BY[key].n));
@@ -3218,6 +3282,7 @@ function srClose() {
   $("series-view").hidden = true;
   document.body.classList.remove("exam-open");
   renderSeriesCards();
+  setTimeout(() => { renderHomework(); renderCalendarFeed(); renderCalendars(); }, 0);
 }
 $("series-close")?.addEventListener("click", srClose);
 // 1問分のデータ：{ ask, stem（問題の上に出すもの）, c（選択肢・先頭が正解）, exp, ja, en（選択肢が英語か） }
@@ -3477,8 +3542,9 @@ function pickMathDaily(lv = mathLevel(), n = mathN()) {
   const due = Object.entries(math.items).filter(([id, w]) => mc.BY_ID[id] && w.due <= t)
     .sort((a, b) => a[1].due.localeCompare(b[1].due) || (a[1].box ?? 0) - (b[1].box ?? 0)).map(([id]) => id);
   const fresh = mathIdsOf(lv).filter(id => !math.items[id]);
-  const reviewN = Math.min(due.length, fresh.length ? Math.max(3, Math.round(n * .4)) : n);
-  let ids = [...due.slice(0, reviewN), ...fresh.slice(0, n - reviewN)];
+  // 復習はおよそ4割（最低3問）。ただし1日の数より多くはしない（1〜2問の日に大量に出ないように）
+  const reviewN = Math.min(due.length, n, fresh.length ? Math.max(Math.min(3, n), Math.round(n * .4)) : n);
+  let ids = [...due.slice(0, reviewN), ...fresh.slice(0, Math.max(0, n - reviewN))];
   if (ids.length < n) {
     const byBox = (a, b) => (math.items[a].box ?? 0) - (math.items[b].box ?? 0) || (math.items[a].last ?? "").localeCompare(math.items[b].last ?? "");
     const sameLv = mathIdsOf(lv).filter(id => math.items[id] && !ids.includes(id)).sort(byBox);
@@ -3492,7 +3558,7 @@ function pickMathDaily(lv = mathLevel(), n = mathN()) {
 const newMathToday = (list, level = mathLevel()) => ({ date: localToday(), level, list, idx: 0, results: {}, phase: "main", queue: [], answered: null });
 const mathUntouched = (td) => td && td.phase === "main" && td.idx === 0 && !td.answered;
 async function saveMath() {
-  if (role !== "student" || mathTrial) return;
+  if (role !== "student" || mathTrial || !loadedDocs.has(mc.key)) return;
   try { await setDoc(mathRef(), math); } catch {}
 }
 function mathStreak() {
@@ -3507,15 +3573,29 @@ const mathTargetOf = (id) => (mc.target ?? MATH_TARGET)[mc.BY_ID[id]?.lv] ?? 150
 const fmtSec = (sec) => (sec >= 60 ? `${Math.floor(sec / 60)}分${sec % 60 ? `${sec % 60}秒` : ""}` : `${sec}秒`);
 const fmtClock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 let mqClock = { key: null, acc: 0, since: null }, mqTick = null;
+// 問題ごとの経過時間を端末に覚えておく（アプリを開き直す・別のコースに行って戻っても、続きから数える）
+const MQ_CLOCKS = "nobi.mqClocks";
+const mqLoadAcc = (key) => { try { return JSON.parse(localStorage.getItem(MQ_CLOCKS) || "{}")[key] ?? 0; } catch { return 0; } };
+function mqSaveAcc() {
+  if (!mqClock.key) return;
+  try {
+    const m = JSON.parse(localStorage.getItem(MQ_CLOCKS) || "{}");
+    m[mqClock.key] = mqClock.acc + (mqClock.since ? Date.now() - mqClock.since : 0);
+    const keys = Object.keys(m); if (keys.length > 40) keys.slice(0, keys.length - 40).forEach(k => delete m[k]);
+    localStorage.setItem(MQ_CLOCKS, JSON.stringify(m));
+  } catch {}
+}
+function mqForget(key) { try { const m = JSON.parse(localStorage.getItem(MQ_CLOCKS) || "{}"); delete m[key]; localStorage.setItem(MQ_CLOCKS, JSON.stringify(m)); } catch {} }
 const mqElapsed = () => Math.round((mqClock.acc + (mqClock.since ? Date.now() - mqClock.since : 0)) / 1000);
 function mqStart(e) {
   const key = `${e.id}:${e.seed}`;
-  if (mqClock.key !== key) mqClock = { key, acc: 0, since: null };
+  if (mqClock.key !== key) { mqSaveAcc(); mqClock = { key, acc: mqLoadAcc(key), since: null }; }
   if (!mqClock.since && document.visibilityState === "visible") mqClock.since = Date.now();
   clearInterval(mqTick); mqTick = setInterval(mqShowTime, 1000); mqShowTime();
 }
 function mqStop() {
   if (mqClock.since) { mqClock.acc += Date.now() - mqClock.since; mqClock.since = null; }
+  mqSaveAcc();
   clearInterval(mqTick); mqTick = null;
 }
 function mqShowTime() {
@@ -3527,7 +3607,7 @@ function mqShowTime() {
 }
 document.addEventListener("visibilitychange", () => {
   if (!mqTick) return;
-  if (document.visibilityState === "hidden") { if (mqClock.since) { mqClock.acc += Date.now() - mqClock.since; mqClock.since = null; } }
+  if (document.visibilityState === "hidden") { if (mqClock.since) { mqClock.acc += Date.now() - mqClock.since; mqClock.since = null; } mqSaveAcc(); }
   else if (!mqClock.since) mqClock.since = Date.now();
 });
 const mqTimeHTML = (p) => { const tg = mathTargetOf(p.id); return `<p class="mq-time" id="mq-time" data-target="${tg}">経過 <b>0:00</b><span>目安 ${fmtClock(tg)}</span></p>`; };
@@ -3652,6 +3732,7 @@ function mathCardClick(e) {
   const lb = e.target.closest("[data-math-level]");
   if (lb) {
     const l = Number(lb.dataset.mathLevel);
+    if (role === "student" && !loadedDocs.has(mc.key)) return;
     if (role === "student") {
       math.level = l;
       // まだ1問も解いていなければ、今日の問題を新しいレベルで作り直す（開いたときに作る）
@@ -3672,6 +3753,7 @@ function startMathTrial() {
 // key：開くコース（ホームや宿題からはⅠA）
 function openMath(key = "math-1a") {
   if (key !== mc.key) return withCourse(key, () => openMath(key));
+  if (!waitLoaded(key)) return;
   mqKey = key;
   const td = math.today;
   if (td?.date !== localToday() || (mathUntouched(td) && ((td.level ?? 1) !== mathLevel() || td.list.length !== mathN()))) { math.today = newMathToday(pickMathDaily()); saveMath(); }
@@ -3879,7 +3961,7 @@ async function mathBodyClick(ev) {
     if (!pass && mqMissing(p)) return;
     const marks = Object.fromEntries(p.labels.map(l => [l, mathMarks[l] ?? ""]));
     const ok = !pass && p.labels.every(l => marks[l] === p.key[l]);
-    const sec = mqElapsed(); mqStop();
+    const sec = mqElapsed(); mqStop(); mqForget(mqClock.key);   // 答えた問題の時間は、もう覚えておかない
     td.answered = { id: e.id, seed: e.seed, marks, ok, sec, ...(pass ? { pass: true } : {}) };
     const w = math.items[e.id] ?? { box: 0, ok: 0, ng: 0 };
     if (td.phase === "main") {
@@ -3949,6 +4031,7 @@ function watchExtMath() {
     unsubs.push(onSnapshot(doc(db, "students", currentSid, MC[k].path, "state"), snap => {
       const d = snap.exists() ? snap.data() : {};
       const data = { items: d.items ?? {}, days: d.days ?? {}, today: d.today ?? null, level: d.level ?? 1 };
+      loadedDocs.add(k);
       const open = !$("math-view").hidden && mqKey === k;
       if (mathTrial && open) { mathReal = data; return; }
       if (role === "student" && open) return;   // 解いている最中は上書きしない
@@ -4166,7 +4249,7 @@ function renderMessages(rows) {
           <div class="msg-bubble">
             ${quoted ? `<div class="reply-quote"><span class="label">${esc(ROLE_LABEL[quoted.authorRole])}への返信</span><p>${esc(quoted.text ?? "")}</p></div>` : ""}
             ${r.text ? `<p class="msg-text">${esc(r.text)}</p>` : ""}
-            ${photos.length ? `<div class="hw-photo-grid">${photos.map(src => `<img class="hw-photo" src="${src}" alt="添付写真">`).join("")}</div>` : ""}
+            ${photos.length ? `<div class="hw-photo-grid">${photos.map(src => `<img class="hw-photo" src="${esc(src)}" alt="添付写真">`).join("")}</div>` : ""}
           </div>
           <div class="msg-foot">
             ${me ? `<span class="msg-read ${readers.length ? "read" : "unread"}">${readLine}</span>` : ""}
@@ -4270,7 +4353,9 @@ $("p-target-chips").addEventListener("click", (e) => {
   if (b) { targetSchools.splice(Number(b.dataset.removeTarget), 1); renderTargetChips(); }
 });
 async function loadProfile() {
-  const snap = await getDoc(doc(db, "students", currentSid));
+  const sid = currentSid;
+  const snap = await getDoc(doc(db, "students", sid));
+  if (sid !== currentSid) return;   // 読んでいる間に別の生徒に切り替わった
   const d = snap.data() ?? {};
   const nameEditable = role !== "parent";
   const targetSubjectsEditable = role === "student";
