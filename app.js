@@ -757,24 +757,18 @@ $("lesson-form").addEventListener("submit", async (e) => {
 });
 
 /* ---------- ノビボード（先生と生徒の2台で書くホワイトボード。別サイト） ----------
-   生徒ごとに決まったボード（8文字の招待コード）を students/{sid}.boardCode に持ち、先生も生徒も同じボードを開く。
-   最初に開いた人がコードを作って保存する。役割は ?role= で渡す（名前はノビボード側で入れる） */
+   生徒ごとの部屋は生徒ID（students/{sid} の sid）で決まり、その生徒と先生はいつも同じ部屋・同じボードに入る（招待コードはない）。
+   #s=<生徒ID>&role=teacher|student&name=<名前> で開く（# のあとなのでサーバーには送られない）。名前・役割はノビボードで入れなくてよい */
 const BOARD_URL = "https://soichi999.github.io/nobiboard/";
-const BOARD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const boardBtnHTML = (label = "ノビボード") => (role === "parent" ? "" : `<button type="button" class="zoom-btn board-btn" data-board-open>${label}</button>`);
-async function openBoard() {
+function openBoard() {
   if (role === "parent") return;
   if (!currentSid) { alert("生徒を選んでから開いてください。"); return; }
-  // 先に新しいタブを開いておく（あとから開くと、iPad の Safari に止められることがある）
-  const win = window.open("", "_blank");
-  let code = curStudent()?.boardCode;
-  if (!/^[A-Z2-9]{8}$/.test(code ?? "")) {
-    const a = new Uint32Array(8); crypto.getRandomValues(a);
-    code = Array.from(a, n => BOARD_CHARS[n % BOARD_CHARS.length]).join("");
-    try { await updateDoc(doc(db, "students", currentSid), { boardCode: code }); } catch {}
-  }
-  const url = `${BOARD_URL}?auto&role=${role === "tutor" ? "teacher" : "student"}#${code}`;
-  if (win) { win.opener = null; win.location.href = url; } else location.href = url;
+  const tutor = role === "tutor", name = tutor ? "先生" : (curStudent()?.name || "生徒");
+  const url = `${BOARD_URL}#s=${encodeURIComponent(currentSid)}&role=${tutor ? "teacher" : "student"}&name=${encodeURIComponent(name)}`;
+  // "noopener" をつけると戻り値が null になり開けたか分からないので、開いてから opener を切る
+  const win = window.open(url, "_blank");
+  if (win) win.opener = null; else location.href = url;
 }
 document.addEventListener("click", (e) => { if (e.target.closest("[data-board-open]")) { e.preventDefault(); openBoard(); } });
 
