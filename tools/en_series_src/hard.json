@@ -1,0 +1,4502 @@
+[
+ {
+  "id": "h001",
+  "lv": 1,
+  "tag": "meticulous",
+  "en": "She is <u>meticulous</u> about checking every detail of her reports.",
+  "c": [
+   "careful",
+   "generous",
+   "reluctant",
+   "hostile"
+  ],
+  "exp": "meticulous＝細部まで注意を払う、几帳面な。careful よりも「細かすぎるほど」の意味が強い。",
+  "ja": "彼女は報告書の細部まですべて確認することにとても几帳面だ。",
+  "mean": "細心の注意を払う、几帳面な"
+ },
+ {
+  "id": "h002",
+  "lv": 1,
+  "tag": "abundant",
+  "en": "The region has <u>abundant</u> rainfall, so rice grows well there.",
+  "c": [
+   "plentiful",
+   "fragile",
+   "hesitant",
+   "ancient"
+  ],
+  "exp": "abundant＝あり余るほど豊富な。動詞 abound（たくさんある）とセットで覚える。",
+  "ja": "その地域は雨が豊富なので、米がよく育つ。",
+  "mean": "豊富な"
+ },
+ {
+  "id": "h003",
+  "lv": 1,
+  "tag": "accelerate",
+  "en": "The new policy is expected to <u>accelerate</u> economic growth.",
+  "c": [
+   "hasten",
+   "prevent",
+   "measure",
+   "conceal"
+  ],
+  "exp": "accelerate＝速める、促進する。車のアクセル（accelerator）と同じ語源。",
+  "ja": "新しい政策は経済成長を加速させると期待されている。",
+  "mean": "加速させる"
+ },
+ {
+  "id": "h004",
+  "lv": 1,
+  "tag": "adequate",
+  "en": "Make sure you get <u>adequate</u> sleep before the exam.",
+  "c": [
+   "sufficient",
+   "curious",
+   "temporary",
+   "hostile"
+  ],
+  "exp": "adequate＝（必要を満たすのに）十分な。「ちょうど足りる」ニュアンスで、多すぎる意味はない。",
+  "ja": "試験前には十分な睡眠をとるようにしなさい。",
+  "mean": "十分な、適切な"
+ },
+ {
+  "id": "h005",
+  "lv": 1,
+  "tag": "advocate",
+  "en": "Many doctors <u>advocate</u> walking for thirty minutes a day.",
+  "c": [
+   "recommend",
+   "forbid",
+   "imitate",
+   "examine"
+  ],
+  "exp": "advocate＝（公に）支持する、提唱する。名詞では「支持者、擁護者」の意味もある。",
+  "ja": "多くの医師が1日30分歩くことを勧めている。",
+  "mean": "提唱する、支持する"
+ },
+ {
+  "id": "h006",
+  "lv": 1,
+  "tag": "allocate",
+  "en": "The city decided to <u>allocate</u> more money to public libraries.",
+  "c": [
+   "assign",
+   "borrow",
+   "delay",
+   "criticize"
+  ],
+  "exp": "allocate＝（資金・時間などを）割り当てる、配分する。loc＝場所（location）で「置き場所を決める」イメージ。",
+  "ja": "市は公立図書館により多くの予算を割り当てることを決めた。",
+  "mean": "割り当てる"
+ },
+ {
+  "id": "h007",
+  "lv": 1,
+  "tag": "ambiguous",
+  "en": "His answer was so <u>ambiguous</u> that nobody knew whether he agreed.",
+  "c": [
+   "unclear",
+   "generous",
+   "frequent",
+   "fierce"
+  ],
+  "exp": "ambiguous＝2通り以上に解釈できる、あいまいな。ambi-は「両方」（ambidextrous＝両手利き）。",
+  "ja": "彼の答えはとてもあいまいだったので、賛成なのか誰にもわからなかった。",
+  "mean": "あいまいな"
+ },
+ {
+  "id": "h008",
+  "lv": 1,
+  "tag": "anticipate",
+  "en": "We did not <u>anticipate</u> such a large crowd at the festival.",
+  "c": [
+   "expect",
+   "regret",
+   "deny",
+   "decorate"
+  ],
+  "exp": "anticipate＝予期する、見越して備える。expect より「前もって手を打つ」感じが強い。",
+  "ja": "私たちは祭りにあれほどの人出があるとは予想していなかった。",
+  "mean": "予期する"
+ },
+ {
+  "id": "h009",
+  "lv": 1,
+  "tag": "arbitrary",
+  "en": "The teacher's choice of who would speak first seemed <u>arbitrary</u>.",
+  "c": [
+   "random",
+   "permanent",
+   "delicate",
+   "wealthy"
+  ],
+  "exp": "arbitrary＝根拠のない、恣意的な。arbitrate（仲裁する）と同語源で「判断する人の思うまま」が原義。",
+  "ja": "誰が最初に話すかという先生の選び方は、適当に決めたものに思えた。",
+  "mean": "恣意的な、任意の"
+ },
+ {
+  "id": "h010",
+  "lv": 1,
+  "tag": "assert",
+  "en": "The scientist <u>asserted</u> that her data were accurate.",
+  "c": [
+   "declared",
+   "doubted",
+   "concealed",
+   "borrowed"
+  ],
+  "exp": "assert＝きっぱり主張する、断言する。形容詞 assertive（自己主張の強い）も重要。",
+  "ja": "その科学者は自分のデータは正確だと断言した。",
+  "mean": "断言する"
+ },
+ {
+  "id": "h011",
+  "lv": 1,
+  "tag": "bolster",
+  "en": "The victory helped <u>bolster</u> the team's confidence.",
+  "c": [
+   "strengthen",
+   "conceal",
+   "delay",
+   "interpret"
+  ],
+  "exp": "bolster＝（自信・主張などを）強める、支える。もとは「長枕、支え」の意味。",
+  "ja": "その勝利はチームの自信を強めるのに役立った。",
+  "mean": "強化する、支える"
+ },
+ {
+  "id": "h012",
+  "lv": 1,
+  "tag": "coherent",
+  "en": "She gave a <u>coherent</u> explanation of the complicated problem.",
+  "c": [
+   "logical",
+   "noisy",
+   "fragile",
+   "ancient"
+  ],
+  "exp": "coherent＝筋の通った、首尾一貫した。cohere（くっつく）から「話がまとまっている」。",
+  "ja": "彼女はその複雑な問題について筋の通った説明をした。",
+  "mean": "首尾一貫した"
+ },
+ {
+  "id": "h013",
+  "lv": 1,
+  "tag": "compel",
+  "en": "Heavy snow <u>compelled</u> the school to close early.",
+  "c": [
+   "forced",
+   "allowed",
+   "invited",
+   "praised"
+  ],
+  "exp": "compel＝無理に～させる。com（強く）+pel（押す）。形容詞 compelling は「説得力のある」。",
+  "ja": "大雪のため学校は早く閉めざるを得なかった。",
+  "mean": "強いる"
+ },
+ {
+  "id": "h014",
+  "lv": 1,
+  "tag": "comprehensive",
+  "en": "The book offers a <u>comprehensive</u> guide to Japanese history.",
+  "c": [
+   "thorough",
+   "brief",
+   "costly",
+   "rare"
+  ],
+  "exp": "comprehensive＝包括的な、網羅的な。comprehensible（理解できる）とは意味が違うので注意。",
+  "ja": "その本は日本史を網羅的に案内している。",
+  "mean": "包括的な"
+ },
+ {
+  "id": "h015",
+  "lv": 1,
+  "tag": "concede",
+  "en": "After the debate, he <u>conceded</u> that his opponent had a point.",
+  "c": [
+   "admitted",
+   "demanded",
+   "forgot",
+   "celebrated"
+  ],
+  "exp": "concede＝（しぶしぶ）認める、譲る。名詞 concession（譲歩）。",
+  "ja": "討論の後、彼は相手の言い分にも一理あると認めた。",
+  "mean": "（しぶしぶ）認める"
+ },
+ {
+  "id": "h016",
+  "lv": 1,
+  "tag": "contemplate",
+  "en": "She is <u>contemplating</u> studying abroad next year.",
+  "c": [
+   "considering",
+   "ignoring",
+   "destroying",
+   "celebrating"
+  ],
+  "exp": "contemplate＝じっくり考える、～しようかと考える。後ろには動名詞が来る。",
+  "ja": "彼女は来年留学することを考えている。",
+  "mean": "熟考する"
+ },
+ {
+  "id": "h017",
+  "lv": 1,
+  "tag": "conventional",
+  "en": "He chose a <u>conventional</u> approach instead of trying something new.",
+  "c": [
+   "traditional",
+   "foreign",
+   "fragile",
+   "generous"
+  ],
+  "exp": "conventional＝従来の、型にはまった。convention（慣習、大会）から。",
+  "ja": "彼は新しいことを試すかわりに従来のやり方を選んだ。",
+  "mean": "従来の、慣習的な"
+ },
+ {
+  "id": "h018",
+  "lv": 1,
+  "tag": "curb",
+  "en": "The government took steps to <u>curb</u> rising prices.",
+  "c": [
+   "restrain",
+   "encourage",
+   "announce",
+   "measure"
+  ],
+  "exp": "curb＝抑制する、歯止めをかける。名詞で「歩道の縁石」の意味もある。",
+  "ja": "政府は物価上昇を抑える対策をとった。",
+  "mean": "抑制する"
+ },
+ {
+  "id": "h019",
+  "lv": 1,
+  "tag": "deem",
+  "en": "The plan was <u>deemed</u> too risky by the committee.",
+  "c": [
+   "considered",
+   "built",
+   "hidden",
+   "repaired"
+  ],
+  "exp": "deem＝～とみなす、考える。be deemed ～ の受け身でよく出る。",
+  "ja": "その計画は委員会によって危険すぎるとみなされた。",
+  "mean": "みなす"
+ },
+ {
+  "id": "h020",
+  "lv": 1,
+  "tag": "deteriorate",
+  "en": "His health began to <u>deteriorate</u> after he stopped exercising.",
+  "c": [
+   "worsen",
+   "recover",
+   "expand",
+   "vanish"
+  ],
+  "exp": "deteriorate＝悪化する。反対は improve。名詞 deterioration。",
+  "ja": "運動をやめてから彼の健康は悪化し始めた。",
+  "mean": "悪化する"
+ },
+ {
+  "id": "h021",
+  "lv": 1,
+  "tag": "diminish",
+  "en": "The pain gradually <u>diminished</u> after she took the medicine.",
+  "c": [
+   "lessened",
+   "spread",
+   "returned",
+   "multiplied"
+  ],
+  "exp": "diminish＝減る、小さくなる。mini（小さい）が中に入っていると覚えよう。",
+  "ja": "薬を飲むと痛みは徐々に和らいだ。",
+  "mean": "減少する"
+ },
+ {
+  "id": "h022",
+  "lv": 1,
+  "tag": "discrepancy",
+  "en": "There was a <u>discrepancy</u> between the two witnesses' stories.",
+  "c": [
+   "inconsistency",
+   "agreement",
+   "celebration",
+   "shortcut"
+  ],
+  "exp": "discrepancy＝（本来一致すべきものの）食い違い、矛盾。difference よりかたい語。",
+  "ja": "2人の目撃者の話には食い違いがあった。",
+  "mean": "食い違い"
+ },
+ {
+  "id": "h023",
+  "lv": 1,
+  "tag": "disperse",
+  "en": "The crowd <u>dispersed</u> after the concert ended.",
+  "c": [
+   "scattered",
+   "gathered",
+   "cheered",
+   "waited"
+  ],
+  "exp": "disperse＝散らばる、分散する。dis（離れて）+sperse（まく）。",
+  "ja": "コンサートが終わると群衆は散っていった。",
+  "mean": "散らばる"
+ },
+ {
+  "id": "h024",
+  "lv": 1,
+  "tag": "dubious",
+  "en": "I am <u>dubious</u> about the accuracy of that website.",
+  "c": [
+   "doubtful",
+   "confident",
+   "cheerful",
+   "jealous"
+  ],
+  "exp": "dubious＝疑わしい、半信半疑の。doubt と同じ語源と覚えると楽。",
+  "ja": "私はそのウェブサイトの正確さを疑っている。",
+  "mean": "疑わしい"
+ },
+ {
+  "id": "h025",
+  "lv": 1,
+  "tag": "durable",
+  "en": "These boots are made of <u>durable</u> leather.",
+  "c": [
+   "sturdy",
+   "fashionable",
+   "expensive",
+   "smooth"
+  ],
+  "exp": "durable＝長持ちする、耐久性のある。during と同じく「続く」の意味の語源。",
+  "ja": "このブーツは丈夫な革でできている。",
+  "mean": "耐久性のある"
+ },
+ {
+  "id": "h026",
+  "lv": 1,
+  "tag": "elicit",
+  "en": "The teacher's question <u>elicited</u> many interesting answers.",
+  "c": [
+   "evoked",
+   "prevented",
+   "copied",
+   "ignored"
+  ],
+  "exp": "elicit＝（反応・情報を）引き出す。e（外へ）+licit（誘う）。illicit（違法な）と混同しないこと。",
+  "ja": "先生の質問はたくさんの面白い答えを引き出した。",
+  "mean": "引き出す"
+ },
+ {
+  "id": "h027",
+  "lv": 1,
+  "tag": "eloquent",
+  "en": "The student made an <u>eloquent</u> speech about climate change.",
+  "c": [
+   "fluent",
+   "timid",
+   "lengthy",
+   "careless"
+  ],
+  "exp": "eloquent＝雄弁な、表現力豊かな。loqu＝話す（loquacious＝おしゃべりな）。",
+  "ja": "その生徒は気候変動について雄弁なスピーチをした。",
+  "mean": "雄弁な"
+ },
+ {
+  "id": "h028",
+  "lv": 1,
+  "tag": "endorse",
+  "en": "The famous athlete <u>endorsed</u> the new sports drink.",
+  "c": [
+   "supported",
+   "rejected",
+   "invented",
+   "tasted"
+  ],
+  "exp": "endorse＝（公に）支持する、推奨する。もとは「小切手の裏に署名する」。",
+  "ja": "有名なスポーツ選手がその新しいスポーツドリンクを推奨した。",
+  "mean": "支持する、推奨する"
+ },
+ {
+  "id": "h029",
+  "lv": 1,
+  "tag": "enhance",
+  "en": "Good lighting can <u>enhance</u> the beauty of a room.",
+  "c": [
+   "improve",
+   "reduce",
+   "measure",
+   "clean"
+  ],
+  "exp": "enhance＝（価値・質を）高める。もともと良いものをさらに良くするニュアンス。",
+  "ja": "良い照明は部屋の美しさを引き立てる。",
+  "mean": "高める"
+ },
+ {
+  "id": "h030",
+  "lv": 1,
+  "tag": "erode",
+  "en": "The scandal <u>eroded</u> public trust in the mayor.",
+  "c": [
+   "weakened",
+   "built",
+   "proved",
+   "shared"
+  ],
+  "exp": "erode＝侵食する、むしばむ。岩が少しずつ削られるイメージから「信頼などを徐々に損なう」。",
+  "ja": "そのスキャンダルで市長への市民の信頼は徐々に損なわれた。",
+  "mean": "侵食する、むしばむ"
+ },
+ {
+  "id": "h031",
+  "lv": 1,
+  "tag": "fluctuate",
+  "en": "Vegetable prices <u>fluctuate</u> depending on the weather.",
+  "c": [
+   "vary",
+   "vanish",
+   "freeze",
+   "matter"
+  ],
+  "exp": "fluctuate＝（上下に）変動する。flu＝流れる（fluid）と同じ語源。",
+  "ja": "野菜の値段は天候によって変動する。",
+  "mean": "変動する"
+ },
+ {
+  "id": "h032",
+  "lv": 1,
+  "tag": "foster",
+  "en": "The club aims to <u>foster</u> friendship among students.",
+  "c": [
+   "promote",
+   "forbid",
+   "count",
+   "test"
+  ],
+  "exp": "foster＝育成する、促進する。foster parent（里親）のように「育てる」の意味もある。",
+  "ja": "そのクラブは生徒同士の友情を育むことを目指している。",
+  "mean": "育む"
+ },
+ {
+  "id": "h033",
+  "lv": 1,
+  "tag": "frugal",
+  "en": "My grandmother lived a <u>frugal</u> life and never wasted food.",
+  "c": [
+   "thrifty",
+   "noisy",
+   "busy",
+   "lonely"
+  ],
+  "exp": "frugal＝倹約的な、質素な。stingy（けちな）のような悪い意味は弱い。",
+  "ja": "祖母は質素な暮らしをし、食べ物を決して無駄にしなかった。",
+  "mean": "倹約的な"
+ },
+ {
+  "id": "h034",
+  "lv": 1,
+  "tag": "hamper",
+  "en": "Heavy rain <u>hampered</u> the rescue efforts.",
+  "c": [
+   "obstructed",
+   "assisted",
+   "recorded",
+   "planned"
+  ],
+  "exp": "hamper＝妨げる、邪魔する。hinder, impede と同じグループで覚える。",
+  "ja": "大雨が救助活動を妨げた。",
+  "mean": "妨げる"
+ },
+ {
+  "id": "h035",
+  "lv": 1,
+  "tag": "hazardous",
+  "en": "Smoking is <u>hazardous</u> to your health.",
+  "c": [
+   "dangerous",
+   "beneficial",
+   "familiar",
+   "boring"
+  ],
+  "exp": "hazardous＝危険な、有害な。名詞 hazard（危険）の形容詞形。",
+  "ja": "喫煙は健康に有害だ。",
+  "mean": "有害な、危険な"
+ },
+ {
+  "id": "h036",
+  "lv": 1,
+  "tag": "hostile",
+  "en": "The local people were <u>hostile</u> to the plan to build a dam.",
+  "c": [
+   "opposed",
+   "grateful",
+   "accustomed",
+   "eager"
+  ],
+  "exp": "hostile＝敵意のある、強く反対する。名詞 hostility（敵意）。",
+  "ja": "地元の人々はダム建設計画に強く反対していた。",
+  "mean": "敵意のある"
+ },
+ {
+  "id": "h037",
+  "lv": 1,
+  "tag": "immense",
+  "en": "The project required an <u>immense</u> amount of time.",
+  "c": [
+   "enormous",
+   "tiny",
+   "exact",
+   "average"
+  ],
+  "exp": "immense＝計り知れないほど大きい。im（否定）+mense（測る）＝「測れない」。",
+  "ja": "その事業には膨大な時間がかかった。",
+  "mean": "莫大な"
+ },
+ {
+  "id": "h038",
+  "lv": 1,
+  "tag": "impair",
+  "en": "Lack of sleep can <u>impair</u> your memory.",
+  "c": [
+   "damage",
+   "improve",
+   "record",
+   "share"
+  ],
+  "exp": "impair＝（能力・機能を）損なう、弱める。hearing-impaired（聴覚障害のある）の形でも見る。",
+  "ja": "睡眠不足は記憶力を損なうことがある。",
+  "mean": "損なう"
+ },
+ {
+  "id": "h039",
+  "lv": 1,
+  "tag": "imperative",
+  "en": "It is <u>imperative</u> that we act before the deadline.",
+  "c": [
+   "essential",
+   "optional",
+   "amusing",
+   "accidental"
+  ],
+  "exp": "imperative＝絶対に必要な、急を要する。後ろの that 節では動詞の原形（act）が使われる。",
+  "ja": "締め切り前に行動することが絶対に必要だ。",
+  "mean": "不可欠な"
+ },
+ {
+  "id": "h040",
+  "lv": 1,
+  "tag": "implicit",
+  "en": "There was an <u>implicit</u> agreement that nobody would be late.",
+  "c": [
+   "unspoken",
+   "official",
+   "temporary",
+   "written"
+  ],
+  "exp": "implicit＝暗黙の、それとなく示された。反対語 explicit（明白な）とセットで覚える。",
+  "ja": "誰も遅刻しないという暗黙の了解があった。",
+  "mean": "暗黙の"
+ },
+ {
+  "id": "h041",
+  "lv": 1,
+  "tag": "incentive",
+  "en": "The company offers bonuses as an <u>incentive</u> to work harder.",
+  "c": [
+   "motivation",
+   "punishment",
+   "obstacle",
+   "excuse"
+  ],
+  "exp": "incentive＝やる気を起こさせるもの、動機づけ、報奨。経済の長文で頻出。",
+  "ja": "その会社はもっと頑張って働く動機づけとしてボーナスを出している。",
+  "mean": "動機づけ"
+ },
+ {
+  "id": "h042",
+  "lv": 1,
+  "tag": "indispensable",
+  "en": "A dictionary is <u>indispensable</u> for learning a foreign language.",
+  "c": [
+   "necessary",
+   "useless",
+   "harmful",
+   "ordinary"
+  ],
+  "exp": "indispensable＝なくてはならない。in（否定）+dispense with（～なしで済ませる）＝「なしでは済まない」。",
+  "ja": "外国語の学習には辞書が欠かせない。",
+  "mean": "不可欠な"
+ },
+ {
+  "id": "h043",
+  "lv": 1,
+  "tag": "inevitable",
+  "en": "With so little practice, their defeat was <u>inevitable</u>.",
+  "c": [
+   "unavoidable",
+   "unlikely",
+   "undeserved",
+   "pleasant"
+  ],
+  "exp": "inevitable＝避けられない、必然の。in（否定）+evit（避ける）。",
+  "ja": "ほとんど練習しなかったので、彼らの敗北は避けられなかった。",
+  "mean": "避けられない"
+ },
+ {
+  "id": "h044",
+  "lv": 1,
+  "tag": "inhibit",
+  "en": "Fear of failure can <u>inhibit</u> creativity.",
+  "c": [
+   "restrain",
+   "stimulate",
+   "define",
+   "reward"
+  ],
+  "exp": "inhibit＝抑制する、妨げる。名詞 inhibition（抑制、ためらい）。",
+  "ja": "失敗への恐れは創造性を抑えることがある。",
+  "mean": "抑制する"
+ },
+ {
+  "id": "h045",
+  "lv": 1,
+  "tag": "innate",
+  "en": "She seems to have an <u>innate</u> talent for music.",
+  "c": [
+   "inborn",
+   "acquired",
+   "limited",
+   "borrowed"
+  ],
+  "exp": "innate＝生まれつきの。nat＝生まれる（native, nature）。",
+  "ja": "彼女には生まれつきの音楽の才能があるようだ。",
+  "mean": "生まれつきの"
+ },
+ {
+  "id": "h046",
+  "lv": 1,
+  "tag": "integrity",
+  "en": "People trust the judge because of her <u>integrity</u>.",
+  "c": [
+   "honesty",
+   "wealth",
+   "humor",
+   "beauty"
+  ],
+  "exp": "integrity＝誠実さ、高潔さ。「完全な状態」の意味もあり、integrate（統合する）と同語源。",
+  "ja": "その裁判官は誠実なので人々に信頼されている。",
+  "mean": "誠実さ"
+ },
+ {
+  "id": "h047",
+  "lv": 1,
+  "tag": "intricate",
+  "en": "The watch has an <u>intricate</u> mechanism inside.",
+  "c": [
+   "complex",
+   "simple",
+   "cheap",
+   "silent"
+  ],
+  "exp": "intricate＝入り組んだ、複雑な。細かい部分が絡み合うイメージ。",
+  "ja": "その腕時計の中には複雑な仕組みがある。",
+  "mean": "複雑な"
+ },
+ {
+  "id": "h048",
+  "lv": 1,
+  "tag": "invaluable",
+  "en": "Your advice was <u>invaluable</u> to me when I was choosing a university.",
+  "c": [
+   "priceless",
+   "worthless",
+   "harmful",
+   "confusing"
+  ],
+  "exp": "invaluable＝計り知れないほど貴重な。in- が付いても「価値がない」ではないので注意（価値がない＝valueless）。",
+  "ja": "大学を選ぶとき、あなたの助言はとても貴重だった。",
+  "mean": "非常に貴重な"
+ },
+ {
+  "id": "h049",
+  "lv": 1,
+  "tag": "lucrative",
+  "en": "He left his <u>lucrative</u> job to become a teacher.",
+  "c": [
+   "profitable",
+   "dangerous",
+   "boring",
+   "temporary"
+  ],
+  "exp": "lucrative＝もうかる、利益の多い。lucre（金銭的利益）から。",
+  "ja": "彼はもうかる仕事を辞めて教師になった。",
+  "mean": "もうかる"
+ },
+ {
+  "id": "h050",
+  "lv": 1,
+  "tag": "mandatory",
+  "en": "Wearing a helmet is <u>mandatory</u> on this construction site.",
+  "c": [
+   "compulsory",
+   "optional",
+   "fashionable",
+   "forbidden"
+  ],
+  "exp": "mandatory＝義務的な、強制の。mandate（命令、委任）から。",
+  "ja": "この工事現場ではヘルメットの着用が義務だ。",
+  "mean": "義務的な"
+ },
+ {
+  "id": "h051",
+  "lv": 1,
+  "tag": "mediocre",
+  "en": "The restaurant was popular, but the food was <u>mediocre</u>.",
+  "c": [
+   "average",
+   "excellent",
+   "spicy",
+   "expensive"
+  ],
+  "exp": "mediocre＝並の、平凡な（よくないニュアンス）。medi＝中間。",
+  "ja": "その店は人気だったが、料理は平凡だった。",
+  "mean": "平凡な、二流の"
+ },
+ {
+  "id": "h052",
+  "lv": 1,
+  "tag": "mitigate",
+  "en": "Planting trees can help <u>mitigate</u> the effects of heat waves.",
+  "c": [
+   "lessen",
+   "worsen",
+   "predict",
+   "record"
+  ],
+  "exp": "mitigate＝（被害・苦痛を）和らげる、軽減する。環境・防災の長文で頻出。",
+  "ja": "木を植えることは熱波の影響を和らげる助けになる。",
+  "mean": "和らげる"
+ },
+ {
+  "id": "h053",
+  "lv": 1,
+  "tag": "negligible",
+  "en": "The difference in price between the two phones is <u>negligible</u>.",
+  "c": [
+   "insignificant",
+   "enormous",
+   "surprising",
+   "unfair"
+  ],
+  "exp": "negligible＝無視できるほど小さい。neglect（無視する）から。negligent（怠慢な）と区別する。",
+  "ja": "2台の電話の価格差はごくわずかだ。",
+  "mean": "ごくわずかな"
+ },
+ {
+  "id": "h054",
+  "lv": 1,
+  "tag": "notorious",
+  "en": "The street is <u>notorious</u> for its traffic jams.",
+  "c": [
+   "infamous",
+   "unknown",
+   "grateful",
+   "suitable"
+  ],
+  "exp": "notorious＝（悪いことで）有名な、悪名高い。famous と違い悪い意味で使う。",
+  "ja": "その通りは渋滞で悪名高い。",
+  "mean": "悪名高い"
+ },
+ {
+  "id": "h055",
+  "lv": 1,
+  "tag": "novice",
+  "en": "As a <u>novice</u> at chess, he lost every game.",
+  "c": [
+   "beginner",
+   "expert",
+   "judge",
+   "champion"
+  ],
+  "exp": "novice＝初心者、未経験者。nov＝新しい（novel, renovate）。",
+  "ja": "チェスの初心者だったので、彼は全試合で負けた。",
+  "mean": "初心者"
+ },
+ {
+  "id": "h056",
+  "lv": 1,
+  "tag": "obsolete",
+  "en": "Fax machines have become almost <u>obsolete</u> in many offices.",
+  "c": [
+   "outdated",
+   "popular",
+   "expensive",
+   "portable"
+  ],
+  "exp": "obsolete＝時代遅れの、廃れた。技術の話でよく使う。",
+  "ja": "多くの職場でファックスはほとんど使われなくなった。",
+  "mean": "時代遅れの"
+ },
+ {
+  "id": "h057",
+  "lv": 1,
+  "tag": "ominous",
+  "en": "<u>Ominous</u> black clouds gathered over the mountains.",
+  "c": [
+   "threatening",
+   "cheerful",
+   "thin",
+   "distant"
+  ],
+  "exp": "ominous＝不吉な、悪いことが起こりそうな。omen（前兆）の形容詞形。",
+  "ja": "不吉な黒い雲が山の上に集まった。",
+  "mean": "不吉な"
+ },
+ {
+  "id": "h058",
+  "lv": 1,
+  "tag": "peculiar",
+  "en": "There was a <u>peculiar</u> smell coming from the kitchen.",
+  "c": [
+   "strange",
+   "pleasant",
+   "faint",
+   "familiar"
+  ],
+  "exp": "peculiar＝妙な、変な。peculiar to ～ で「～に特有の」の意味もある。",
+  "ja": "台所から妙なにおいがしてきた。",
+  "mean": "妙な、特有の"
+ },
+ {
+  "id": "h059",
+  "lv": 1,
+  "tag": "perceive",
+  "en": "Children often <u>perceive</u> the world differently from adults.",
+  "c": [
+   "view",
+   "ignore",
+   "govern",
+   "purchase"
+  ],
+  "exp": "perceive＝知覚する、（～と）受け止める。名詞 perception（認識）。",
+  "ja": "子どもはしばしば大人とは違うふうに世界をとらえる。",
+  "mean": "知覚する、とらえる"
+ },
+ {
+  "id": "h060",
+  "lv": 1,
+  "tag": "persevere",
+  "en": "She <u>persevered</u> with her training despite many injuries.",
+  "c": [
+   "persisted",
+   "quit",
+   "complained",
+   "rested"
+  ],
+  "exp": "persevere＝（困難にめげず）やり抜く。名詞 perseverance（忍耐）。",
+  "ja": "彼女はたびたびけがをしながらも練習をやり抜いた。",
+  "mean": "やり抜く"
+ },
+ {
+  "id": "h061",
+  "lv": 1,
+  "tag": "plausible",
+  "en": "His excuse sounded <u>plausible</u>, but it was not true.",
+  "c": [
+   "believable",
+   "ridiculous",
+   "rude",
+   "lengthy"
+  ],
+  "exp": "plausible＝もっともらしい、ありそうな。本当かどうかは別、という含みがある。",
+  "ja": "彼の言い訳はもっともらしく聞こえたが、本当ではなかった。",
+  "mean": "もっともらしい"
+ },
+ {
+  "id": "h062",
+  "lv": 1,
+  "tag": "ponder",
+  "en": "He <u>pondered</u> the question for a long time before answering.",
+  "c": [
+   "considered",
+   "ignored",
+   "forgot",
+   "wrote"
+  ],
+  "exp": "ponder＝じっくり考える。contemplate と似ているが、ponder は「問題をあれこれ考える」感じ。",
+  "ja": "彼は答える前に長いことその問いについて考えた。",
+  "mean": "熟考する"
+ },
+ {
+  "id": "h063",
+  "lv": 1,
+  "tag": "precarious",
+  "en": "The climbers found themselves in a <u>precarious</u> position on the cliff.",
+  "c": [
+   "unstable",
+   "secure",
+   "comfortable",
+   "familiar"
+  ],
+  "exp": "precarious＝不安定な、危なっかしい。pray（祈る）と同語源で「祈るしかない状態」。",
+  "ja": "登山者たちは崖の上で危うい状況に陥った。",
+  "mean": "不安定な"
+ },
+ {
+  "id": "h064",
+  "lv": 1,
+  "tag": "predominant",
+  "en": "Blue is the <u>predominant</u> color in his paintings.",
+  "c": [
+   "main",
+   "rare",
+   "dull",
+   "forbidden"
+  ],
+  "exp": "predominant＝主な、優勢な。dominant（支配的な）に pre（前に）が付いて「他より目立つ」。",
+  "ja": "彼の絵では青が主な色だ。",
+  "mean": "優勢な、主な"
+ },
+ {
+  "id": "h065",
+  "lv": 1,
+  "tag": "prevail",
+  "en": "In the end, common sense <u>prevailed</u>.",
+  "c": [
+   "triumphed",
+   "failed",
+   "disappeared",
+   "apologized"
+  ],
+  "exp": "prevail＝勝つ、優勢になる。「普及している」の意味もあり、形容詞は prevalent。",
+  "ja": "最後には常識が勝った。",
+  "mean": "勝る、普及する"
+ },
+ {
+  "id": "h066",
+  "lv": 1,
+  "tag": "profound",
+  "en": "The book had a <u>profound</u> influence on my way of thinking.",
+  "c": [
+   "deep",
+   "slight",
+   "brief",
+   "strange"
+  ],
+  "exp": "profound＝深い、重大な。影響・知識・変化などを強める。",
+  "ja": "その本は私の考え方に深い影響を与えた。",
+  "mean": "深い"
+ },
+ {
+  "id": "h067",
+  "lv": 1,
+  "tag": "prolong",
+  "en": "The rain <u>prolonged</u> the baseball game by an hour.",
+  "c": [
+   "extended",
+   "shortened",
+   "cancelled",
+   "televised"
+  ],
+  "exp": "prolong＝（時間的に）延ばす。pro（前へ）+long（長い）。",
+  "ja": "雨のせいで野球の試合が1時間長引いた。",
+  "mean": "延長する"
+ },
+ {
+  "id": "h068",
+  "lv": 1,
+  "tag": "prominent",
+  "en": "A <u>prominent</u> scientist gave a lecture at our school.",
+  "c": [
+   "famous",
+   "nervous",
+   "anonymous",
+   "young"
+  ],
+  "exp": "prominent＝著名な、目立つ。「突き出た」が原義。",
+  "ja": "著名な科学者が私たちの学校で講演をした。",
+  "mean": "著名な、目立つ"
+ },
+ {
+  "id": "h069",
+  "lv": 1,
+  "tag": "prosper",
+  "en": "The town <u>prospered</u> after the railway was built.",
+  "c": [
+   "flourished",
+   "declined",
+   "moved",
+   "froze"
+  ],
+  "exp": "prosper＝繁栄する、栄える。名詞 prosperity、形容詞 prosperous。",
+  "ja": "鉄道が敷かれた後、その町は栄えた。",
+  "mean": "繁栄する"
+ },
+ {
+  "id": "h070",
+  "lv": 1,
+  "tag": "provoke",
+  "en": "His rude comment <u>provoked</u> an angry reaction from the audience.",
+  "c": [
+   "triggered",
+   "prevented",
+   "calmed",
+   "ignored"
+  ],
+  "exp": "provoke＝（感情・反応を）引き起こす、挑発する。pro（前へ）+voke（呼ぶ）。",
+  "ja": "彼の失礼な発言は観客の怒りを引き起こした。",
+  "mean": "引き起こす、挑発する"
+ },
+ {
+  "id": "h071",
+  "lv": 1,
+  "tag": "prudent",
+  "en": "It would be <u>prudent</u> to save some money for emergencies.",
+  "c": [
+   "wise",
+   "foolish",
+   "illegal",
+   "rude"
+  ],
+  "exp": "prudent＝慎重な、賢明な。先を見越して用心するニュアンス。",
+  "ja": "緊急時に備えていくらか貯金しておくのが賢明だろう。",
+  "mean": "賢明な、慎重な"
+ },
+ {
+  "id": "h072",
+  "lv": 1,
+  "tag": "refute",
+  "en": "The lawyer <u>refuted</u> every point the other side made.",
+  "c": [
+   "disproved",
+   "supported",
+   "memorized",
+   "praised"
+  ],
+  "exp": "refute＝（誤りを証明して）論破する。deny は否定するだけ、refute は根拠を示して覆す。",
+  "ja": "弁護士は相手側の主張をすべて論破した。",
+  "mean": "論破する"
+ },
+ {
+  "id": "h073",
+  "lv": 1,
+  "tag": "reluctant",
+  "en": "He was <u>reluctant</u> to lend his new bike to his brother.",
+  "c": [
+   "unwilling",
+   "eager",
+   "able",
+   "proud"
+  ],
+  "exp": "reluctant＝気が進まない、しぶしぶの。be reluctant to do の形が多い。",
+  "ja": "彼は新しい自転車を弟に貸すのに気が進まなかった。",
+  "mean": "気が進まない"
+ },
+ {
+  "id": "h074",
+  "lv": 1,
+  "tag": "resilient",
+  "en": "Children are often more <u>resilient</u> than adults think.",
+  "c": [
+   "tough",
+   "fragile",
+   "lazy",
+   "polite"
+  ],
+  "exp": "resilient＝立ち直りが早い、回復力のある。名詞 resilience は防災や心理の話で頻出。",
+  "ja": "子どもは大人が思うよりたいてい打たれ強い。",
+  "mean": "回復力のある"
+ },
+ {
+  "id": "h075",
+  "lv": 1,
+  "tag": "retain",
+  "en": "The town has <u>retained</u> its old charm despite modern development.",
+  "c": [
+   "kept",
+   "lost",
+   "copied",
+   "sold"
+  ],
+  "exp": "retain＝保持する、保つ。re（後ろに）+tain（保つ）。keep よりかたい語。",
+  "ja": "現代的な開発にもかかわらず、その町は昔ながらの魅力を保っている。",
+  "mean": "保持する"
+ },
+ {
+  "id": "h076",
+  "lv": 1,
+  "tag": "rigid",
+  "en": "The school has <u>rigid</u> rules about uniforms.",
+  "c": [
+   "strict",
+   "flexible",
+   "recent",
+   "unclear"
+  ],
+  "exp": "rigid＝厳格な、融通のきかない。物については「硬い、曲がらない」。",
+  "ja": "その学校には制服について厳しい規則がある。",
+  "mean": "厳格な、硬い"
+ },
+ {
+  "id": "h077",
+  "lv": 1,
+  "tag": "scrutinize",
+  "en": "The editor <u>scrutinized</u> every sentence of the article.",
+  "c": [
+   "examined",
+   "deleted",
+   "praised",
+   "translated"
+  ],
+  "exp": "scrutinize＝綿密に調べる。名詞 scrutiny（精査）。look at より「細かく厳しく」見る。",
+  "ja": "編集者は記事のすべての文を綿密に調べた。",
+  "mean": "精査する"
+ },
+ {
+  "id": "h078",
+  "lv": 1,
+  "tag": "simultaneous",
+  "en": "The speech was broadcast with <u>simultaneous</u> translation.",
+  "c": [
+   "concurrent",
+   "delayed",
+   "accurate",
+   "written"
+  ],
+  "exp": "simultaneous＝同時の。副詞 simultaneously（同時に）。simul＝同じ（similar）。",
+  "ja": "その演説は同時通訳つきで放送された。",
+  "mean": "同時の"
+ },
+ {
+  "id": "h079",
+  "lv": 1,
+  "tag": "skeptical",
+  "en": "Many experts are <u>skeptical</u> about the new diet.",
+  "c": [
+   "doubtful",
+   "enthusiastic",
+   "ignorant",
+   "jealous"
+  ],
+  "exp": "skeptical＝懐疑的な、疑ってかかる。名詞 skeptic（懐疑的な人）。",
+  "ja": "多くの専門家はその新しいダイエット法に懐疑的だ。",
+  "mean": "懐疑的な"
+ },
+ {
+  "id": "h080",
+  "lv": 1,
+  "tag": "solitary",
+  "en": "The old man led a <u>solitary</u> life in the mountains.",
+  "c": [
+   "lonely",
+   "busy",
+   "wealthy",
+   "noisy"
+  ],
+  "exp": "solitary＝ひとりの、孤独な。sole（唯一の）、solo と同語源。",
+  "ja": "その老人は山の中でひとり暮らしをしていた。",
+  "mean": "孤独な"
+ },
+ {
+  "id": "h081",
+  "lv": 1,
+  "tag": "sparse",
+  "en": "The population is <u>sparse</u> in this mountainous area.",
+  "c": [
+   "thin",
+   "dense",
+   "young",
+   "wealthy"
+  ],
+  "exp": "sparse＝まばらな、希薄な。反対は dense（密集した）。",
+  "ja": "この山間部は人口がまばらだ。",
+  "mean": "まばらな"
+ },
+ {
+  "id": "h082",
+  "lv": 1,
+  "tag": "stagnant",
+  "en": "The economy has been <u>stagnant</u> for years.",
+  "c": [
+   "stalled",
+   "booming",
+   "transparent",
+   "generous"
+  ],
+  "exp": "stagnant＝停滞した、よどんだ。水が流れずに止まっている様子から。",
+  "ja": "経済は何年も停滞している。",
+  "mean": "停滞した"
+ },
+ {
+  "id": "h083",
+  "lv": 1,
+  "tag": "subtle",
+  "en": "There is a <u>subtle</u> difference between these two shades of green.",
+  "c": [
+   "slight",
+   "obvious",
+   "loud",
+   "ugly"
+  ],
+  "exp": "subtle＝かすかな、微妙な。b は発音しない（サトル）。",
+  "ja": "この2つの緑の色合いには微妙な違いがある。",
+  "mean": "微妙な"
+ },
+ {
+  "id": "h084",
+  "lv": 1,
+  "tag": "supplement",
+  "en": "She <u>supplements</u> her income by teaching piano on weekends.",
+  "c": [
+   "boosts",
+   "reduces",
+   "hides",
+   "spends"
+  ],
+  "exp": "supplement＝補う、追加する。名詞で「補足、サプリメント」。",
+  "ja": "彼女は週末にピアノを教えて収入を補っている。",
+  "mean": "補う"
+ },
+ {
+  "id": "h085",
+  "lv": 1,
+  "tag": "suppress",
+  "en": "She tried to <u>suppress</u> a laugh during the serious meeting.",
+  "c": [
+   "stifle",
+   "share",
+   "imitate",
+   "record"
+  ],
+  "exp": "suppress＝（感情・反乱などを）抑える、鎮圧する。sup（下に）+press（押す）。",
+  "ja": "彼女は真剣な会議の最中に笑いをこらえようとした。",
+  "mean": "抑える"
+ },
+ {
+  "id": "h086",
+  "lv": 1,
+  "tag": "susceptible",
+  "en": "Older people are more <u>susceptible</u> to colds.",
+  "c": [
+   "prone",
+   "immune",
+   "indifferent",
+   "accustomed"
+  ],
+  "exp": "susceptible＝（病気・影響を）受けやすい。be susceptible to ～ の形で使う。",
+  "ja": "高齢者は風邪にかかりやすい。",
+  "mean": "影響を受けやすい"
+ },
+ {
+  "id": "h087",
+  "lv": 1,
+  "tag": "tedious",
+  "en": "Copying the data by hand was a <u>tedious</u> task.",
+  "c": [
+   "boring",
+   "exciting",
+   "quick",
+   "dangerous"
+  ],
+  "exp": "tedious＝退屈な、うんざりするほど長い。boring より「単調で手間がかかる」感じ。",
+  "ja": "データを手で書き写すのはうんざりする作業だった。",
+  "mean": "退屈な"
+ },
+ {
+  "id": "h088",
+  "lv": 1,
+  "tag": "tentative",
+  "en": "We made a <u>tentative</u> plan to meet next Friday.",
+  "c": [
+   "provisional",
+   "final",
+   "secret",
+   "detailed"
+  ],
+  "exp": "tentative＝仮の、暫定的な。「ためらいがちな」の意味もある。",
+  "ja": "私たちは来週の金曜日に会うという仮の予定を立てた。",
+  "mean": "仮の"
+ },
+ {
+  "id": "h089",
+  "lv": 1,
+  "tag": "thrive",
+  "en": "Cactuses <u>thrive</u> in hot, dry climates.",
+  "c": [
+   "flourish",
+   "wither",
+   "freeze",
+   "sleep"
+  ],
+  "exp": "thrive＝よく育つ、繁栄する。prosper とほぼ同じ意味。",
+  "ja": "サボテンは暑く乾燥した気候でよく育つ。",
+  "mean": "よく育つ、繁栄する"
+ },
+ {
+  "id": "h090",
+  "lv": 1,
+  "tag": "transient",
+  "en": "Fame is often <u>transient</u> for pop stars.",
+  "c": [
+   "temporary",
+   "permanent",
+   "valuable",
+   "dangerous"
+  ],
+  "exp": "transient＝一時的な、つかの間の。trans（越えて）+ient（行く）＝「通り過ぎる」。",
+  "ja": "ポップスターにとって名声は一時的なことが多い。",
+  "mean": "一時的な"
+ },
+ {
+  "id": "h091",
+  "lv": 1,
+  "tag": "trivial",
+  "en": "Don't waste time arguing about <u>trivial</u> matters.",
+  "c": [
+   "minor",
+   "serious",
+   "private",
+   "ancient"
+  ],
+  "exp": "trivial＝ささいな、取るに足りない。名詞 trivia（雑学、ささいなこと）。",
+  "ja": "ささいなことで言い争って時間を無駄にするな。",
+  "mean": "ささいな"
+ },
+ {
+  "id": "h092",
+  "lv": 1,
+  "tag": "undermine",
+  "en": "Constant criticism can <u>undermine</u> a child's self-esteem.",
+  "c": [
+   "weaken",
+   "reinforce",
+   "measure",
+   "reveal"
+  ],
+  "exp": "undermine＝（徐々に・ひそかに）弱める。「下を掘る」が原義。",
+  "ja": "絶えず批判されると子どもの自尊心は損なわれかねない。",
+  "mean": "徐々に弱める"
+ },
+ {
+  "id": "h093",
+  "lv": 1,
+  "tag": "unprecedented",
+  "en": "The city faced an <u>unprecedented</u> number of tourists last summer.",
+  "c": [
+   "unparalleled",
+   "typical",
+   "tiny",
+   "fixed"
+  ],
+  "exp": "unprecedented＝前例のない、空前の。precedent（前例）に un- が付いた形。",
+  "ja": "市は昨年の夏、前例のない数の観光客を迎えた。",
+  "mean": "前例のない"
+ },
+ {
+  "id": "h094",
+  "lv": 1,
+  "tag": "vague",
+  "en": "I have only a <u>vague</u> memory of my first day at school.",
+  "c": [
+   "hazy",
+   "vivid",
+   "painful",
+   "happy"
+  ],
+  "exp": "vague＝ぼんやりした、漠然とした。ambiguous（2通りにとれる）とは違い、輪郭がはっきりしない状態。",
+  "ja": "入学初日のことはぼんやりとしか覚えていない。",
+  "mean": "ぼんやりした"
+ },
+ {
+  "id": "h095",
+  "lv": 1,
+  "tag": "versatile",
+  "en": "She is a <u>versatile</u> actress who can play both comic and tragic roles.",
+  "c": [
+   "adaptable",
+   "shy",
+   "limited",
+   "elderly"
+  ],
+  "exp": "versatile＝多才な、多用途の。vers＝向きを変える（reverse）。",
+  "ja": "彼女は喜劇も悲劇も演じられる多才な女優だ。",
+  "mean": "多才な、多用途の"
+ },
+ {
+  "id": "h096",
+  "lv": 1,
+  "tag": "viable",
+  "en": "Solar power is now a <u>viable</u> alternative to coal.",
+  "c": [
+   "workable",
+   "impractical",
+   "ancient",
+   "invisible"
+  ],
+  "exp": "viable＝実行可能な、成り立つ。vi＝生きる（vital）で「生き残れる」が原義。",
+  "ja": "太陽光発電は今や石炭に代わる実用的な選択肢だ。",
+  "mean": "実行可能な"
+ },
+ {
+  "id": "h097",
+  "lv": 1,
+  "tag": "vigorous",
+  "en": "The doctor recommends <u>vigorous</u> exercise three times a week.",
+  "c": [
+   "energetic",
+   "gentle",
+   "rare",
+   "expensive"
+  ],
+  "exp": "vigorous＝激しい、精力的な。名詞 vigor（活力）。",
+  "ja": "医師は週3回の激しい運動を勧めている。",
+  "mean": "精力的な、激しい"
+ },
+ {
+  "id": "h098",
+  "lv": 1,
+  "tag": "vulnerable",
+  "en": "Small islands are especially <u>vulnerable</u> to rising sea levels.",
+  "c": [
+   "exposed",
+   "resistant",
+   "grateful",
+   "indifferent"
+  ],
+  "exp": "vulnerable＝（攻撃・被害を）受けやすい、弱い。susceptible と似るが「傷つきやすさ」を強調。",
+  "ja": "小さな島々は海面上昇の影響を特に受けやすい。",
+  "mean": "傷つきやすい、弱い"
+ },
+ {
+  "id": "h099",
+  "lv": 1,
+  "tag": "withstand",
+  "en": "The building is designed to <u>withstand</u> strong earthquakes.",
+  "c": [
+   "endure",
+   "cause",
+   "predict",
+   "avoid"
+  ],
+  "exp": "withstand＝耐える、持ちこたえる。with（対抗して）+stand。",
+  "ja": "その建物は強い地震に耐えるよう設計されている。",
+  "mean": "耐える"
+ },
+ {
+  "id": "h100",
+  "lv": 1,
+  "tag": "feasible",
+  "en": "Is it <u>feasible</u> to finish the project by next month?",
+  "c": [
+   "possible",
+   "illegal",
+   "painful",
+   "necessary"
+  ],
+  "exp": "feasible＝実現可能な。viable と近いが、feasible は「技術的・現実的にできるか」に重点。",
+  "ja": "その事業を来月までに終えることは可能だろうか。",
+  "mean": "実現可能な"
+ },
+ {
+  "id": "h101",
+  "lv": 2,
+  "tag": "alleviate",
+  "en": "This medicine will <u>alleviate</u> your headache.",
+  "c": [
+   "relieve",
+   "worsen",
+   "cause",
+   "examine"
+  ],
+  "exp": "alleviate＝（苦痛・問題を）軽くする、緩和する。lev＝軽い（elevator）。",
+  "ja": "この薬で頭痛が和らぐでしょう。",
+  "mean": "緩和する"
+ },
+ {
+  "id": "h102",
+  "lv": 2,
+  "tag": "affluent",
+  "en": "They grew up in an <u>affluent</u> neighborhood with large houses.",
+  "c": [
+   "wealthy",
+   "poor",
+   "crowded",
+   "quiet"
+  ],
+  "exp": "affluent＝裕福な。flu＝流れる で「富があふれ流れる」イメージ。",
+  "ja": "彼らは大きな家が並ぶ裕福な地域で育った。",
+  "mean": "裕福な"
+ },
+ {
+  "id": "h103",
+  "lv": 2,
+  "tag": "amenable",
+  "en": "The manager was <u>amenable</u> to our suggestions.",
+  "c": [
+   "receptive",
+   "hostile",
+   "superior",
+   "unknown"
+  ],
+  "exp": "amenable＝（提案などを）素直に受け入れる。be amenable to ～ の形で使う。",
+  "ja": "部長は私たちの提案を快く受け入れてくれた。",
+  "mean": "受け入れる、従順な"
+ },
+ {
+  "id": "h104",
+  "lv": 2,
+  "tag": "apprehensive",
+  "en": "She felt <u>apprehensive</u> about her first job interview.",
+  "c": [
+   "anxious",
+   "delighted",
+   "certain",
+   "bored"
+  ],
+  "exp": "apprehensive＝不安な、心配している。名詞 apprehension（不安）。",
+  "ja": "彼女は初めての就職面接に不安を感じていた。",
+  "mean": "不安な"
+ },
+ {
+  "id": "h105",
+  "lv": 2,
+  "tag": "arduous",
+  "en": "Climbing the mountain in winter was an <u>arduous</u> journey.",
+  "c": [
+   "difficult",
+   "effortless",
+   "pleasant",
+   "short"
+  ],
+  "exp": "arduous＝骨の折れる、困難な。体力や根気を要する仕事・旅に使う。",
+  "ja": "冬にその山に登るのは骨の折れる旅だった。",
+  "mean": "骨の折れる"
+ },
+ {
+  "id": "h106",
+  "lv": 2,
+  "tag": "articulate",
+  "en": "She is an <u>articulate</u> speaker who explains ideas clearly.",
+  "c": [
+   "expressive",
+   "silent",
+   "nervous",
+   "careless"
+  ],
+  "exp": "articulate＝（考えを）はっきり言葉にできる。動詞では「はっきり述べる」。",
+  "ja": "彼女は考えを明快に説明できる話し手だ。",
+  "mean": "明確に表現できる"
+ },
+ {
+  "id": "h107",
+  "lv": 2,
+  "tag": "astute",
+  "en": "An <u>astute</u> businessman, he saw the opportunity before anyone else.",
+  "c": [
+   "shrewd",
+   "naive",
+   "honest",
+   "clumsy"
+  ],
+  "exp": "astute＝抜け目のない、鋭い。状況を素早く見抜くことをほめる語。",
+  "ja": "抜け目のない実業家である彼は、誰よりも先にその好機に気づいた。",
+  "mean": "鋭い、抜け目ない"
+ },
+ {
+  "id": "h108",
+  "lv": 2,
+  "tag": "audacious",
+  "en": "The climbers made an <u>audacious</u> attempt to reach the summit without oxygen.",
+  "c": [
+   "bold",
+   "timid",
+   "careful",
+   "routine"
+  ],
+  "exp": "audacious＝大胆な、向こう見ずな。名詞 audacity（大胆さ、厚かましさ）。",
+  "ja": "登山家たちは酸素なしで山頂を目指すという大胆な挑戦をした。",
+  "mean": "大胆な"
+ },
+ {
+  "id": "h109",
+  "lv": 2,
+  "tag": "austere",
+  "en": "The monks live in <u>austere</u> rooms with no decoration.",
+  "c": [
+   "plain",
+   "luxurious",
+   "crowded",
+   "colorful"
+  ],
+  "exp": "austere＝質素な、飾りのない、厳しい。経済の「緊縮財政」は austerity。",
+  "ja": "僧たちは飾りのない質素な部屋で暮らしている。",
+  "mean": "簡素な、厳格な"
+ },
+ {
+  "id": "h110",
+  "lv": 2,
+  "tag": "benevolent",
+  "en": "The <u>benevolent</u> old man donated his fortune to the hospital.",
+  "c": [
+   "generous",
+   "cruel",
+   "greedy",
+   "forgetful"
+  ],
+  "exp": "benevolent＝慈悲深い、善意の。bene＝良い（benefit）、vol＝望む。反対は malevolent。",
+  "ja": "その慈悲深い老人は財産を病院に寄付した。",
+  "mean": "慈悲深い"
+ },
+ {
+  "id": "h111",
+  "lv": 2,
+  "tag": "candid",
+  "en": "Thank you for your <u>candid</u> opinion about my essay.",
+  "c": [
+   "frank",
+   "deceptive",
+   "delayed",
+   "careless"
+  ],
+  "exp": "candid＝率直な、遠慮のない。candid camera（隠し撮り）は「ありのまま」の意味から。",
+  "ja": "私の作文について率直な意見をありがとう。",
+  "mean": "率直な"
+ },
+ {
+  "id": "h112",
+  "lv": 2,
+  "tag": "cogent",
+  "en": "She presented a <u>cogent</u> argument for changing the school rules.",
+  "c": [
+   "convincing",
+   "weak",
+   "lengthy",
+   "emotional"
+  ],
+  "exp": "cogent＝説得力のある。persuasive, compelling と同じグループ。",
+  "ja": "彼女は校則を変えるべきだという説得力のある主張をした。",
+  "mean": "説得力のある"
+ },
+ {
+  "id": "h113",
+  "lv": 2,
+  "tag": "complacent",
+  "en": "After winning three games, the team became <u>complacent</u> and stopped practicing hard.",
+  "c": [
+   "smug",
+   "anxious",
+   "exhausted",
+   "ambitious"
+  ],
+  "exp": "complacent＝自己満足した、慢心した。悪い意味で使い、名詞は complacency。",
+  "ja": "3試合勝った後、チームは慢心して練習に身が入らなくなった。",
+  "mean": "自己満足した"
+ },
+ {
+  "id": "h114",
+  "lv": 2,
+  "tag": "concise",
+  "en": "Please write a <u>concise</u> summary of the article.",
+  "c": [
+   "brief",
+   "lengthy",
+   "humorous",
+   "vague"
+  ],
+  "exp": "concise＝簡潔な。短いだけでなく、要点がまとまっていること。",
+  "ja": "その記事の簡潔な要約を書いてください。",
+  "mean": "簡潔な"
+ },
+ {
+  "id": "h115",
+  "lv": 2,
+  "tag": "conducive",
+  "en": "A quiet room is <u>conducive</u> to concentration.",
+  "c": [
+   "favorable",
+   "harmful",
+   "unrelated",
+   "similar"
+  ],
+  "exp": "conducive＝（～に）役立つ、助けになる。be conducive to ～。conduct（導く）と同語源。",
+  "ja": "静かな部屋は集中しやすい。",
+  "mean": "助けになる"
+ },
+ {
+  "id": "h116",
+  "lv": 2,
+  "tag": "conspicuous",
+  "en": "She wore a <u>conspicuous</u> red hat so her friends could find her.",
+  "c": [
+   "noticeable",
+   "invisible",
+   "cheap",
+   "tight"
+  ],
+  "exp": "conspicuous＝目立つ、人目を引く。反対は inconspicuous（目立たない）。",
+  "ja": "友達に見つけてもらえるよう、彼女は目立つ赤い帽子をかぶった。",
+  "mean": "目立つ"
+ },
+ {
+  "id": "h117",
+  "lv": 2,
+  "tag": "contentious",
+  "en": "Nuclear power remains a <u>contentious</u> issue in many countries.",
+  "c": [
+   "controversial",
+   "trivial",
+   "settled",
+   "ancient"
+  ],
+  "exp": "contentious＝議論を呼ぶ、論争の的になる。人に使うと「けんか好きな」。",
+  "ja": "原子力発電は多くの国で今も論争の的だ。",
+  "mean": "議論を呼ぶ"
+ },
+ {
+  "id": "h118",
+  "lv": 2,
+  "tag": "credulous",
+  "en": "<u>Credulous</u> people are easily fooled by online scams.",
+  "c": [
+   "gullible",
+   "cautious",
+   "wealthy",
+   "elderly"
+  ],
+  "exp": "credulous＝だまされやすい、信じやすい。credible（信用できる）と区別する。",
+  "ja": "信じやすい人はネット詐欺に簡単にだまされる。",
+  "mean": "だまされやすい"
+ },
+ {
+  "id": "h119",
+  "lv": 2,
+  "tag": "culminate",
+  "en": "Years of research <u>culminated</u> in a major discovery.",
+  "c": [
+   "climaxed",
+   "began",
+   "failed",
+   "paused"
+  ],
+  "exp": "culminate＝最高潮に達する、ついに～となる。culminate in ～ の形で使う。",
+  "ja": "長年の研究が大発見として結実した。",
+  "mean": "最高潮に達する"
+ },
+ {
+  "id": "h120",
+  "lv": 2,
+  "tag": "cumbersome",
+  "en": "The old computer was <u>cumbersome</u> and hard to carry.",
+  "c": [
+   "bulky",
+   "portable",
+   "silent",
+   "modern"
+  ],
+  "exp": "cumbersome＝かさばって扱いにくい、面倒な。手続きなどにも使う。",
+  "ja": "古いコンピューターはかさばって持ち運びにくかった。",
+  "mean": "扱いにくい"
+ },
+ {
+  "id": "h121",
+  "lv": 2,
+  "tag": "curtail",
+  "en": "The school had to <u>curtail</u> its trips because of budget cuts.",
+  "c": [
+   "reduce",
+   "expand",
+   "plan",
+   "advertise"
+  ],
+  "exp": "curtail＝削減する、切り詰める。cut と同じ「切る」イメージ。",
+  "ja": "予算削減のため、学校は旅行を減らさなければならなかった。",
+  "mean": "削減する"
+ },
+ {
+  "id": "h122",
+  "lv": 2,
+  "tag": "daunting",
+  "en": "Learning a new language can seem <u>daunting</u> at first.",
+  "c": [
+   "intimidating",
+   "effortless",
+   "amusing",
+   "natural"
+  ],
+  "exp": "daunting＝ひるませるような、気が遠くなるような。動詞 daunt（ひるませる）。",
+  "ja": "新しい言語を学ぶのは最初は気が遠くなるように思えるかもしれない。",
+  "mean": "ひるませる"
+ },
+ {
+  "id": "h123",
+  "lv": 2,
+  "tag": "debilitate",
+  "en": "The long illness <u>debilitated</u> him so much that he could not walk.",
+  "c": [
+   "weakened",
+   "cured",
+   "amused",
+   "employed"
+  ],
+  "exp": "debilitate＝（体を）衰弱させる。de（否定）+bility（ability の「力」）。",
+  "ja": "長い病気で彼はひどく衰弱し、歩けなくなった。",
+  "mean": "衰弱させる"
+ },
+ {
+  "id": "h124",
+  "lv": 2,
+  "tag": "decipher",
+  "en": "It took experts years to <u>decipher</u> the ancient writing.",
+  "c": [
+   "decode",
+   "destroy",
+   "forge",
+   "collect"
+  ],
+  "exp": "decipher＝（暗号・読みにくい字を）解読する。cipher（暗号）を de（解く）。",
+  "ja": "専門家がその古代文字を解読するのに何年もかかった。",
+  "mean": "解読する"
+ },
+ {
+  "id": "h125",
+  "lv": 2,
+  "tag": "deference",
+  "en": "Out of <u>deference</u> to her grandfather, she spoke politely.",
+  "c": [
+   "respect",
+   "contempt",
+   "curiosity",
+   "fear"
+  ],
+  "exp": "deference＝敬意、（相手の意見に）従うこと。動詞 defer（敬意を表して従う）。",
+  "ja": "祖父への敬意から、彼女は丁寧に話した。",
+  "mean": "敬意"
+ },
+ {
+  "id": "h126",
+  "lv": 2,
+  "tag": "deft",
+  "en": "With a few <u>deft</u> movements, the chef sliced the fish.",
+  "c": [
+   "skillful",
+   "clumsy",
+   "slow",
+   "noisy"
+  ],
+  "exp": "deft＝手際のよい、器用な。手先の動きに使うことが多い。",
+  "ja": "料理人は手際よく数回動かして魚を切った。",
+  "mean": "器用な"
+ },
+ {
+  "id": "h127",
+  "lv": 2,
+  "tag": "delineate",
+  "en": "The report clearly <u>delineates</u> the responsibilities of each member.",
+  "c": [
+   "outlines",
+   "conceals",
+   "doubles",
+   "forgets"
+  ],
+  "exp": "delineate＝輪郭を描く、詳しく説明する。中に line（線）が入っている。",
+  "ja": "その報告書は各メンバーの責任をはっきり示している。",
+  "mean": "描写する、明示する"
+ },
+ {
+  "id": "h128",
+  "lv": 2,
+  "tag": "deplore",
+  "en": "Many people <u>deplore</u> the destruction of the rainforest.",
+  "c": [
+   "condemn",
+   "welcome",
+   "measure",
+   "ignore"
+  ],
+  "exp": "deplore＝ひどく嘆く、強く非難する。形容詞 deplorable（嘆かわしい）。",
+  "ja": "多くの人が熱帯雨林の破壊を強く非難している。",
+  "mean": "嘆く、非難する"
+ },
+ {
+  "id": "h129",
+  "lv": 2,
+  "tag": "deride",
+  "en": "Critics <u>derided</u> the film as boring and childish.",
+  "c": [
+   "mocked",
+   "praised",
+   "produced",
+   "watched"
+  ],
+  "exp": "deride＝あざける、ばかにする。ridicule と同じ「笑う」の語源。",
+  "ja": "批評家はその映画を退屈で幼稚だとばかにした。",
+  "mean": "あざける"
+ },
+ {
+  "id": "h130",
+  "lv": 2,
+  "tag": "detrimental",
+  "en": "Too much screen time can be <u>detrimental</u> to children's eyesight.",
+  "c": [
+   "harmful",
+   "beneficial",
+   "unrelated",
+   "essential"
+  ],
+  "exp": "detrimental＝有害な。be detrimental to ～。名詞 detriment（損害）。",
+  "ja": "画面を見る時間が長すぎると子どもの視力に悪影響がある。",
+  "mean": "有害な"
+ },
+ {
+  "id": "h131",
+  "lv": 2,
+  "tag": "disparity",
+  "en": "There is a large <u>disparity</u> in income between the two regions.",
+  "c": [
+   "gap",
+   "similarity",
+   "connection",
+   "tradition"
+  ],
+  "exp": "disparity＝（不当な）格差、相違。par＝等しい（parity）に dis- が付いた形。",
+  "ja": "その2地域の間には大きな所得格差がある。",
+  "mean": "格差"
+ },
+ {
+  "id": "h132",
+  "lv": 2,
+  "tag": "disseminate",
+  "en": "The internet makes it easy to <u>disseminate</u> information.",
+  "c": [
+   "spread",
+   "hide",
+   "verify",
+   "purchase"
+  ],
+  "exp": "disseminate＝（情報・知識を）広める。semin＝種（seminar）で「種をまく」。",
+  "ja": "インターネットのおかげで情報を広めるのがたやすくなった。",
+  "mean": "広める"
+ },
+ {
+  "id": "h133",
+  "lv": 2,
+  "tag": "divulge",
+  "en": "The reporter refused to <u>divulge</u> the source of the story.",
+  "c": [
+   "reveal",
+   "invent",
+   "protect",
+   "praise"
+  ],
+  "exp": "divulge＝（秘密を）漏らす、明かす。reveal, disclose のグループ。",
+  "ja": "記者はその記事の情報源を明かすことを拒んだ。",
+  "mean": "漏らす"
+ },
+ {
+  "id": "h134",
+  "lv": 2,
+  "tag": "dormant",
+  "en": "The volcano has been <u>dormant</u> for over two hundred years.",
+  "c": [
+   "inactive",
+   "active",
+   "famous",
+   "enormous"
+  ],
+  "exp": "dormant＝休止中の、眠っている。dorm＝眠る（dormitory＝寮）。",
+  "ja": "その火山は200年以上活動を休止している。",
+  "mean": "休止状態の"
+ },
+ {
+  "id": "h135",
+  "lv": 2,
+  "tag": "elusive",
+  "en": "Success proved <u>elusive</u> for the young band.",
+  "c": [
+   "unattainable",
+   "guaranteed",
+   "harmful",
+   "noisy"
+  ],
+  "exp": "elusive＝つかまえにくい、なかなか得られない。elude（逃れる）の形容詞形。",
+  "ja": "その若いバンドにとって成功はなかなかつかめなかった。",
+  "mean": "とらえにくい"
+ },
+ {
+  "id": "h136",
+  "lv": 2,
+  "tag": "emulate",
+  "en": "Young players try to <u>emulate</u> their favorite athletes.",
+  "c": [
+   "imitate",
+   "criticize",
+   "defeat",
+   "ignore"
+  ],
+  "exp": "emulate＝（尊敬する人を）見習う、負けじとまねる。単なる copy より「追いつきたい」気持ちがある。",
+  "ja": "若い選手たちは好きなアスリートを見習おうとする。",
+  "mean": "見習う"
+ },
+ {
+  "id": "h137",
+  "lv": 2,
+  "tag": "entail",
+  "en": "Being a doctor <u>entails</u> long working hours.",
+  "c": [
+   "involves",
+   "prevents",
+   "forbids",
+   "rewards"
+  ],
+  "exp": "entail＝（必然的に）伴う、必要とする。involve, require と近い。",
+  "ja": "医師であることには長時間労働が伴う。",
+  "mean": "伴う"
+ },
+ {
+  "id": "h138",
+  "lv": 2,
+  "tag": "ephemeral",
+  "en": "The beauty of cherry blossoms is <u>ephemeral</u>.",
+  "c": [
+   "fleeting",
+   "eternal",
+   "artificial",
+   "ordinary"
+  ],
+  "exp": "ephemeral＝つかの間の、はかない。ギリシャ語で「1日だけの」。transient と同じグループ。",
+  "ja": "桜の美しさははかない。",
+  "mean": "はかない"
+ },
+ {
+  "id": "h139",
+  "lv": 2,
+  "tag": "eradicate",
+  "en": "The goal is to <u>eradicate</u> the disease worldwide.",
+  "c": [
+   "eliminate",
+   "spread",
+   "study",
+   "tolerate"
+  ],
+  "exp": "eradicate＝根絶する。e（外へ）+radic（根: radish）＝「根こそぎ抜く」。",
+  "ja": "目標はその病気を世界中から根絶することだ。",
+  "mean": "根絶する"
+ },
+ {
+  "id": "h140",
+  "lv": 2,
+  "tag": "erratic",
+  "en": "His <u>erratic</u> behavior worried his friends.",
+  "c": [
+   "unpredictable",
+   "consistent",
+   "generous",
+   "polite"
+  ],
+  "exp": "erratic＝不安定な、むらのある。err（さまよう、誤る）と同語源。",
+  "ja": "彼の気まぐれな行動に友人たちは心配した。",
+  "mean": "不規則な、気まぐれな"
+ },
+ {
+  "id": "h141",
+  "lv": 2,
+  "tag": "exacerbate",
+  "en": "Scratching will only <u>exacerbate</u> the itching.",
+  "c": [
+   "aggravate",
+   "relieve",
+   "describe",
+   "ignore"
+  ],
+  "exp": "exacerbate＝（悪い状況を）さらに悪化させる。すでに悪いものを「もっと悪くする」ときに使う。",
+  "ja": "かくとかゆみがひどくなるだけだ。",
+  "mean": "悪化させる"
+ },
+ {
+  "id": "h142",
+  "lv": 2,
+  "tag": "exorbitant",
+  "en": "The hotel charged an <u>exorbitant</u> price for a cup of coffee.",
+  "c": [
+   "excessive",
+   "reasonable",
+   "fixed",
+   "secret"
+  ],
+  "exp": "exorbitant＝法外な、（値段が）高すぎる。ex（外へ）+orbit（軌道）＝「軌道を外れた」。",
+  "ja": "そのホテルはコーヒー1杯に法外な値段をとった。",
+  "mean": "法外な"
+ },
+ {
+  "id": "h143",
+  "lv": 2,
+  "tag": "expedite",
+  "en": "The new system will <u>expedite</u> the delivery of packages.",
+  "c": [
+   "quicken",
+   "delay",
+   "track",
+   "insure"
+  ],
+  "exp": "expedite＝（手続き・作業を）早める、はかどらせる。名詞 expedition（遠征）と区別して覚える。",
+  "ja": "新しいシステムで荷物の配達が早まるだろう。",
+  "mean": "早める、促進する"
+ },
+ {
+  "id": "h144",
+  "lv": 2,
+  "tag": "fervent",
+  "en": "She is a <u>fervent</u> supporter of the local soccer team.",
+  "c": [
+   "passionate",
+   "indifferent",
+   "former",
+   "occasional"
+  ],
+  "exp": "fervent＝熱烈な、熱心な。ferv＝沸く で、熱がこもったイメージ。",
+  "ja": "彼女は地元サッカーチームの熱烈なサポーターだ。",
+  "mean": "熱烈な"
+ },
+ {
+  "id": "h145",
+  "lv": 2,
+  "tag": "formidable",
+  "en": "The champion was a <u>formidable</u> opponent.",
+  "c": [
+   "powerful",
+   "weak",
+   "friendly",
+   "young"
+  ],
+  "exp": "formidable＝手ごわい、恐るべき。強くて恐ろしい相手や課題に使う。",
+  "ja": "チャンピオンは手ごわい相手だった。",
+  "mean": "手ごわい"
+ },
+ {
+  "id": "h146",
+  "lv": 2,
+  "tag": "frivolous",
+  "en": "The court dismissed the case as <u>frivolous</u>.",
+  "c": [
+   "silly",
+   "serious",
+   "complex",
+   "secret"
+  ],
+  "exp": "frivolous＝くだらない、軽薄な。真剣に扱う価値がない、というニュアンス。",
+  "ja": "裁判所はその訴えをくだらないものとして却下した。",
+  "mean": "くだらない、軽薄な"
+ },
+ {
+  "id": "h147",
+  "lv": 2,
+  "tag": "futile",
+  "en": "All our efforts to save the old tree were <u>futile</u>.",
+  "c": [
+   "useless",
+   "successful",
+   "costly",
+   "careful"
+  ],
+  "exp": "futile＝むだな、効果のない。努力・試みがむだになる文脈で多い。名詞 futility。",
+  "ja": "古い木を救おうという私たちの努力はすべてむだだった。",
+  "mean": "むだな"
+ },
+ {
+  "id": "h148",
+  "lv": 2,
+  "tag": "gregarious",
+  "en": "My brother is <u>gregarious</u> and loves going to parties.",
+  "c": [
+   "sociable",
+   "shy",
+   "clever",
+   "lazy"
+  ],
+  "exp": "gregarious＝社交的な、群れを好む。greg＝群れ（congregate＝集まる）。",
+  "ja": "兄は社交的でパーティーに行くのが大好きだ。",
+  "mean": "社交的な"
+ },
+ {
+  "id": "h149",
+  "lv": 2,
+  "tag": "haphazard",
+  "en": "The books were piled in a <u>haphazard</u> way on the floor.",
+  "c": [
+   "disorganized",
+   "orderly",
+   "clever",
+   "expensive"
+  ],
+  "exp": "haphazard＝でたらめな、無計画な。hap＝偶然（happen）。",
+  "ja": "本は床に無造作に積まれていた。",
+  "mean": "無計画な"
+ },
+ {
+  "id": "h150",
+  "lv": 2,
+  "tag": "impartial",
+  "en": "A referee must be <u>impartial</u>.",
+  "c": [
+   "neutral",
+   "biased",
+   "experienced",
+   "athletic"
+  ],
+  "exp": "impartial＝公平な、偏らない。im（否定）+partial（一方に偏った）。",
+  "ja": "審判は公平でなければならない。",
+  "mean": "公平な"
+ },
+ {
+  "id": "h151",
+  "lv": 2,
+  "tag": "impeccable",
+  "en": "He speaks English with <u>impeccable</u> pronunciation.",
+  "c": [
+   "flawless",
+   "terrible",
+   "strange",
+   "slow"
+  ],
+  "exp": "impeccable＝非の打ちどころのない、完璧な。peccable は「罪を犯しうる」。",
+  "ja": "彼は完璧な発音で英語を話す。",
+  "mean": "完璧な"
+ },
+ {
+  "id": "h152",
+  "lv": 2,
+  "tag": "impede",
+  "en": "Fallen trees <u>impeded</u> traffic on the mountain road.",
+  "c": [
+   "blocked",
+   "aided",
+   "counted",
+   "directed"
+  ],
+  "exp": "impede＝妨げる、遅らせる。ped＝足（pedal）で「足かせをはめる」。名詞 impediment。",
+  "ja": "倒木が山道の交通を妨げた。",
+  "mean": "妨げる"
+ },
+ {
+  "id": "h153",
+  "lv": 2,
+  "tag": "imminent",
+  "en": "Dark clouds showed that a storm was <u>imminent</u>.",
+  "c": [
+   "impending",
+   "distant",
+   "harmless",
+   "over"
+  ],
+  "exp": "imminent＝差し迫った、今にも起こりそうな。eminent（著名な）とつづりが似ているので注意。",
+  "ja": "黒い雲は嵐が近いことを示していた。",
+  "mean": "差し迫った"
+ },
+ {
+  "id": "h154",
+  "lv": 2,
+  "tag": "incessant",
+  "en": "The <u>incessant</u> noise from the construction site kept me awake.",
+  "c": [
+   "constant",
+   "occasional",
+   "faint",
+   "pleasant"
+  ],
+  "exp": "incessant＝絶え間ない。in（否定）+cess（やむ: cease）。うんざりする感じを伴うことが多い。",
+  "ja": "工事現場からの絶え間ない騒音で眠れなかった。",
+  "mean": "絶え間ない"
+ },
+ {
+  "id": "h155",
+  "lv": 2,
+  "tag": "indigenous",
+  "en": "The <u>indigenous</u> people of the island have their own language.",
+  "c": [
+   "native",
+   "foreign",
+   "wealthy",
+   "modern"
+  ],
+  "exp": "indigenous＝（その土地に）固有の、先住の。動植物にも使う。",
+  "ja": "その島の先住民は独自の言語を持っている。",
+  "mean": "先住の、固有の"
+ },
+ {
+  "id": "h156",
+  "lv": 2,
+  "tag": "inept",
+  "en": "The <u>inept</u> driver could not park the car properly.",
+  "c": [
+   "incompetent",
+   "skilled",
+   "patient",
+   "wealthy"
+  ],
+  "exp": "inept＝不器用な、無能な。in（否定）+apt（適した）。",
+  "ja": "その下手な運転手は車をきちんと駐車できなかった。",
+  "mean": "無能な、下手な"
+ },
+ {
+  "id": "h157",
+  "lv": 2,
+  "tag": "inherent",
+  "en": "There are risks <u>inherent</u> in any kind of investment.",
+  "c": [
+   "intrinsic",
+   "external",
+   "optional",
+   "absent"
+  ],
+  "exp": "inherent＝本来備わっている、固有の。inherent in ～（～に内在する）の形が多い。",
+  "ja": "どんな投資にも本来的なリスクがある。",
+  "mean": "本来備わっている"
+ },
+ {
+  "id": "h158",
+  "lv": 2,
+  "tag": "insatiable",
+  "en": "The child had an <u>insatiable</u> curiosity about insects.",
+  "c": [
+   "limitless",
+   "slight",
+   "false",
+   "occasional"
+  ],
+  "exp": "insatiable＝満たされることのない、飽くなき。sate（満足させる）に in-（否定）。",
+  "ja": "その子は昆虫に対して飽くなき好奇心を持っていた。",
+  "mean": "飽くなき"
+ },
+ {
+  "id": "h159",
+  "lv": 2,
+  "tag": "intrepid",
+  "en": "The <u>intrepid</u> explorer crossed the desert alone.",
+  "c": [
+   "fearless",
+   "cowardly",
+   "elderly",
+   "wealthy"
+  ],
+  "exp": "intrepid＝恐れを知らない、勇敢な。trepid（おびえた: trepidation）に in-（否定）。",
+  "ja": "その勇敢な探検家はひとりで砂漠を横断した。",
+  "mean": "勇敢な"
+ },
+ {
+  "id": "h160",
+  "lv": 2,
+  "tag": "jeopardize",
+  "en": "One careless mistake could <u>jeopardize</u> the whole project.",
+  "c": [
+   "endanger",
+   "protect",
+   "complete",
+   "fund"
+  ],
+  "exp": "jeopardize＝危険にさらす。名詞 jeopardy（危険）。",
+  "ja": "ひとつの不注意なミスが事業全体を危うくしかねない。",
+  "mean": "危険にさらす"
+ },
+ {
+  "id": "h161",
+  "lv": 2,
+  "tag": "lament",
+  "en": "The old man <u>lamented</u> the loss of the town's forests.",
+  "c": [
+   "mourned",
+   "celebrated",
+   "caused",
+   "measured"
+  ],
+  "exp": "lament＝嘆く、悲しむ。名詞でも「嘆き」。deplore より悲しみの気持ちが中心。",
+  "ja": "老人は町の森がなくなったことを嘆いた。",
+  "mean": "嘆く"
+ },
+ {
+  "id": "h162",
+  "lv": 2,
+  "tag": "lavish",
+  "en": "They held a <u>lavish</u> party to celebrate their anniversary.",
+  "c": [
+   "extravagant",
+   "modest",
+   "secret",
+   "brief"
+  ],
+  "exp": "lavish＝ぜいたくな、気前のよい。動詞では「惜しみなく与える」。",
+  "ja": "彼らは記念日を祝って豪華なパーティーを開いた。",
+  "mean": "ぜいたくな"
+ },
+ {
+  "id": "h163",
+  "lv": 2,
+  "tag": "lethargic",
+  "en": "The heat made everyone feel <u>lethargic</u>.",
+  "c": [
+   "sluggish",
+   "energetic",
+   "cheerful",
+   "curious"
+  ],
+  "exp": "lethargic＝無気力な、だるい。名詞 lethargy（無気力）。",
+  "ja": "暑さのせいで皆がだるく感じた。",
+  "mean": "無気力な"
+ },
+ {
+  "id": "h164",
+  "lv": 2,
+  "tag": "lenient",
+  "en": "The new teacher is more <u>lenient</u> than the old one about homework.",
+  "c": [
+   "tolerant",
+   "strict",
+   "punctual",
+   "forgetful"
+  ],
+  "exp": "lenient＝寛大な、甘い。罰や規則への態度に使う。反対は strict。",
+  "ja": "新しい先生は前の先生より宿題に甘い。",
+  "mean": "寛大な"
+ },
+ {
+  "id": "h165",
+  "lv": 2,
+  "tag": "malicious",
+  "en": "Someone spread <u>malicious</u> rumors about the singer.",
+  "c": [
+   "spiteful",
+   "harmless",
+   "accurate",
+   "amusing"
+  ],
+  "exp": "malicious＝悪意のある。mal＝悪い（malfunction）。名詞 malice（悪意）。",
+  "ja": "誰かがその歌手について悪意のあるうわさを広めた。",
+  "mean": "悪意のある"
+ },
+ {
+  "id": "h166",
+  "lv": 2,
+  "tag": "meager",
+  "en": "The workers complained about their <u>meager</u> wages.",
+  "c": [
+   "scanty",
+   "generous",
+   "regular",
+   "secret"
+  ],
+  "exp": "meager＝乏しい、わずかな。量が足りず不満が残る感じ。",
+  "ja": "労働者たちはわずかな賃金に不満を言った。",
+  "mean": "乏しい"
+ },
+ {
+  "id": "h167",
+  "lv": 2,
+  "tag": "mundane",
+  "en": "He wanted to escape from his <u>mundane</u> daily routine.",
+  "c": [
+   "ordinary",
+   "exciting",
+   "strict",
+   "healthy"
+  ],
+  "exp": "mundane＝平凡な、退屈な。もとは「この世の」で、天上と対比した「俗っぽい」。",
+  "ja": "彼は平凡な日常から抜け出したかった。",
+  "mean": "平凡な"
+ },
+ {
+  "id": "h168",
+  "lv": 2,
+  "tag": "negligent",
+  "en": "The company was <u>negligent</u> in checking the safety of its products.",
+  "c": [
+   "careless",
+   "careful",
+   "quick",
+   "proud"
+  ],
+  "exp": "negligent＝怠慢な、不注意な。negligible（ごくわずかな）と混同しないこと。",
+  "ja": "その会社は製品の安全確認を怠っていた。",
+  "mean": "怠慢な"
+ },
+ {
+  "id": "h169",
+  "lv": 2,
+  "tag": "oblivious",
+  "en": "He was <u>oblivious</u> to the danger around him.",
+  "c": [
+   "unaware",
+   "alert",
+   "grateful",
+   "related"
+  ],
+  "exp": "oblivious＝気づかない、無頓着な。be oblivious to/of ～。名詞 oblivion（忘却）。",
+  "ja": "彼は周囲の危険に気づいていなかった。",
+  "mean": "気づかない"
+ },
+ {
+  "id": "h170",
+  "lv": 2,
+  "tag": "obscure",
+  "en": "The poem is full of <u>obscure</u> references to ancient myths.",
+  "c": [
+   "unfamiliar",
+   "famous",
+   "recent",
+   "funny"
+  ],
+  "exp": "obscure＝よく知られていない、わかりにくい。動詞では「覆い隠す」。",
+  "ja": "その詩には古代神話へのわかりにくい言及がたくさんある。",
+  "mean": "無名の、不明瞭な"
+ },
+ {
+  "id": "h171",
+  "lv": 2,
+  "tag": "pervasive",
+  "en": "Smartphones have a <u>pervasive</u> influence on modern life.",
+  "c": [
+   "widespread",
+   "limited",
+   "sudden",
+   "gentle"
+  ],
+  "exp": "pervasive＝すみずみまで広がった、浸透した。per（通して）+vade（行く）。",
+  "ja": "スマートフォンは現代の生活の至る所に影響を及ぼしている。",
+  "mean": "広く行き渡った"
+ },
+ {
+  "id": "h172",
+  "lv": 2,
+  "tag": "pivotal",
+  "en": "She played a <u>pivotal</u> role in the team's victory.",
+  "c": [
+   "crucial",
+   "minor",
+   "comic",
+   "strange"
+  ],
+  "exp": "pivotal＝きわめて重要な、中心となる。pivot（回転軸）から「全体を左右する」。",
+  "ja": "彼女はチームの勝利に重要な役割を果たした。",
+  "mean": "極めて重要な"
+ },
+ {
+  "id": "h173",
+  "lv": 2,
+  "tag": "placate",
+  "en": "The manager offered a discount to <u>placate</u> the angry customer.",
+  "c": [
+   "calm",
+   "provoke",
+   "ignore",
+   "identify"
+  ],
+  "exp": "placate＝なだめる。plac＝喜ばせる（please, placid）。",
+  "ja": "店長は怒った客をなだめるために値引きを申し出た。",
+  "mean": "なだめる"
+ },
+ {
+  "id": "h174",
+  "lv": 2,
+  "tag": "pragmatic",
+  "en": "We need a <u>pragmatic</u> solution, not an ideal one.",
+  "c": [
+   "practical",
+   "idealistic",
+   "emotional",
+   "expensive"
+  ],
+  "exp": "pragmatic＝実際的な、現実的な。理想より結果を重んじる考え方。名詞 pragmatism。",
+  "ja": "理想的な解決策ではなく、現実的な解決策が必要だ。",
+  "mean": "実際的な"
+ },
+ {
+  "id": "h175",
+  "lv": 2,
+  "tag": "proficient",
+  "en": "She is <u>proficient</u> in three languages.",
+  "c": [
+   "competent",
+   "uninterested",
+   "inexperienced",
+   "confused"
+  ],
+  "exp": "proficient＝熟達した、堪能な。名詞 proficiency（英検の英語名 Eiken Test in Practical English Proficiency にも入っている）。",
+  "ja": "彼女は3か国語に堪能だ。",
+  "mean": "熟達した"
+ },
+ {
+  "id": "h176",
+  "lv": 2,
+  "tag": "prolific",
+  "en": "Mozart was a <u>prolific</u> composer who wrote over 600 works.",
+  "c": [
+   "productive",
+   "lazy",
+   "unknown",
+   "strict"
+  ],
+  "exp": "prolific＝多作の、多産の。作家・作曲家などの多作ぶりに使う。",
+  "ja": "モーツァルトは600以上の作品を書いた多作な作曲家だった。",
+  "mean": "多作の"
+ },
+ {
+  "id": "h177",
+  "lv": 2,
+  "tag": "rampant",
+  "en": "Crime was <u>rampant</u> in the city during the war.",
+  "c": [
+   "unchecked",
+   "rare",
+   "punished",
+   "declining"
+  ],
+  "exp": "rampant＝（悪いものが）はびこる、蔓延した。病気・犯罪・うわさなどに使う。",
+  "ja": "戦時中、その都市では犯罪がはびこっていた。",
+  "mean": "はびこる"
+ },
+ {
+  "id": "h178",
+  "lv": 2,
+  "tag": "rebuke",
+  "en": "The coach <u>rebuked</u> the players for being late.",
+  "c": [
+   "scolded",
+   "praised",
+   "thanked",
+   "paid"
+  ],
+  "exp": "rebuke＝（厳しく）叱る、非難する。scold より改まった語。",
+  "ja": "コーチは遅刻した選手たちを厳しく叱った。",
+  "mean": "叱責する"
+ },
+ {
+  "id": "h179",
+  "lv": 2,
+  "tag": "reconcile",
+  "en": "It is not easy to <u>reconcile</u> a career with raising children.",
+  "c": [
+   "harmonize",
+   "abandon",
+   "compare",
+   "exchange"
+  ],
+  "exp": "reconcile＝両立させる、和解させる。reconcile A with B（AとBを両立させる）。名詞 reconciliation。",
+  "ja": "仕事と子育てを両立させるのは簡単ではない。",
+  "mean": "両立させる、和解させる"
+ },
+ {
+  "id": "h180",
+  "lv": 2,
+  "tag": "relinquish",
+  "en": "The king refused to <u>relinquish</u> his power.",
+  "c": [
+   "surrender",
+   "seize",
+   "increase",
+   "display"
+  ],
+  "exp": "relinquish＝（権利・地位などを）手放す、放棄する。give up のかたい言い方。",
+  "ja": "王は権力を手放すことを拒んだ。",
+  "mean": "放棄する"
+ },
+ {
+  "id": "h181",
+  "lv": 2,
+  "tag": "replenish",
+  "en": "Hikers should <u>replenish</u> their water supply whenever possible.",
+  "c": [
+   "refill",
+   "empty",
+   "waste",
+   "test"
+  ],
+  "exp": "replenish＝補充する、再び満たす。re（再び）+plen（満ちた: plenty）。",
+  "ja": "ハイカーはできるときはいつでも水を補給すべきだ。",
+  "mean": "補充する"
+ },
+ {
+  "id": "h182",
+  "lv": 2,
+  "tag": "rigorous",
+  "en": "The athletes go through <u>rigorous</u> training every day.",
+  "c": [
+   "demanding",
+   "gentle",
+   "irregular",
+   "optional"
+  ],
+  "exp": "rigorous＝厳しい、厳密な。rigid（厳格な）と同語源で、訓練・調査・基準などに使う。",
+  "ja": "選手たちは毎日厳しい練習をこなしている。",
+  "mean": "厳しい、厳密な"
+ },
+ {
+  "id": "h183",
+  "lv": 2,
+  "tag": "robust",
+  "en": "The country has a <u>robust</u> economy.",
+  "c": [
+   "healthy",
+   "weak",
+   "tiny",
+   "foreign"
+  ],
+  "exp": "robust＝強い、頑丈な、堅調な。体・経済・システムなど幅広く使う。",
+  "ja": "その国は堅調な経済を持っている。",
+  "mean": "頑健な、堅調な"
+ },
+ {
+  "id": "h184",
+  "lv": 2,
+  "tag": "sedentary",
+  "en": "A <u>sedentary</u> lifestyle increases the risk of heart disease.",
+  "c": [
+   "inactive",
+   "energetic",
+   "wealthy",
+   "lonely"
+  ],
+  "exp": "sedentary＝座りがちな、あまり動かない。sed＝座る（session）。",
+  "ja": "座りがちな生活は心臓病のリスクを高める。",
+  "mean": "座りがちな"
+ },
+ {
+  "id": "h185",
+  "lv": 2,
+  "tag": "scrupulous",
+  "en": "She is <u>scrupulous</u> about keeping her promises.",
+  "c": [
+   "conscientious",
+   "careless",
+   "nervous",
+   "proud"
+  ],
+  "exp": "scrupulous＝きわめて誠実な、良心的な。meticulous が「細かさ」中心なのに対し、こちらは「良心」中心。",
+  "ja": "彼女は約束を守ることにきわめて誠実だ。",
+  "mean": "良心的な、細心の"
+ },
+ {
+  "id": "h186",
+  "lv": 2,
+  "tag": "stringent",
+  "en": "The country has <u>stringent</u> laws against drunk driving.",
+  "c": [
+   "severe",
+   "loose",
+   "recent",
+   "confusing"
+  ],
+  "exp": "stringent＝（規則などが）厳しい、厳格な。法律・基準によく使う。",
+  "ja": "その国には飲酒運転に対する厳しい法律がある。",
+  "mean": "厳格な"
+ },
+ {
+  "id": "h187",
+  "lv": 2,
+  "tag": "succinct",
+  "en": "His answer was <u>succinct</u> and to the point.",
+  "c": [
+   "short",
+   "wordy",
+   "rude",
+   "wrong"
+  ],
+  "exp": "succinct＝簡潔な。concise とほぼ同じで、短く要点をついた言葉に使う。",
+  "ja": "彼の答えは簡潔で要点をついていた。",
+  "mean": "簡潔な"
+ },
+ {
+  "id": "h188",
+  "lv": 2,
+  "tag": "superfluous",
+  "en": "Remove any <u>superfluous</u> words from your essay.",
+  "c": [
+   "unnecessary",
+   "essential",
+   "difficult",
+   "foreign"
+  ],
+  "exp": "superfluous＝余分な、不必要な。super（越えて）+flu（流れる）＝「あふれ出た」。",
+  "ja": "作文から余分な語を取り除きなさい。",
+  "mean": "余分な"
+ },
+ {
+  "id": "h189",
+  "lv": 2,
+  "tag": "tangible",
+  "en": "The new policy has brought <u>tangible</u> benefits to farmers.",
+  "c": [
+   "concrete",
+   "imaginary",
+   "minor",
+   "delayed"
+  ],
+  "exp": "tangible＝目に見える、具体的な。tang＝触れる で「触れられる」が原義。",
+  "ja": "新しい政策は農家に目に見える恩恵をもたらした。",
+  "mean": "具体的な、触れられる"
+ },
+ {
+  "id": "h190",
+  "lv": 2,
+  "tag": "tenacious",
+  "en": "The <u>tenacious</u> reporter kept asking questions until she got the truth.",
+  "c": [
+   "persistent",
+   "lazy",
+   "polite",
+   "timid"
+  ],
+  "exp": "tenacious＝粘り強い、しぶとい。ten＝つかむ（retain）。",
+  "ja": "その粘り強い記者は真実を得るまで質問し続けた。",
+  "mean": "粘り強い"
+ },
+ {
+  "id": "h191",
+  "lv": 2,
+  "tag": "thwart",
+  "en": "The police <u>thwarted</u> the robbers' plan.",
+  "c": [
+   "prevented",
+   "assisted",
+   "copied",
+   "announced"
+  ],
+  "exp": "thwart＝（計画などを）阻止する、くじく。",
+  "ja": "警察は強盗の計画を阻止した。",
+  "mean": "阻止する"
+ },
+ {
+  "id": "h192",
+  "lv": 2,
+  "tag": "tranquil",
+  "en": "We spent a <u>tranquil</u> afternoon by the lake.",
+  "c": [
+   "peaceful",
+   "hectic",
+   "costly",
+   "lonely"
+  ],
+  "exp": "tranquil＝静かな、穏やかな。tranquilizer（精神安定剤）も同じ語源。",
+  "ja": "私たちは湖のほとりで穏やかな午後を過ごした。",
+  "mean": "静かな、穏やかな"
+ },
+ {
+  "id": "h193",
+  "lv": 2,
+  "tag": "ubiquitous",
+  "en": "Convenience stores are <u>ubiquitous</u> in Japanese cities.",
+  "c": [
+   "omnipresent",
+   "rare",
+   "expensive",
+   "empty"
+  ],
+  "exp": "ubiquitous＝至る所にある。ラテン語 ubique（どこでも）から。omni＝すべて。",
+  "ja": "日本の都市にはコンビニがどこにでもある。",
+  "mean": "至る所にある"
+ },
+ {
+  "id": "h194",
+  "lv": 2,
+  "tag": "unanimous",
+  "en": "The committee reached a <u>unanimous</u> decision.",
+  "c": [
+   "undivided",
+   "divided",
+   "hasty",
+   "secret"
+  ],
+  "exp": "unanimous＝満場一致の。uni（1つ）+anim（心）＝「心が1つ」。",
+  "ja": "委員会は満場一致の決定に至った。",
+  "mean": "満場一致の"
+ },
+ {
+  "id": "h195",
+  "lv": 2,
+  "tag": "vehement",
+  "en": "She was <u>vehement</u> in her opposition to the plan.",
+  "c": [
+   "forceful",
+   "mild",
+   "silent",
+   "brief"
+  ],
+  "exp": "vehement＝激しい、猛烈な。反対・抗議などの強さを表す。",
+  "ja": "彼女はその計画に猛烈に反対した。",
+  "mean": "激しい"
+ },
+ {
+  "id": "h196",
+  "lv": 2,
+  "tag": "venerable",
+  "en": "The <u>venerable</u> temple has stood for over a thousand years.",
+  "c": [
+   "respected",
+   "modern",
+   "tiny",
+   "ruined"
+  ],
+  "exp": "venerable＝（古さ・人格によって）尊敬に値する、由緒ある。動詞 venerate（崇敬する）。",
+  "ja": "その由緒ある寺は千年以上建ち続けている。",
+  "mean": "由緒ある、尊い"
+ },
+ {
+  "id": "h197",
+  "lv": 2,
+  "tag": "vindicate",
+  "en": "The test results <u>vindicated</u> the scientist's theory.",
+  "c": [
+   "confirmed",
+   "disproved",
+   "delayed",
+   "replaced"
+  ],
+  "exp": "vindicate＝正しさを証明する、潔白を示す。疑われていたことが正しかったとわかる場面で使う。",
+  "ja": "試験結果はその科学者の理論の正しさを証明した。",
+  "mean": "正しさを証明する"
+ },
+ {
+  "id": "h198",
+  "lv": 2,
+  "tag": "volatile",
+  "en": "Oil prices have been <u>volatile</u> this year.",
+  "c": [
+   "unstable",
+   "steady",
+   "low",
+   "official"
+  ],
+  "exp": "volatile＝変動しやすい、不安定な。化学では「揮発性の」。",
+  "ja": "今年は石油価格が不安定だ。",
+  "mean": "不安定な"
+ },
+ {
+  "id": "h199",
+  "lv": 2,
+  "tag": "wary",
+  "en": "Be <u>wary</u> of strangers who offer you free gifts.",
+  "c": [
+   "cautious",
+   "fond",
+   "proud",
+   "ignorant"
+  ],
+  "exp": "wary＝用心深い、警戒している。be wary of ～。aware と同じ ware（注意）を含む。",
+  "ja": "無料の贈り物をくれる見知らぬ人には用心しなさい。",
+  "mean": "用心深い"
+ },
+ {
+  "id": "h200",
+  "lv": 2,
+  "tag": "zealous",
+  "en": "The <u>zealous</u> volunteers worked through the night.",
+  "c": [
+   "enthusiastic",
+   "reluctant",
+   "sleepy",
+   "careless"
+  ],
+  "exp": "zealous＝熱心な、熱狂的な。名詞 zeal（熱意）、zealot（熱狂者）。",
+  "ja": "熱心なボランティアたちは夜通し働いた。",
+  "mean": "熱心な"
+ },
+ {
+  "id": "h201",
+  "lv": 3,
+  "tag": "abate",
+  "en": "The storm finally <u>abated</u> in the early morning.",
+  "c": [
+   "subsided",
+   "intensified",
+   "arrived",
+   "repeated"
+  ],
+  "exp": "abate＝（勢いが）弱まる、和らぐ。名詞 abatement（減少）。",
+  "ja": "嵐は明け方になってようやく収まった。",
+  "mean": "和らぐ、弱まる"
+ },
+ {
+  "id": "h202",
+  "lv": 3,
+  "tag": "aberration",
+  "en": "The poor test score was an <u>aberration</u> for such a good student.",
+  "c": [
+   "anomaly",
+   "routine",
+   "reward",
+   "tradition"
+  ],
+  "exp": "aberration＝（正常からの）逸脱、異常。ab（離れて）+err（さまよう）。",
+  "ja": "あれほど優秀な生徒にとって、その低い点数は例外的なことだった。",
+  "mean": "逸脱、異常"
+ },
+ {
+  "id": "h203",
+  "lv": 3,
+  "tag": "abstruse",
+  "en": "The professor's lecture on quantum physics was too <u>abstruse</u> for most students.",
+  "c": [
+   "incomprehensible",
+   "simple",
+   "brief",
+   "entertaining"
+  ],
+  "exp": "abstruse＝難解な。abstract（抽象的な）と似ているが、こちらは「理解しにくい」。",
+  "ja": "量子物理学についての教授の講義は、ほとんどの学生にとって難解すぎた。",
+  "mean": "難解な"
+ },
+ {
+  "id": "h204",
+  "lv": 3,
+  "tag": "acrimonious",
+  "en": "The divorce was long and <u>acrimonious</u>.",
+  "c": [
+   "bitter",
+   "friendly",
+   "quick",
+   "cheap"
+  ],
+  "exp": "acrimonious＝とげとげしい、辛辣な。acr＝鋭い（acid と同じイメージ）。",
+  "ja": "その離婚は長く、とげとげしいものだった。",
+  "mean": "辛辣な、とげとげしい"
+ },
+ {
+  "id": "h205",
+  "lv": 3,
+  "tag": "admonish",
+  "en": "The librarian <u>admonished</u> the boys for talking loudly.",
+  "c": [
+   "reprimanded",
+   "rewarded",
+   "joined",
+   "ignored"
+  ],
+  "exp": "admonish＝（穏やかに）たしなめる、忠告する。rebuke より穏やか。",
+  "ja": "司書は大声で話していた少年たちをたしなめた。",
+  "mean": "たしなめる"
+ },
+ {
+  "id": "h206",
+  "lv": 3,
+  "tag": "alacrity",
+  "en": "She accepted the invitation with <u>alacrity</u>.",
+  "c": [
+   "eagerness",
+   "reluctance",
+   "sorrow",
+   "confusion"
+  ],
+  "exp": "alacrity＝敏速さ、乗り気。with alacrity（いそいそと、二つ返事で）の形が多い。",
+  "ja": "彼女はその招待を二つ返事で受けた。",
+  "mean": "乗り気、敏速さ"
+ },
+ {
+  "id": "h207",
+  "lv": 3,
+  "tag": "ameliorate",
+  "en": "The new law aims to <u>ameliorate</u> working conditions.",
+  "c": [
+   "improve",
+   "worsen",
+   "inspect",
+   "describe"
+  ],
+  "exp": "ameliorate＝改善する。mel＝より良い（フランス語 meilleur）。",
+  "ja": "新しい法律は労働条件の改善を目指している。",
+  "mean": "改善する"
+ },
+ {
+  "id": "h208",
+  "lv": 3,
+  "tag": "antithetical",
+  "en": "Violence is <u>antithetical</u> to everything the group believes in.",
+  "c": [
+   "contrary",
+   "identical",
+   "essential",
+   "related"
+  ],
+  "exp": "antithetical＝正反対の、相容れない。名詞 antithesis（正反対、対照）。",
+  "ja": "暴力はその団体が信じるすべてのものと相容れない。",
+  "mean": "正反対の"
+ },
+ {
+  "id": "h209",
+  "lv": 3,
+  "tag": "approbation",
+  "en": "The plan won the <u>approbation</u> of the entire board.",
+  "c": [
+   "approval",
+   "criticism",
+   "suspicion",
+   "attention"
+  ],
+  "exp": "approbation＝（公式な）承認、賞賛。approve と同語源。反対は disapprobation。",
+  "ja": "その計画は取締役会全体の承認を得た。",
+  "mean": "承認、賞賛"
+ },
+ {
+  "id": "h210",
+  "lv": 3,
+  "tag": "assiduous",
+  "en": "Thanks to her <u>assiduous</u> efforts, the garden looked beautiful.",
+  "c": [
+   "diligent",
+   "careless",
+   "occasional",
+   "selfish"
+  ],
+  "exp": "assiduous＝勤勉な、根気強い。sid＝座る で「腰を据えて取り組む」。",
+  "ja": "彼女のたゆまぬ努力のおかげで庭は美しく見えた。",
+  "mean": "勤勉な"
+ },
+ {
+  "id": "h211",
+  "lv": 3,
+  "tag": "assuage",
+  "en": "Nothing could <u>assuage</u> her grief after her dog died.",
+  "c": [
+   "ease",
+   "deepen",
+   "explain",
+   "hide"
+  ],
+  "exp": "assuage＝（苦痛・不安を）和らげる、（欲求を）満たす。alleviate と同じグループ。",
+  "ja": "犬が死んだ後、何も彼女の悲しみを和らげることはできなかった。",
+  "mean": "和らげる"
+ },
+ {
+  "id": "h212",
+  "lv": 3,
+  "tag": "avarice",
+  "en": "The story warns readers about the dangers of <u>avarice</u>.",
+  "c": [
+   "greed",
+   "generosity",
+   "laziness",
+   "pride"
+  ],
+  "exp": "avarice＝（金銭への）強欲。形容詞 avaricious（強欲な）。",
+  "ja": "その物語は強欲の危険について読者に警告している。",
+  "mean": "強欲"
+ },
+ {
+  "id": "h213",
+  "lv": 3,
+  "tag": "belligerent",
+  "en": "The <u>belligerent</u> customer shouted at the staff.",
+  "c": [
+   "aggressive",
+   "polite",
+   "regular",
+   "tired"
+  ],
+  "exp": "belligerent＝けんか腰の、好戦的な。bell＝戦争（rebel と同語源）。",
+  "ja": "けんか腰の客が店員に怒鳴った。",
+  "mean": "好戦的な"
+ },
+ {
+  "id": "h214",
+  "lv": 3,
+  "tag": "cajole",
+  "en": "She <u>cajoled</u> her father into buying her a new phone.",
+  "c": [
+   "coaxed",
+   "forbade",
+   "warned",
+   "paid"
+  ],
+  "exp": "cajole＝（おだてて）～させる、甘い言葉で説得する。cajole A into doing の形で使う。",
+  "ja": "彼女は父親をうまく言いくるめて新しい電話を買ってもらった。",
+  "mean": "言いくるめる"
+ },
+ {
+  "id": "h215",
+  "lv": 3,
+  "tag": "capricious",
+  "en": "The weather in the mountains is <u>capricious</u>.",
+  "c": [
+   "changeable",
+   "predictable",
+   "mild",
+   "freezing"
+  ],
+  "exp": "capricious＝気まぐれな、変わりやすい。名詞 caprice（気まぐれ）。",
+  "ja": "山の天気は変わりやすい。",
+  "mean": "気まぐれな"
+ },
+ {
+  "id": "h216",
+  "lv": 3,
+  "tag": "castigate",
+  "en": "The newspaper <u>castigated</u> the government for its slow response.",
+  "c": [
+   "criticized",
+   "praised",
+   "informed",
+   "thanked"
+  ],
+  "exp": "castigate＝厳しく非難する、酷評する。chastise と同じグループ。",
+  "ja": "新聞は政府の対応の遅さを厳しく非難した。",
+  "mean": "酷評する"
+ },
+ {
+  "id": "h217",
+  "lv": 3,
+  "tag": "caustic",
+  "en": "His <u>caustic</u> remarks hurt many people's feelings.",
+  "c": [
+   "sarcastic",
+   "kind",
+   "vague",
+   "quiet"
+  ],
+  "exp": "caustic＝辛辣な、皮肉な。化学では「腐食性の」（caustic soda＝苛性ソーダ）。",
+  "ja": "彼の辛辣な言葉は多くの人の心を傷つけた。",
+  "mean": "辛辣な"
+ },
+ {
+  "id": "h218",
+  "lv": 3,
+  "tag": "circumspect",
+  "en": "Be <u>circumspect</u> when sharing personal information online.",
+  "c": [
+   "cautious",
+   "reckless",
+   "generous",
+   "cheerful"
+  ],
+  "exp": "circumspect＝慎重な、用心深い。circum（周り）+spect（見る）＝「周りをよく見る」。",
+  "ja": "ネットで個人情報を共有するときは慎重になりなさい。",
+  "mean": "慎重な"
+ },
+ {
+  "id": "h219",
+  "lv": 3,
+  "tag": "circumvent",
+  "en": "They found a way to <u>circumvent</u> the strict rules.",
+  "c": [
+   "bypass",
+   "obey",
+   "create",
+   "publish"
+  ],
+  "exp": "circumvent＝回避する、（規則を）うまくすり抜ける。circum（周り）+vent（行く）。",
+  "ja": "彼らは厳しい規則をすり抜ける方法を見つけた。",
+  "mean": "回避する"
+ },
+ {
+  "id": "h220",
+  "lv": 3,
+  "tag": "clandestine",
+  "en": "The spies held a <u>clandestine</u> meeting at midnight.",
+  "c": [
+   "secret",
+   "public",
+   "brief",
+   "noisy"
+  ],
+  "exp": "clandestine＝秘密の、内密の（よくない目的のことが多い）。covert, surreptitious と同じグループ。",
+  "ja": "スパイたちは真夜中に秘密の会合を開いた。",
+  "mean": "秘密の"
+ },
+ {
+  "id": "h221",
+  "lv": 3,
+  "tag": "commensurate",
+  "en": "Your salary will be <u>commensurate</u> with your experience.",
+  "c": [
+   "proportionate",
+   "unrelated",
+   "opposed",
+   "indifferent"
+  ],
+  "exp": "commensurate＝（～に）釣り合った、相応の。com（共に）+mensur（測る）。",
+  "ja": "給料は経験に見合ったものになります。",
+  "mean": "釣り合った"
+ },
+ {
+  "id": "h222",
+  "lv": 3,
+  "tag": "conciliatory",
+  "en": "The president made a <u>conciliatory</u> speech after the election.",
+  "c": [
+   "pacifying",
+   "hostile",
+   "lengthy",
+   "boastful"
+  ],
+  "exp": "conciliatory＝なだめるような、融和的な。reconcile（和解させる）と同語源。",
+  "ja": "大統領は選挙後に融和的な演説をした。",
+  "mean": "融和的な"
+ },
+ {
+  "id": "h223",
+  "lv": 3,
+  "tag": "corroborate",
+  "en": "Several witnesses <u>corroborated</u> her story.",
+  "c": [
+   "verified",
+   "contradicted",
+   "invented",
+   "forgot"
+  ],
+  "exp": "corroborate＝（証拠で）裏づける。robor＝強い（robust）で「強める」。",
+  "ja": "何人かの目撃者が彼女の話を裏づけた。",
+  "mean": "裏づける"
+ },
+ {
+  "id": "h224",
+  "lv": 3,
+  "tag": "culpable",
+  "en": "The court found the driver <u>culpable</u> for the accident.",
+  "c": [
+   "guilty",
+   "innocent",
+   "injured",
+   "grateful"
+  ],
+  "exp": "culpable＝責められるべき、有罪の。culprit（犯人）と同語源。",
+  "ja": "裁判所はその運転手に事故の責任があると認めた。",
+  "mean": "責任のある"
+ },
+ {
+  "id": "h225",
+  "lv": 3,
+  "tag": "cursory",
+  "en": "He gave the contract only a <u>cursory</u> glance before signing.",
+  "c": [
+   "hasty",
+   "thorough",
+   "curious",
+   "angry"
+  ],
+  "exp": "cursory＝ぞんざいな、大ざっぱな。cur＝走る（current）で「さっと走り読みする」。",
+  "ja": "彼は契約書にざっと目を通しただけで署名した。",
+  "mean": "大ざっぱな"
+ },
+ {
+  "id": "h226",
+  "lv": 3,
+  "tag": "dearth",
+  "en": "There is a <u>dearth</u> of doctors in rural areas.",
+  "c": [
+   "shortage",
+   "surplus",
+   "variety",
+   "training"
+  ],
+  "exp": "dearth＝不足、欠乏。dear（高価な）と同語源で「乏しいので高い」。",
+  "ja": "地方では医師が不足している。",
+  "mean": "不足"
+ },
+ {
+  "id": "h227",
+  "lv": 3,
+  "tag": "deleterious",
+  "en": "Air pollution has <u>deleterious</u> effects on health.",
+  "c": [
+   "damaging",
+   "beneficial",
+   "minor",
+   "immediate"
+  ],
+  "exp": "deleterious＝有害な。detrimental と同じグループで、より改まった語。",
+  "ja": "大気汚染は健康に有害な影響を及ぼす。",
+  "mean": "有害な"
+ },
+ {
+  "id": "h228",
+  "lv": 3,
+  "tag": "denigrate",
+  "en": "It is unfair to <u>denigrate</u> other people's work.",
+  "c": [
+   "belittle",
+   "admire",
+   "copy",
+   "finish"
+  ],
+  "exp": "denigrate＝けなす、中傷する。de+niger（黒い）＝「黒く塗る」。",
+  "ja": "他人の仕事をけなすのは不公平だ。",
+  "mean": "けなす"
+ },
+ {
+  "id": "h229",
+  "lv": 3,
+  "tag": "desultory",
+  "en": "They had a <u>desultory</u> conversation about the weather.",
+  "c": [
+   "aimless",
+   "focused",
+   "heated",
+   "secret"
+  ],
+  "exp": "desultory＝とりとめのない、散漫な。目的なくあちこち飛ぶイメージ。",
+  "ja": "彼らは天気についてとりとめのない会話をした。",
+  "mean": "とりとめのない"
+ },
+ {
+  "id": "h230",
+  "lv": 3,
+  "tag": "diatribe",
+  "en": "The article was a bitter <u>diatribe</u> against modern art.",
+  "c": [
+   "attack",
+   "tribute",
+   "survey",
+   "summary"
+  ],
+  "exp": "diatribe＝痛烈な非難、激しい攻撃演説。",
+  "ja": "その記事は現代美術に対する痛烈な非難だった。",
+  "mean": "痛烈な非難"
+ },
+ {
+  "id": "h231",
+  "lv": 3,
+  "tag": "didactic",
+  "en": "The novel is too <u>didactic</u>; it keeps telling readers how to live.",
+  "c": [
+   "instructive",
+   "entertaining",
+   "mysterious",
+   "brief"
+  ],
+  "exp": "didactic＝教訓的な、説教くさい。ギリシャ語「教える」から。",
+  "ja": "その小説は教訓的すぎて、読者に生き方をあれこれ説いてくる。",
+  "mean": "教訓的な"
+ },
+ {
+  "id": "h232",
+  "lv": 3,
+  "tag": "diffident",
+  "en": "The <u>diffident</u> student rarely spoke up in class.",
+  "c": [
+   "shy",
+   "confident",
+   "brilliant",
+   "lazy"
+  ],
+  "exp": "diffident＝自信のない、内気な。dif（否定）+fid（信じる）。confident の反対と覚えよう。",
+  "ja": "その内気な生徒は授業でめったに発言しなかった。",
+  "mean": "自信のない"
+ },
+ {
+  "id": "h233",
+  "lv": 3,
+  "tag": "disparage",
+  "en": "He often <u>disparages</u> his rivals in interviews.",
+  "c": [
+   "insults",
+   "praises",
+   "imitates",
+   "meets"
+  ],
+  "exp": "disparage＝見くびる、けなす。denigrate とほぼ同じ。形容詞 disparaging（見下すような）。",
+  "ja": "彼はインタビューでよくライバルをけなす。",
+  "mean": "けなす"
+ },
+ {
+  "id": "h234",
+  "lv": 3,
+  "tag": "dissipate",
+  "en": "The fog <u>dissipated</u> as the sun rose.",
+  "c": [
+   "vanished",
+   "thickened",
+   "arrived",
+   "froze"
+  ],
+  "exp": "dissipate＝消散する、（財産・力を）浪費する。",
+  "ja": "日が昇るにつれて霧は消えた。",
+  "mean": "消散する"
+ },
+ {
+  "id": "h235",
+  "lv": 3,
+  "tag": "ebullient",
+  "en": "The <u>ebullient</u> host greeted every guest with a big smile.",
+  "c": [
+   "cheerful",
+   "gloomy",
+   "elderly",
+   "strict"
+  ],
+  "exp": "ebullient＝元気いっぱいの、熱狂的な。e（外へ）+bull（沸く: boil）。",
+  "ja": "元気いっぱいの主催者は満面の笑みで客一人一人を迎えた。",
+  "mean": "元気あふれる"
+ },
+ {
+  "id": "h236",
+  "lv": 3,
+  "tag": "efficacious",
+  "en": "This herb is said to be <u>efficacious</u> in treating colds.",
+  "c": [
+   "effective",
+   "useless",
+   "tasty",
+   "rare"
+  ],
+  "exp": "efficacious＝（薬・方法が）効き目のある。名詞 efficacy（効能）。efficient（効率的な）と区別する。",
+  "ja": "このハーブは風邪の治療に効くと言われている。",
+  "mean": "効き目のある"
+ },
+ {
+  "id": "h237",
+  "lv": 3,
+  "tag": "egregious",
+  "en": "The referee made an <u>egregious</u> error that cost the team the game.",
+  "c": [
+   "flagrant",
+   "minor",
+   "clever",
+   "lucky"
+  ],
+  "exp": "egregious＝（悪い意味で）ひどい、目に余る。もとは「群れ（greg）から抜きん出た」。",
+  "ja": "審判はとんでもない誤審をし、チームはそれで試合に負けた。",
+  "mean": "ひどい、目に余る"
+ },
+ {
+  "id": "h238",
+  "lv": 3,
+  "tag": "embellish",
+  "en": "He tends to <u>embellish</u> his stories to make them more exciting.",
+  "c": [
+   "exaggerate",
+   "shorten",
+   "forget",
+   "translate"
+  ],
+  "exp": "embellish＝飾る、（話を）誇張して面白くする。bel＝美しい（beauty）。",
+  "ja": "彼は話を面白くするために脚色しがちだ。",
+  "mean": "飾る、誇張する"
+ },
+ {
+  "id": "h239",
+  "lv": 3,
+  "tag": "enervate",
+  "en": "The long, humid summer <u>enervated</u> everyone in the village.",
+  "c": [
+   "exhausted",
+   "energized",
+   "entertained",
+   "employed"
+  ],
+  "exp": "enervate＝（気力・体力を）弱らせる。energize と似たつづりだが反対の意味なので注意。",
+  "ja": "長く蒸し暑い夏で村中の人がぐったりした。",
+  "mean": "弱らせる"
+ },
+ {
+  "id": "h240",
+  "lv": 3,
+  "tag": "equivocal",
+  "en": "The minister gave an <u>equivocal</u> answer to the reporter's question.",
+  "c": [
+   "ambiguous",
+   "definite",
+   "rude",
+   "lengthy"
+  ],
+  "exp": "equivocal＝あいまいな、どちらともとれる。equi（等しい）+voc（声）。わざとぼかすニュアンスがある。",
+  "ja": "大臣は記者の質問にどちらともとれる答えをした。",
+  "mean": "あいまいな"
+ },
+ {
+  "id": "h241",
+  "lv": 3,
+  "tag": "erudite",
+  "en": "The <u>erudite</u> professor seemed to know something about every subject.",
+  "c": [
+   "learned",
+   "ignorant",
+   "retired",
+   "strict"
+  ],
+  "exp": "erudite＝博識な、学識豊かな。名詞 erudition（博識）。",
+  "ja": "その博識な教授はどんな分野についても何かしら知っているようだった。",
+  "mean": "博識な"
+ },
+ {
+  "id": "h242",
+  "lv": 3,
+  "tag": "esoteric",
+  "en": "The book deals with <u>esoteric</u> topics that few people understand.",
+  "c": [
+   "specialized",
+   "popular",
+   "recent",
+   "simple"
+  ],
+  "exp": "esoteric＝難解な、一部の人にしかわからない。「内部の人向けの」が原義。",
+  "ja": "その本は少数の人にしか理解できない難解な話題を扱っている。",
+  "mean": "難解な、秘儀的な"
+ },
+ {
+  "id": "h243",
+  "lv": 3,
+  "tag": "exonerate",
+  "en": "New evidence <u>exonerated</u> the man who had been accused of theft.",
+  "c": [
+   "cleared",
+   "accused",
+   "hired",
+   "followed"
+  ],
+  "exp": "exonerate＝（罪・責任から）解放する、無実を証明する。ex（外へ）+oner（重荷: onerous）。",
+  "ja": "新たな証拠によって、窃盗の罪に問われていた男の無実が証明された。",
+  "mean": "無実を証明する"
+ },
+ {
+  "id": "h244",
+  "lv": 3,
+  "tag": "expedient",
+  "en": "It may be <u>expedient</u> to postpone the meeting until next week.",
+  "c": [
+   "convenient",
+   "illegal",
+   "impossible",
+   "tragic"
+  ],
+  "exp": "expedient＝好都合な、得策な。正しさより都合を優先する含みがある。名詞で「方便」。",
+  "ja": "会議を来週に延ばすのが得策かもしれない。",
+  "mean": "好都合な、得策の"
+ },
+ {
+  "id": "h245",
+  "lv": 3,
+  "tag": "extol",
+  "en": "The critics <u>extolled</u> the young pianist's performance.",
+  "c": [
+   "praised",
+   "criticized",
+   "interrupted",
+   "recorded"
+  ],
+  "exp": "extol＝ほめたたえる、絶賛する。praise よりも熱がこもった語。",
+  "ja": "批評家たちはその若いピアニストの演奏を絶賛した。",
+  "mean": "絶賛する"
+ },
+ {
+  "id": "h246",
+  "lv": 3,
+  "tag": "facetious",
+  "en": "Don't be <u>facetious</u>; this is a serious discussion.",
+  "c": [
+   "joking",
+   "solemn",
+   "silent",
+   "late"
+  ],
+  "exp": "facetious＝（場違いに）ふざけた、おどけた。真面目な場面での冗談に使う。",
+  "ja": "ふざけないで、これは真剣な話し合いなんだ。",
+  "mean": "ふざけた"
+ },
+ {
+  "id": "h247",
+  "lv": 3,
+  "tag": "fastidious",
+  "en": "He is <u>fastidious</u> about the cleanliness of his kitchen.",
+  "c": [
+   "fussy",
+   "careless",
+   "ignorant",
+   "generous"
+  ],
+  "exp": "fastidious＝気難しい、潔癖な。meticulous に近いが「好みがうるさい」ニュアンスが強い。",
+  "ja": "彼は台所の清潔さにとてもうるさい。",
+  "mean": "気難しい、潔癖な"
+ },
+ {
+  "id": "h248",
+  "lv": 3,
+  "tag": "fortuitous",
+  "en": "Our meeting at the station was purely <u>fortuitous</u>.",
+  "c": [
+   "accidental",
+   "planned",
+   "unpleasant",
+   "official"
+  ],
+  "exp": "fortuitous＝偶然の。fortune と同語源で、「幸運な」の意味で使われることもある。",
+  "ja": "駅での私たちの出会いはまったくの偶然だった。",
+  "mean": "偶然の"
+ },
+ {
+  "id": "h249",
+  "lv": 3,
+  "tag": "garrulous",
+  "en": "The <u>garrulous</u> taxi driver talked all the way to the airport.",
+  "c": [
+   "talkative",
+   "silent",
+   "careful",
+   "sleepy"
+  ],
+  "exp": "garrulous＝おしゃべりな、口数の多い。loquacious と同じグループで、くだらない話が多い感じ。",
+  "ja": "おしゃべりなタクシー運転手は空港までずっと話し続けた。",
+  "mean": "おしゃべりな"
+ },
+ {
+  "id": "h250",
+  "lv": 3,
+  "tag": "gratuitous",
+  "en": "The film was criticized for its <u>gratuitous</u> violence.",
+  "c": [
+   "unjustified",
+   "essential",
+   "historical",
+   "comic"
+  ],
+  "exp": "gratuitous＝不必要な、いわれのない。「無料の」の意味もある（gratis と同語源）。",
+  "ja": "その映画は不必要な暴力描写で批判された。",
+  "mean": "不必要な"
+ },
+ {
+  "id": "h251",
+  "lv": 3,
+  "tag": "hackneyed",
+  "en": "The speech was full of <u>hackneyed</u> phrases.",
+  "c": [
+   "overused",
+   "original",
+   "foreign",
+   "polite"
+  ],
+  "exp": "hackneyed＝使い古された、陳腐な。cliché（決まり文句）と同じグループ。",
+  "ja": "そのスピーチは使い古された言い回しばかりだった。",
+  "mean": "陳腐な"
+ },
+ {
+  "id": "h252",
+  "lv": 3,
+  "tag": "harbinger",
+  "en": "The first cherry blossoms are a <u>harbinger</u> of spring.",
+  "c": [
+   "forerunner",
+   "ending",
+   "enemy",
+   "victim"
+  ],
+  "exp": "harbinger＝前触れ、先駆け。春の訪れや危機の兆しなどに使う。",
+  "ja": "最初の桜の花は春の訪れを告げるものだ。",
+  "mean": "前触れ"
+ },
+ {
+  "id": "h253",
+  "lv": 3,
+  "tag": "idiosyncratic",
+  "en": "The writer has an <u>idiosyncratic</u> way of using punctuation.",
+  "c": [
+   "distinctive",
+   "standard",
+   "careless",
+   "ancient"
+  ],
+  "exp": "idiosyncratic＝その人特有の、風変わりな。名詞 idiosyncrasy（特異性、くせ）。",
+  "ja": "その作家には句読点の使い方に独特なくせがある。",
+  "mean": "特有の"
+ },
+ {
+  "id": "h254",
+  "lv": 3,
+  "tag": "impervious",
+  "en": "He seems <u>impervious</u> to criticism.",
+  "c": [
+   "unaffected",
+   "sensitive",
+   "grateful",
+   "attracted"
+  ],
+  "exp": "impervious＝（～に）動じない、（水などを）通さない。be impervious to ～。",
+  "ja": "彼は批判にまったく動じないようだ。",
+  "mean": "影響されない"
+ },
+ {
+  "id": "h255",
+  "lv": 3,
+  "tag": "impetuous",
+  "en": "It was an <u>impetuous</u> decision to quit his job without a new one.",
+  "c": [
+   "rash",
+   "cautious",
+   "profitable",
+   "popular"
+  ],
+  "exp": "impetuous＝衝動的な、性急な。impetus（勢い、推進力）と同語源。",
+  "ja": "次の仕事もないまま辞めるとは衝動的な決断だった。",
+  "mean": "衝動的な"
+ },
+ {
+  "id": "h256",
+  "lv": 3,
+  "tag": "inane",
+  "en": "I'm tired of his <u>inane</u> jokes.",
+  "c": [
+   "senseless",
+   "witty",
+   "rare",
+   "private"
+  ],
+  "exp": "inane＝ばかげた、中身のない。「空っぽの」が原義。",
+  "ja": "彼のくだらない冗談にはうんざりだ。",
+  "mean": "ばかげた"
+ },
+ {
+  "id": "h257",
+  "lv": 3,
+  "tag": "incongruous",
+  "en": "His formal suit looked <u>incongruous</u> at the beach party.",
+  "c": [
+   "inappropriate",
+   "fitting",
+   "expensive",
+   "wet"
+  ],
+  "exp": "incongruous＝場違いな、不釣り合いな。congruous（一致した）に in- が付いた形。",
+  "ja": "浜辺のパーティーで彼のかしこまったスーツは場違いに見えた。",
+  "mean": "場違いな"
+ },
+ {
+  "id": "h258",
+  "lv": 3,
+  "tag": "indolent",
+  "en": "The <u>indolent</u> student never finished his homework.",
+  "c": [
+   "lazy",
+   "diligent",
+   "clever",
+   "nervous"
+  ],
+  "exp": "indolent＝怠惰な、無精な。lazy のかたい言い方。",
+  "ja": "その怠惰な生徒は一度も宿題を終わらせなかった。",
+  "mean": "怠惰な"
+ },
+ {
+  "id": "h259",
+  "lv": 3,
+  "tag": "ineffable",
+  "en": "Standing on the summit, she felt an <u>ineffable</u> sense of joy.",
+  "c": [
+   "indescribable",
+   "slight",
+   "false",
+   "ordinary"
+  ],
+  "exp": "ineffable＝言葉では言い表せない。in（否定）+effable（言い表せる）。",
+  "ja": "山頂に立った彼女は、言葉にできない喜びを感じた。",
+  "mean": "言い表せない"
+ },
+ {
+  "id": "h260",
+  "lv": 3,
+  "tag": "inexorable",
+  "en": "The <u>inexorable</u> rise of sea levels threatens coastal cities.",
+  "c": [
+   "relentless",
+   "slight",
+   "temporary",
+   "welcome"
+  ],
+  "exp": "inexorable＝止められない、容赦ない。in（否定）+exorable（説得できる）＝「頼んでも止まらない」。",
+  "ja": "止めようのない海面上昇が沿岸の都市を脅かしている。",
+  "mean": "止められない"
+ },
+ {
+  "id": "h261",
+  "lv": 3,
+  "tag": "ingenuous",
+  "en": "Her <u>ingenuous</u> smile made everyone trust her.",
+  "c": [
+   "innocent",
+   "cunning",
+   "forced",
+   "bitter"
+  ],
+  "exp": "ingenuous＝純真な、無邪気な。ingenious（独創的な）とつづりが似ているので注意。",
+  "ja": "彼女の無邪気な笑顔に、誰もが彼女を信頼した。",
+  "mean": "純真な"
+ },
+ {
+  "id": "h262",
+  "lv": 3,
+  "tag": "innocuous",
+  "en": "The question seemed <u>innocuous</u>, but it upset her.",
+  "c": [
+   "harmless",
+   "offensive",
+   "difficult",
+   "lengthy"
+  ],
+  "exp": "innocuous＝無害な、当たりさわりのない。in（否定）+noc（害する: noxious）。",
+  "ja": "その質問は当たりさわりのないものに見えたが、彼女を動揺させた。",
+  "mean": "無害な"
+ },
+ {
+  "id": "h263",
+  "lv": 3,
+  "tag": "insidious",
+  "en": "High blood pressure is an <u>insidious</u> disease with few symptoms.",
+  "c": [
+   "stealthy",
+   "obvious",
+   "minor",
+   "ancient"
+  ],
+  "exp": "insidious＝（気づかないうちに）じわじわ進む、潜行性の。害が目立たずに進むことを表す。",
+  "ja": "高血圧は自覚症状の少ない、じわじわ進む病気だ。",
+  "mean": "潜行性の"
+ },
+ {
+  "id": "h264",
+  "lv": 3,
+  "tag": "intransigent",
+  "en": "Both sides remained <u>intransigent</u>, so no agreement was reached.",
+  "c": [
+   "stubborn",
+   "flexible",
+   "silent",
+   "absent"
+  ],
+  "exp": "intransigent＝妥協しない、頑固な。transigent（妥協する）に in- が付いた形。",
+  "ja": "両者とも譲らなかったので、合意には至らなかった。",
+  "mean": "妥協しない"
+ },
+ {
+  "id": "h265",
+  "lv": 3,
+  "tag": "inveterate",
+  "en": "He is an <u>inveterate</u> liar who cannot be trusted.",
+  "c": [
+   "habitual",
+   "occasional",
+   "clever",
+   "reformed"
+  ],
+  "exp": "inveterate＝常習的な、根っからの。vet＝古い（veteran）で「長年染みついた」。",
+  "ja": "彼は信用できない根っからのうそつきだ。",
+  "mean": "常習的な"
+ },
+ {
+  "id": "h266",
+  "lv": 3,
+  "tag": "irascible",
+  "en": "The <u>irascible</u> old man shouted at children playing near his house.",
+  "c": [
+   "irritable",
+   "gentle",
+   "wealthy",
+   "forgetful"
+  ],
+  "exp": "irascible＝怒りっぽい、短気な。ira＝怒り（irate）。",
+  "ja": "怒りっぽい老人は家の近くで遊ぶ子どもたちに怒鳴った。",
+  "mean": "怒りっぽい"
+ },
+ {
+  "id": "h267",
+  "lv": 3,
+  "tag": "laconic",
+  "en": "His <u>laconic</u> reply was just one word: \"Maybe.\"",
+  "c": [
+   "terse",
+   "wordy",
+   "cheerful",
+   "delayed"
+  ],
+  "exp": "laconic＝言葉数の少ない、簡潔な。古代ギリシャのスパルタ（ラコニア地方）の人々が無口だったことから。",
+  "ja": "彼のそっけない返事は「たぶん」の一言だけだった。",
+  "mean": "口数の少ない"
+ },
+ {
+  "id": "h268",
+  "lv": 3,
+  "tag": "loquacious",
+  "en": "My <u>loquacious</u> aunt can talk for hours on the phone.",
+  "c": [
+   "chatty",
+   "reserved",
+   "wise",
+   "lonely"
+  ],
+  "exp": "loquacious＝おしゃべりな、多弁な。loqu＝話す（eloquent）。garrulous とほぼ同じ。",
+  "ja": "おしゃべりなおばは電話で何時間でも話せる。",
+  "mean": "多弁な"
+ },
+ {
+  "id": "h269",
+  "lv": 3,
+  "tag": "lucid",
+  "en": "Even in her nineties, she remained <u>lucid</u> and sharp.",
+  "c": [
+   "clear-headed",
+   "confused",
+   "wealthy",
+   "famous"
+  ],
+  "exp": "lucid＝頭がはっきりした、（説明が）明快な。luc＝光で「明るく澄んだ」。",
+  "ja": "90代になっても彼女は頭がはっきりしていて鋭かった。",
+  "mean": "明晰な"
+ },
+ {
+  "id": "h270",
+  "lv": 3,
+  "tag": "magnanimous",
+  "en": "The champion was <u>magnanimous</u> in victory and praised his opponent.",
+  "c": [
+   "generous",
+   "arrogant",
+   "exhausted",
+   "lucky"
+  ],
+  "exp": "magnanimous＝度量の大きい、寛大な。magn（大きい）+anim（心）。",
+  "ja": "チャンピオンは勝っても寛大で、相手をたたえた。",
+  "mean": "寛大な"
+ },
+ {
+  "id": "h271",
+  "lv": 3,
+  "tag": "malleable",
+  "en": "Gold is a <u>malleable</u> metal that can be hammered into thin sheets.",
+  "c": [
+   "flexible",
+   "brittle",
+   "rare",
+   "toxic"
+  ],
+  "exp": "malleable＝打ち延ばせる、（人・考えが）柔軟な、影響を受けやすい。",
+  "ja": "金は薄く打ち延ばせる展性のある金属だ。",
+  "mean": "柔軟な、展性のある"
+ },
+ {
+  "id": "h272",
+  "lv": 3,
+  "tag": "mendacious",
+  "en": "The <u>mendacious</u> advertisement promised results it could not deliver.",
+  "c": [
+   "dishonest",
+   "truthful",
+   "colorful",
+   "expensive"
+  ],
+  "exp": "mendacious＝うその、虚偽の。名詞 mendacity（虚偽）。",
+  "ja": "そのうその広告は実現できない効果を約束していた。",
+  "mean": "虚偽の"
+ },
+ {
+  "id": "h273",
+  "lv": 3,
+  "tag": "mollify",
+  "en": "He bought her flowers to <u>mollify</u> her after the argument.",
+  "c": [
+   "soothe",
+   "anger",
+   "surprise",
+   "thank"
+  ],
+  "exp": "mollify＝（怒りを）なだめる、和らげる。moll＝柔らかい。placate と同じグループ。",
+  "ja": "口論の後、彼は彼女の機嫌を直そうと花を買った。",
+  "mean": "なだめる"
+ },
+ {
+  "id": "h274",
+  "lv": 3,
+  "tag": "morose",
+  "en": "He has been <u>morose</u> since his team lost the final.",
+  "c": [
+   "gloomy",
+   "cheerful",
+   "busy",
+   "proud"
+  ],
+  "exp": "morose＝不機嫌な、陰気な。むっつり黙り込む感じ。",
+  "ja": "チームが決勝で負けて以来、彼はふさぎ込んでいる。",
+  "mean": "陰気な"
+ },
+ {
+  "id": "h275",
+  "lv": 3,
+  "tag": "nefarious",
+  "en": "The detective uncovered the gang's <u>nefarious</u> plans.",
+  "c": [
+   "wicked",
+   "noble",
+   "foolish",
+   "modest"
+  ],
+  "exp": "nefarious＝極悪な、非道な。ne（否定）+fas（神の掟）。",
+  "ja": "探偵はその一味の極悪な計画を暴いた。",
+  "mean": "極悪な"
+ },
+ {
+  "id": "h276",
+  "lv": 3,
+  "tag": "obdurate",
+  "en": "Despite our pleas, he remained <u>obdurate</u>.",
+  "c": [
+   "unyielding",
+   "sympathetic",
+   "cheerful",
+   "absent"
+  ],
+  "exp": "obdurate＝頑固な、強情な。dur＝硬い（durable）。",
+  "ja": "私たちが懇願しても、彼は頑として譲らなかった。",
+  "mean": "頑固な"
+ },
+ {
+  "id": "h277",
+  "lv": 3,
+  "tag": "obsequious",
+  "en": "The <u>obsequious</u> waiter kept bowing and agreeing with everything the guest said.",
+  "c": [
+   "servile",
+   "rude",
+   "clumsy",
+   "bored"
+  ],
+  "exp": "obsequious＝こびへつらう、卑屈な。polite の度が過ぎた悪い意味。",
+  "ja": "こびへつらうウェイターは、客の言うことすべてに頭を下げて同意し続けた。",
+  "mean": "こびへつらう"
+ },
+ {
+  "id": "h278",
+  "lv": 3,
+  "tag": "obviate",
+  "en": "The new bridge will <u>obviate</u> the need for a ferry.",
+  "c": [
+   "remove",
+   "create",
+   "increase",
+   "explain"
+  ],
+  "exp": "obviate＝（必要・困難を）取り除く、不要にする。obviate the need for ～ の形が定番。",
+  "ja": "新しい橋ができればフェリーは不要になる。",
+  "mean": "不要にする"
+ },
+ {
+  "id": "h279",
+  "lv": 3,
+  "tag": "ostentatious",
+  "en": "The rich family lives in an <u>ostentatious</u> mansion.",
+  "c": [
+   "showy",
+   "humble",
+   "haunted",
+   "tiny"
+  ],
+  "exp": "ostentatious＝これ見よがしの、派手な。名詞 ostentation（見せびらかし）。",
+  "ja": "その裕福な家族は派手な豪邸に住んでいる。",
+  "mean": "これ見よがしの"
+ },
+ {
+  "id": "h280",
+  "lv": 3,
+  "tag": "palpable",
+  "en": "There was a <u>palpable</u> sense of tension in the room.",
+  "c": [
+   "noticeable",
+   "imaginary",
+   "pleasant",
+   "slight"
+  ],
+  "exp": "palpable＝明白な、触れられるほどの。palp＝触る。緊張・不安などがはっきり感じられるときに使う。",
+  "ja": "部屋にははっきりと感じられる緊張感があった。",
+  "mean": "明白な"
+ },
+ {
+  "id": "h281",
+  "lv": 3,
+  "tag": "parsimonious",
+  "en": "The <u>parsimonious</u> old man refused to buy a new coat.",
+  "c": [
+   "stingy",
+   "generous",
+   "stylish",
+   "sick"
+  ],
+  "exp": "parsimonious＝けちな、極度に倹約する。frugal（倹約的な）よりも悪い意味。",
+  "ja": "けちな老人は新しいコートを買おうとしなかった。",
+  "mean": "けちな"
+ },
+ {
+  "id": "h282",
+  "lv": 3,
+  "tag": "paucity",
+  "en": "The <u>paucity</u> of evidence made it hard to reach a conclusion.",
+  "c": [
+   "scarcity",
+   "abundance",
+   "quality",
+   "discovery"
+  ],
+  "exp": "paucity＝（数・量の）乏しさ。poor と同語源。dearth と同じグループ。",
+  "ja": "証拠が乏しかったので、結論を出すのは難しかった。",
+  "mean": "乏しさ"
+ },
+ {
+  "id": "h283",
+  "lv": 3,
+  "tag": "pedantic",
+  "en": "His <u>pedantic</u> corrections of minor grammar mistakes annoyed everyone.",
+  "c": [
+   "nitpicking",
+   "casual",
+   "generous",
+   "hilarious"
+  ],
+  "exp": "pedantic＝学者ぶった、細かい規則にこだわる。名詞 pedant（知識をひけらかす人）。",
+  "ja": "ささいな文法の誤りまで正す彼の学者ぶった態度は皆をいらだたせた。",
+  "mean": "学者ぶった"
+ },
+ {
+  "id": "h284",
+  "lv": 3,
+  "tag": "perfunctory",
+  "en": "The guard gave our bags a <u>perfunctory</u> check.",
+  "c": [
+   "superficial",
+   "thorough",
+   "polite",
+   "private"
+  ],
+  "exp": "perfunctory＝おざなりの、形だけの。義務だから仕方なくやる感じ。cursory と似る。",
+  "ja": "警備員は私たちのかばんを形だけ点検した。",
+  "mean": "おざなりの"
+ },
+ {
+  "id": "h285",
+  "lv": 3,
+  "tag": "pernicious",
+  "en": "Gossip can have a <u>pernicious</u> effect on a team.",
+  "c": [
+   "destructive",
+   "positive",
+   "minor",
+   "comic"
+  ],
+  "exp": "pernicious＝（徐々に・ひそかに）有害な、破滅的な。nic＝死・害。",
+  "ja": "うわさ話はチームに深刻な悪影響を及ぼしうる。",
+  "mean": "有害な"
+ },
+ {
+  "id": "h286",
+  "lv": 3,
+  "tag": "perspicacious",
+  "en": "The <u>perspicacious</u> detective noticed what everyone else had missed.",
+  "c": [
+   "perceptive",
+   "dull",
+   "honest",
+   "famous"
+  ],
+  "exp": "perspicacious＝洞察力の鋭い。per（通して）+spic（見る）。astute と同じグループ。",
+  "ja": "洞察力の鋭い刑事は他の誰もが見落としたことに気づいた。",
+  "mean": "洞察力のある"
+ },
+ {
+  "id": "h287",
+  "lv": 3,
+  "tag": "placid",
+  "en": "The <u>placid</u> surface of the lake reflected the mountains.",
+  "c": [
+   "calm",
+   "stormy",
+   "muddy",
+   "shallow"
+  ],
+  "exp": "placid＝穏やかな、静かな。人の性格にも使う。tranquil と同じグループ。",
+  "ja": "穏やかな湖面に山々が映っていた。",
+  "mean": "穏やかな"
+ },
+ {
+  "id": "h288",
+  "lv": 3,
+  "tag": "plethora",
+  "en": "The store offers a <u>plethora</u> of options for vegetarians.",
+  "c": [
+   "multitude",
+   "shortage",
+   "survey",
+   "warning"
+  ],
+  "exp": "plethora＝過多、おびただしい数。a plethora of ～ で「たくさんの～」。",
+  "ja": "その店にはベジタリアン向けの選択肢がたくさんある。",
+  "mean": "過多、大量"
+ },
+ {
+  "id": "h289",
+  "lv": 3,
+  "tag": "precocious",
+  "en": "The <u>precocious</u> girl was reading novels at the age of four.",
+  "c": [
+   "advanced",
+   "ordinary",
+   "lazy",
+   "polite"
+  ],
+  "exp": "precocious＝早熟な、ませた。pre（前に）+coc（熟す: cook）。",
+  "ja": "その早熟な少女は4歳で小説を読んでいた。",
+  "mean": "早熟な"
+ },
+ {
+  "id": "h290",
+  "lv": 3,
+  "tag": "proclivity",
+  "en": "He has a <u>proclivity</u> for staying up late.",
+  "c": [
+   "tendency",
+   "aversion",
+   "talent",
+   "reason"
+  ],
+  "exp": "proclivity＝（好ましくない）性癖、傾向。propensity とほぼ同じ。",
+  "ja": "彼には夜更かしする癖がある。",
+  "mean": "性癖、傾向"
+ },
+ {
+  "id": "h291",
+  "lv": 3,
+  "tag": "prosaic",
+  "en": "She found her office job <u>prosaic</u> and longed for adventure.",
+  "c": [
+   "dull",
+   "thrilling",
+   "stressful",
+   "rewarding"
+  ],
+  "exp": "prosaic＝散文的な、平凡でつまらない。prose（散文）から「詩的でない」。mundane と同じグループ。",
+  "ja": "彼女は会社勤めを退屈に感じ、冒険にあこがれていた。",
+  "mean": "平凡な"
+ },
+ {
+  "id": "h292",
+  "lv": 3,
+  "tag": "quandary",
+  "en": "I am in a <u>quandary</u> about which university to choose.",
+  "c": [
+   "dilemma",
+   "hurry",
+   "rage",
+   "fortune"
+  ],
+  "exp": "quandary＝困惑、板挟み。be in a quandary（途方に暮れている）の形が多い。",
+  "ja": "どの大学を選ぶか私は迷っている。",
+  "mean": "困惑、板挟み"
+ },
+ {
+  "id": "h293",
+  "lv": 3,
+  "tag": "recalcitrant",
+  "en": "The teacher struggled to control the <u>recalcitrant</u> students.",
+  "c": [
+   "unruly",
+   "obedient",
+   "gifted",
+   "absent"
+  ],
+  "exp": "recalcitrant＝反抗的な、手に負えない。「かかとで蹴り返す」が原義。",
+  "ja": "先生は反抗的な生徒たちを抑えるのに苦労した。",
+  "mean": "反抗的な"
+ },
+ {
+  "id": "h294",
+  "lv": 3,
+  "tag": "reticent",
+  "en": "He is <u>reticent</u> about his private life.",
+  "c": [
+   "reserved",
+   "open",
+   "boastful",
+   "careless"
+  ],
+  "exp": "reticent＝無口な、（自分のことを）話したがらない。reluctant（気が進まない）と混同しないこと。",
+  "ja": "彼は私生活について多くを語らない。",
+  "mean": "無口な、控えめな"
+ },
+ {
+  "id": "h295",
+  "lv": 3,
+  "tag": "sanguine",
+  "en": "The coach is <u>sanguine</u> about the team's chances this season.",
+  "c": [
+   "optimistic",
+   "pessimistic",
+   "ignorant",
+   "furious"
+  ],
+  "exp": "sanguine＝楽観的な、自信のある。sangui＝血で、昔は「血の気が多い＝陽気」と考えた。",
+  "ja": "コーチは今シーズンのチームの見通しに楽観的だ。",
+  "mean": "楽観的な"
+ },
+ {
+  "id": "h296",
+  "lv": 3,
+  "tag": "scathing",
+  "en": "The film received <u>scathing</u> reviews from critics.",
+  "c": [
+   "harsh",
+   "favorable",
+   "brief",
+   "delayed"
+  ],
+  "exp": "scathing＝痛烈な、容赦ない。批評・非難の厳しさに使う。",
+  "ja": "その映画は批評家から酷評された。",
+  "mean": "痛烈な"
+ },
+ {
+  "id": "h297",
+  "lv": 3,
+  "tag": "spurious",
+  "en": "The article was based on <u>spurious</u> statistics.",
+  "c": [
+   "false",
+   "reliable",
+   "recent",
+   "complex"
+  ],
+  "exp": "spurious＝偽の、もっともらしいが誤った。genuine（本物の）の反対。",
+  "ja": "その記事は誤った統計に基づいていた。",
+  "mean": "偽の"
+ },
+ {
+  "id": "h298",
+  "lv": 3,
+  "tag": "surreptitious",
+  "en": "She took a <u>surreptitious</u> look at her phone during the meeting.",
+  "c": [
+   "sneaky",
+   "open",
+   "long",
+   "proud"
+  ],
+  "exp": "surreptitious＝こっそりした、内密の。clandestine と同じグループ。",
+  "ja": "彼女は会議中にこっそりスマホを見た。",
+  "mean": "こっそりした"
+ },
+ {
+  "id": "h299",
+  "lv": 3,
+  "tag": "taciturn",
+  "en": "The <u>taciturn</u> farmer rarely said more than a few words.",
+  "c": [
+   "quiet",
+   "talkative",
+   "wealthy",
+   "honest"
+  ],
+  "exp": "taciturn＝無口な、寡黙な。tacit（暗黙の）と同語源。reticent が「話題を避ける」のに対し、性格的に無口。",
+  "ja": "寡黙な農夫は一度に数語以上話すことはめったになかった。",
+  "mean": "寡黙な"
+ },
+ {
+  "id": "h300",
+  "lv": 3,
+  "tag": "vacillate",
+  "en": "He <u>vacillated</u> between studying law and studying medicine.",
+  "c": [
+   "wavered",
+   "decided",
+   "graduated",
+   "competed"
+  ],
+  "exp": "vacillate＝（決めかねて）迷う、ぐらつく。vacillate between A and B の形が多い。",
+  "ja": "彼は法学を学ぶか医学を学ぶかで迷っていた。",
+  "mean": "迷う"
+ }
+]

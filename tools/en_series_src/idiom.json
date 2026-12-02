@@ -1,0 +1,4202 @@
+[
+ {
+  "id": "d001",
+  "lv": 1,
+  "tag": "look forward to",
+  "en": "I'm <u>looking forward to</u> seeing you at the festival next week.",
+  "c": [
+   "〜を楽しみに待つ",
+   "〜を探す",
+   "〜を振り返る",
+   "〜の世話をする"
+  ],
+  "exp": "look forward to＋名詞/動名詞で「〜を楽しみに待つ」。to の後ろは動名詞（seeing）になる点に注意。",
+  "ja": "来週のお祭りであなたに会えるのを楽しみにしています。"
+ },
+ {
+  "id": "d002",
+  "lv": 1,
+  "tag": "look after",
+  "en": "My grandmother <u>looked after</u> my little brother while my parents were away.",
+  "c": [
+   "〜の世話をする",
+   "〜を探す",
+   "〜を尊敬する",
+   "〜を調べる"
+  ],
+  "exp": "look after は「〜の世話をする」で、take care of とほぼ同じ意味。look for（探す）と混同しないこと。",
+  "ja": "両親が留守の間、祖母が弟の世話をしてくれた。"
+ },
+ {
+  "id": "d003",
+  "lv": 1,
+  "tag": "look for",
+  "en": "I spent ten minutes <u>looking for</u> my bike key this morning.",
+  "c": [
+   "〜を探す",
+   "〜を見下す",
+   "〜を楽しみに待つ",
+   "〜を見直す"
+  ],
+  "exp": "look for は「〜を探す」で、探している最中を表す。見つけ出す結果は find で表す。",
+  "ja": "今朝、自転車の鍵を10分間探していた。"
+ },
+ {
+  "id": "d004",
+  "lv": 1,
+  "tag": "look up to",
+  "en": "Many younger players <u>look up to</u> the team captain.",
+  "c": [
+   "〜を尊敬する",
+   "〜を見下す",
+   "〜を調べる",
+   "〜に追いつく"
+  ],
+  "exp": "look up to は「見上げる」イメージから「〜を尊敬する」。反対は look down on（〜を見下す）。",
+  "ja": "多くの若い選手がチームのキャプテンを尊敬している。"
+ },
+ {
+  "id": "d005",
+  "lv": 1,
+  "tag": "look down on",
+  "en": "You shouldn't <u>look down on</u> people just because they are new here.",
+  "c": [
+   "〜を見下す",
+   "〜を尊敬する",
+   "〜の面倒をみる",
+   "〜に頼る"
+  ],
+  "exp": "look down on は「上から下を見る」イメージで「〜を見下す、軽蔑する」。反対は look up to。",
+  "ja": "ここに来たばかりだという理由だけで人を見下すべきではない。"
+ },
+ {
+  "id": "d006",
+  "lv": 1,
+  "tag": "take care of",
+  "en": "Could you <u>take care of</u> my plants while I'm on the trip?",
+  "c": [
+   "〜の世話をする",
+   "〜に参加する",
+   "〜を取り除く",
+   "〜を延期する"
+  ],
+  "exp": "take care of は「〜の世話をする、〜を処理する」。仕事や問題を「片付ける」意味でも使う。",
+  "ja": "旅行中、私の植物の世話をしてもらえますか。"
+ },
+ {
+  "id": "d007",
+  "lv": 1,
+  "tag": "take part in",
+  "en": "Over two hundred students <u>took part in</u> the speech contest.",
+  "c": [
+   "〜に参加する",
+   "〜を開催する",
+   "〜を見学する",
+   "〜を中止する"
+  ],
+  "exp": "take part in は「〜に参加する」で、participate in と同じ意味。in を落とさないこと。",
+  "ja": "200人を超える生徒がスピーチコンテストに参加した。"
+ },
+ {
+  "id": "d008",
+  "lv": 1,
+  "tag": "take place",
+  "en": "The school festival will <u>take place</u> on the last weekend of September.",
+  "c": [
+   "行われる",
+   "中止される",
+   "延期される",
+   "始まりかける"
+  ],
+  "exp": "take place は「（行事などが）行われる、起こる」。自動詞なので受け身にしない。",
+  "ja": "文化祭は9月の最終週末に行われる。"
+ },
+ {
+  "id": "d009",
+  "lv": 1,
+  "tag": "get along with",
+  "en": "Ken seems to <u>get along with</u> everyone in his new class.",
+  "c": [
+   "〜と仲よくやっていく",
+   "〜に追いつく",
+   "〜と口論する",
+   "〜に連絡する"
+  ],
+  "exp": "get along with は「〜と仲よくやっていく」。get on with も同じ意味で使われる。",
+  "ja": "ケンは新しいクラスのみんなと仲よくやっているようだ。"
+ },
+ {
+  "id": "d010",
+  "lv": 1,
+  "tag": "get rid of",
+  "en": "I finally <u>got rid of</u> the old magazines piled up in my room.",
+  "c": [
+   "〜を処分する",
+   "〜を集める",
+   "〜を探し出す",
+   "〜を読み返す"
+  ],
+  "exp": "get rid of は「〜を取り除く、処分する」。悪い習慣や不安を「なくす」ときにも使う。",
+  "ja": "部屋に積み上がっていた古い雑誌をようやく処分した。"
+ },
+ {
+  "id": "d011",
+  "lv": 1,
+  "tag": "give up",
+  "en": "Don't <u>give up</u> just because the first try didn't work.",
+  "c": [
+   "あきらめる",
+   "やり直す",
+   "続ける",
+   "集中する"
+  ],
+  "exp": "give up は「あきらめる、やめる」。目的語に動名詞をとり、give up smoking のように使う。",
+  "ja": "一度目がうまくいかなかったからといってあきらめてはいけない。"
+ },
+ {
+  "id": "d012",
+  "lv": 1,
+  "tag": "put off",
+  "en": "We had to <u>put off</u> the barbecue because of the heavy rain.",
+  "c": [
+   "〜を延期する",
+   "〜を中止させる",
+   "〜を準備する",
+   "〜を早める"
+  ],
+  "exp": "put off は「〜を延期する」で postpone と同じ。完全にやめる call off（中止する）との違いに注意。",
+  "ja": "大雨のため、バーベキューを延期しなければならなかった。"
+ },
+ {
+  "id": "d013",
+  "lv": 1,
+  "tag": "put on",
+  "en": "It's cold outside, so <u>put on</u> your coat before you go.",
+  "c": [
+   "〜を着る",
+   "〜を脱ぐ",
+   "〜を片付ける",
+   "〜を洗う"
+  ],
+  "exp": "put on は「〜を身につける」という動作を表す。着ている状態は wear、反対は take off。",
+  "ja": "外は寒いから、出かける前にコートを着なさい。"
+ },
+ {
+  "id": "d014",
+  "lv": 1,
+  "tag": "take off",
+  "en": "Please <u>take off</u> your shoes at the entrance.",
+  "c": [
+   "〜を脱ぐ",
+   "〜をはく",
+   "〜をそろえる",
+   "〜を磨く"
+  ],
+  "exp": "take off は「〜を脱ぐ」。目的語なしで「（飛行機が）離陸する」の意味もある。",
+  "ja": "玄関で靴を脱いでください。"
+ },
+ {
+  "id": "d015",
+  "lv": 1,
+  "tag": "turn down",
+  "en": "She <u>turned down</u> the invitation because she had a club meeting.",
+  "c": [
+   "〜を断る",
+   "〜を受け入れる",
+   "〜を延期する",
+   "〜を送る"
+  ],
+  "exp": "turn down は「（申し出・依頼）を断る」で refuse・reject に近い。「（音量）を下げる」の意味もある。",
+  "ja": "彼女は部活の集まりがあったので、その招待を断った。"
+ },
+ {
+  "id": "d016",
+  "lv": 1,
+  "tag": "find out",
+  "en": "I <u>found out</u> that the shop had closed last month.",
+  "c": [
+   "〜だとわかる",
+   "〜を忘れる",
+   "〜だと疑う",
+   "〜を伝える"
+  ],
+  "exp": "find out は「（調べたり聞いたりして）〜を知る、突き止める」。事実や情報を知るときに使う。",
+  "ja": "その店が先月閉店していたことがわかった。"
+ },
+ {
+  "id": "d017",
+  "lv": 1,
+  "tag": "pick up",
+  "en": "My father will <u>pick me up</u> at the station at six.",
+  "c": [
+   "〜を車で迎えに行く",
+   "〜を降ろす",
+   "〜を見送る",
+   "〜を待たせる"
+  ],
+  "exp": "pick up は「〜を拾い上げる」から「（車で）〜を迎えに行く」。代名詞は pick me up のように間に入る。",
+  "ja": "父が6時に駅まで車で迎えに来てくれる。"
+ },
+ {
+  "id": "d018",
+  "lv": 1,
+  "tag": "come up with",
+  "en": "Yuki <u>came up with</u> a great idea for our class T-shirts.",
+  "c": [
+   "〜を思いつく",
+   "〜に追いつく",
+   "〜を我慢する",
+   "〜を断る"
+  ],
+  "exp": "come up with は「（考え・案）を思いつく、提案する」。catch up with（追いつく）と形が似ているので注意。",
+  "ja": "ユキがクラスTシャツのすばらしいアイデアを思いついた。"
+ },
+ {
+  "id": "d019",
+  "lv": 1,
+  "tag": "run out of",
+  "en": "We <u>ran out of</u> paper halfway through printing the handouts.",
+  "c": [
+   "〜を使い果たす",
+   "〜を補充する",
+   "〜を節約する",
+   "〜を注文する"
+  ],
+  "exp": "run out of は「〜を使い果たす、切らす」。主語が物のときは Time is running out. のように out だけで使う。",
+  "ja": "配布資料を印刷する途中で紙を切らしてしまった。"
+ },
+ {
+  "id": "d020",
+  "lv": 1,
+  "tag": "depend on",
+  "en": "Whether we play outside <u>depends on</u> the weather.",
+  "c": [
+   "〜次第である",
+   "〜に反対する",
+   "〜を予報する",
+   "〜と関係ない"
+  ],
+  "exp": "depend on は「〜に頼る」と「〜次第である」の2つの意味がある。It depends. だけで「場合による」。",
+  "ja": "外で遊ぶかどうかは天気次第だ。"
+ },
+ {
+  "id": "d021",
+  "lv": 1,
+  "tag": "be good at",
+  "en": "My sister <u>is good at</u> drawing animals.",
+  "c": [
+   "〜が得意だ",
+   "〜が苦手だ",
+   "〜に興味がない",
+   "〜に飽きている"
+  ],
+  "exp": "be good at は「〜が得意だ」。反対は be poor at / be bad at で、be good for（〜に役立つ）と区別する。",
+  "ja": "姉は動物の絵を描くのが得意だ。"
+ },
+ {
+  "id": "d022",
+  "lv": 1,
+  "tag": "be interested in",
+  "en": "I've <u>been interested in</u> space science since I was a child.",
+  "c": [
+   "〜に興味がある",
+   "〜を怖がっている",
+   "〜に退屈している",
+   "〜で有名だ"
+  ],
+  "exp": "be interested in は「〜に興味がある」。interesting は「（物事が）おもしろい」、interested は「（人が）興味を持った」。",
+  "ja": "子どものころから宇宙科学に興味がある。"
+ },
+ {
+  "id": "d023",
+  "lv": 1,
+  "tag": "be afraid of",
+  "en": "My dog <u>is afraid of</u> thunder.",
+  "c": [
+   "〜を怖がる",
+   "〜を好む",
+   "〜に慣れている",
+   "〜を誇りに思う"
+  ],
+  "exp": "be afraid of は「〜を怖がる」。I'm afraid (that) ... は「残念ながら〜」と控えめに伝える表現。",
+  "ja": "うちの犬は雷を怖がる。"
+ },
+ {
+  "id": "d024",
+  "lv": 1,
+  "tag": "be proud of",
+  "en": "Our coach said he <u>was proud of</u> every player on the team.",
+  "c": [
+   "〜を誇りに思う",
+   "〜を恥ずかしく思う",
+   "〜にうんざりしている",
+   "〜を心配している"
+  ],
+  "exp": "be proud of は「〜を誇りに思う」で、take pride in と同じ意味。",
+  "ja": "コーチはチームの選手全員を誇りに思うと言った。"
+ },
+ {
+  "id": "d025",
+  "lv": 1,
+  "tag": "be full of",
+  "en": "The train <u>was full of</u> people going to the concert.",
+  "c": [
+   "〜でいっぱいだ",
+   "〜が不足している",
+   "〜とは無関係だ",
+   "〜を待っている"
+  ],
+  "exp": "be full of は「〜でいっぱいだ」で be filled with とほぼ同じ。前置詞の違い（of / with）に注意。",
+  "ja": "電車はコンサートに行く人でいっぱいだった。"
+ },
+ {
+  "id": "d026",
+  "lv": 1,
+  "tag": "be famous for",
+  "en": "This town <u>is famous for</u> its hot springs.",
+  "c": [
+   "〜で有名だ",
+   "〜として知られていない",
+   "〜に困っている",
+   "〜を輸出している"
+  ],
+  "exp": "be famous for＋理由で「〜で有名だ」。be famous as＋立場は「〜として有名だ」。",
+  "ja": "この町は温泉で有名だ。"
+ },
+ {
+  "id": "d027",
+  "lv": 1,
+  "tag": "be different from",
+  "en": "Life in the city <u>is very different from</u> life on the island.",
+  "c": [
+   "〜と異なる",
+   "〜と似ている",
+   "〜より優れている",
+   "〜に頼っている"
+  ],
+  "exp": "be different from は「〜と異なる」。反対は be similar to（〜に似ている）。",
+  "ja": "都会の生活は島での生活とはかなり違う。"
+ },
+ {
+  "id": "d028",
+  "lv": 1,
+  "tag": "be similar to",
+  "en": "Her handwriting <u>is similar to</u> her mother's.",
+  "c": [
+   "〜に似ている",
+   "〜と異なる",
+   "〜より劣る",
+   "〜に影響を与える"
+  ],
+  "exp": "be similar to は「〜に似ている」。前置詞は to で、with にしない点に注意。",
+  "ja": "彼女の字は母親の字に似ている。"
+ },
+ {
+  "id": "d029",
+  "lv": 1,
+  "tag": "be tired of",
+  "en": "I'm <u>tired of</u> eating the same lunch every day.",
+  "c": [
+   "〜にうんざりしている",
+   "〜で疲れている",
+   "〜を楽しみにしている",
+   "〜に慣れている"
+  ],
+  "exp": "be tired of は「〜に飽き飽きしている」。be tired from は「〜で疲れている」と意味が変わる。",
+  "ja": "毎日同じお昼ご飯を食べるのにうんざりしている。"
+ },
+ {
+  "id": "d030",
+  "lv": 1,
+  "tag": "be late for",
+  "en": "Hurry up, or you'll <u>be late for</u> the first class.",
+  "c": [
+   "〜に遅れる",
+   "〜に間に合う",
+   "〜を欠席する",
+   "〜を待つ"
+  ],
+  "exp": "be late for は「〜に遅れる、遅刻する」。反対は be in time for（〜に間に合う）。",
+  "ja": "急がないと1時間目に遅れるよ。"
+ },
+ {
+  "id": "d031",
+  "lv": 1,
+  "tag": "because of",
+  "en": "The game was canceled <u>because of</u> the typhoon.",
+  "c": [
+   "〜のために（理由）",
+   "〜にもかかわらず",
+   "〜の代わりに",
+   "〜のおかげで"
+  ],
+  "exp": "because of＋名詞で理由を表す。because の後ろには文（主語＋動詞）が来るので区別する。",
+  "ja": "台風のため試合は中止された。"
+ },
+ {
+  "id": "d032",
+  "lv": 1,
+  "tag": "instead of",
+  "en": "Let's walk <u>instead of</u> taking the bus today.",
+  "c": [
+   "〜の代わりに",
+   "〜のために",
+   "〜に加えて",
+   "〜の後で"
+  ],
+  "exp": "instead of は「〜の代わりに、〜しないで」。後ろに動詞が来るときは動名詞にする。",
+  "ja": "今日はバスに乗らずに歩こう。"
+ },
+ {
+  "id": "d033",
+  "lv": 1,
+  "tag": "in front of",
+  "en": "Let's meet <u>in front of</u> the library at noon.",
+  "c": [
+   "〜の前で",
+   "〜の後ろで",
+   "〜の中で",
+   "〜の向かい側で"
+  ],
+  "exp": "in front of は「〜の前で」。in the front of は「（建物・乗り物）の内部の前方で」となり意味が違う。",
+  "ja": "正午に図書館の前で会おう。"
+ },
+ {
+  "id": "d034",
+  "lv": 1,
+  "tag": "according to",
+  "en": "<u>According to</u> the weather report, it will snow tonight.",
+  "c": [
+   "〜によれば",
+   "〜にもかかわらず",
+   "〜に反して",
+   "〜の代わりに"
+  ],
+  "exp": "according to は「〜によれば」と情報源を示すほか、「〜に従って」の意味もある。",
+  "ja": "天気予報によれば、今夜は雪が降るそうだ。"
+ },
+ {
+  "id": "d035",
+  "lv": 1,
+  "tag": "thanks to",
+  "en": "<u>Thanks to</u> your help, we finished the poster on time.",
+  "c": [
+   "〜のおかげで",
+   "〜にもかかわらず",
+   "〜のせいで遅れて",
+   "〜の代わりに"
+  ],
+  "exp": "thanks to は「〜のおかげで」。皮肉で悪い原因を表すこともあるが、基本はよい原因。",
+  "ja": "あなたの助けのおかげで、時間どおりにポスターを仕上げられた。"
+ },
+ {
+  "id": "d036",
+  "lv": 1,
+  "tag": "at first",
+  "en": "<u>At first</u> I was nervous, but soon I started to enjoy the stage.",
+  "c": [
+   "最初は",
+   "ついに",
+   "すぐに",
+   "一度に"
+  ],
+  "exp": "at first は「最初は（後で変わる）」。順番の「まず第一に」は first / first of all を使う。",
+  "ja": "最初は緊張していたが、すぐに舞台を楽しみ始めた。"
+ },
+ {
+  "id": "d037",
+  "lv": 1,
+  "tag": "at last",
+  "en": "After a three-hour hike, we reached the top of the mountain <u>at last</u>.",
+  "c": [
+   "ついに",
+   "最初は",
+   "たまたま",
+   "突然"
+  ],
+  "exp": "at last は「（長く待った末に）ついに」で finally と同じ。at first（最初は）と区別する。",
+  "ja": "3時間歩いた末、ついに山頂にたどり着いた。"
+ },
+ {
+  "id": "d038",
+  "lv": 1,
+  "tag": "for example",
+  "en": "Some fruits, <u>for example</u> bananas, turn brown quickly.",
+  "c": [
+   "たとえば",
+   "それにもかかわらず",
+   "要するに",
+   "その代わり"
+  ],
+  "exp": "for example は「たとえば」で for instance と同じ。具体例を挙げるときの合図になる。",
+  "ja": "果物の中には、たとえばバナナのように、すぐに茶色くなるものがある。"
+ },
+ {
+  "id": "d039",
+  "lv": 1,
+  "tag": "for the first time",
+  "en": "I saw the ocean <u>for the first time</u> when I was eight.",
+  "c": [
+   "初めて",
+   "久しぶりに",
+   "最後に",
+   "もう一度"
+  ],
+  "exp": "for the first time は「初めて」。at first（最初は）と混同しないこと。",
+  "ja": "8歳のとき初めて海を見た。"
+ },
+ {
+  "id": "d040",
+  "lv": 1,
+  "tag": "in time",
+  "en": "We got to the hall just <u>in time</u> for the opening speech.",
+  "c": [
+   "間に合って",
+   "時間どおりに",
+   "遅れて",
+   "早すぎて"
+  ],
+  "exp": "in time は「（〜に）間に合って」。on time は「時間どおりに」で、ぴったりの時刻を表す。",
+  "ja": "開会のあいさつにちょうど間に合うように会場に着いた。"
+ },
+ {
+  "id": "d041",
+  "lv": 1,
+  "tag": "on time",
+  "en": "The trains in this area almost always run <u>on time</u>.",
+  "c": [
+   "時間どおりに",
+   "ちょうど間に合って",
+   "ときどき",
+   "遅れて"
+  ],
+  "exp": "on time は「定刻に、時間どおりに」。in time（間に合って）より時刻がぴったりの感じ。",
+  "ja": "この地域の電車はほとんどいつも時間どおりに走る。"
+ },
+ {
+  "id": "d042",
+  "lv": 1,
+  "tag": "by mistake",
+  "en": "I took my brother's umbrella <u>by mistake</u>.",
+  "c": [
+   "間違って",
+   "わざと",
+   "偶然見つけて",
+   "ついに"
+  ],
+  "exp": "by mistake は「間違って、うっかり」。反対は on purpose（わざと）。",
+  "ja": "間違えて兄の傘を持ってきてしまった。"
+ },
+ {
+  "id": "d043",
+  "lv": 1,
+  "tag": "on purpose",
+  "en": "He didn't break the window <u>on purpose</u>; the ball just hit it.",
+  "c": [
+   "わざと",
+   "間違って",
+   "すぐに",
+   "最初は"
+  ],
+  "exp": "on purpose は「わざと、故意に」で intentionally と同じ。反対は by accident / by mistake。",
+  "ja": "彼はわざと窓を割ったのではなく、ボールが当たっただけだ。"
+ },
+ {
+  "id": "d044",
+  "lv": 1,
+  "tag": "at once",
+  "en": "Call an ambulance <u>at once</u>!",
+  "c": [
+   "すぐに",
+   "一度だけ",
+   "ついに",
+   "ときどき"
+  ],
+  "exp": "at once は「すぐに」で immediately と同じ。文脈によって「同時に」の意味にもなる。",
+  "ja": "すぐに救急車を呼んで！"
+ },
+ {
+  "id": "d045",
+  "lv": 1,
+  "tag": "as soon as",
+  "en": "Text me <u>as soon as</u> you arrive at the station.",
+  "c": [
+   "〜するとすぐに",
+   "〜する前に",
+   "〜するかぎり",
+   "〜するまで"
+  ],
+  "exp": "as soon as は「〜するとすぐに」。未来のことでも後ろの節は現在形で表す。",
+  "ja": "駅に着いたらすぐにメッセージを送って。"
+ },
+ {
+  "id": "d046",
+  "lv": 1,
+  "tag": "as well as",
+  "en": "She speaks Korean <u>as well as</u> English.",
+  "c": [
+   "〜だけでなく",
+   "〜の代わりに",
+   "〜よりも上手に",
+   "〜を除いて"
+  ],
+  "exp": "A as well as B は「BだけでなくAも」で、A に重点がある。not only B but also A と同じ意味。",
+  "ja": "彼女は英語だけでなく韓国語も話す。"
+ },
+ {
+  "id": "d047",
+  "lv": 1,
+  "tag": "each other",
+  "en": "The two old friends hugged <u>each other</u> at the airport.",
+  "c": [
+   "お互い",
+   "順番に",
+   "ひとりで",
+   "ほかの人"
+  ],
+  "exp": "each other は「お互い」で代名詞として使う。talk each other ではなく talk to each other のように前置詞が必要な場合に注意。",
+  "ja": "旧友の2人は空港で抱き合った。"
+ },
+ {
+  "id": "d048",
+  "lv": 1,
+  "tag": "make friends with",
+  "en": "I <u>made friends with</u> a student from Australia at summer camp.",
+  "c": [
+   "〜と友達になる",
+   "〜と仲たがいする",
+   "〜を紹介する",
+   "〜を手伝う"
+  ],
+  "exp": "make friends with は「〜と友達になる」。friends は必ず複数形にする。",
+  "ja": "サマーキャンプでオーストラリア出身の生徒と友達になった。"
+ },
+ {
+  "id": "d049",
+  "lv": 1,
+  "tag": "make a mistake",
+  "en": "Everyone <u>makes a mistake</u> sometimes, so don't worry.",
+  "c": [
+   "間違いをする",
+   "決心をする",
+   "約束をする",
+   "努力をする"
+  ],
+  "exp": "make a mistake は「間違いをする」。do a mistake とは言わない点に注意。",
+  "ja": "誰でもときには間違えるのだから心配しないで。"
+ },
+ {
+  "id": "d050",
+  "lv": 1,
+  "tag": "make sure",
+  "en": "<u>Make sure</u> you lock the door before you leave.",
+  "c": [
+   "必ず〜するようにする",
+   "〜かどうか迷う",
+   "〜を忘れる",
+   "〜を後回しにする"
+  ],
+  "exp": "make sure (that) ... は「必ず〜するようにする、確かめる」。make sure of＋名詞の形もある。",
+  "ja": "出かける前に必ずドアに鍵をかけるようにしてね。"
+ },
+ {
+  "id": "d051",
+  "lv": 1,
+  "tag": "pay attention to",
+  "en": "Please <u>pay attention to</u> the safety instructions.",
+  "c": [
+   "〜に注意を払う",
+   "〜を無視する",
+   "〜にお金を払う",
+   "〜を書き写す"
+  ],
+  "exp": "pay attention to は「〜に注意を払う」。to の後ろは名詞・動名詞になる。",
+  "ja": "安全上の指示に注意を払ってください。"
+ },
+ {
+  "id": "d052",
+  "lv": 1,
+  "tag": "belong to",
+  "en": "This notebook <u>belongs to</u> Mika.",
+  "c": [
+   "〜のものである",
+   "〜を借りている",
+   "〜を探している",
+   "〜に渡す"
+  ],
+  "exp": "belong to は「〜に属する、〜のものである」。状態を表すので進行形にしない。",
+  "ja": "このノートはミカのものだ。"
+ },
+ {
+  "id": "d053",
+  "lv": 1,
+  "tag": "consist of",
+  "en": "Our team <u>consists of</u> five members.",
+  "c": [
+   "〜から成り立っている",
+   "〜を含まない",
+   "〜に属している",
+   "〜を代表している"
+  ],
+  "exp": "consist of は「〜から成る」で be made up of と同じ。consist in（〜にある）と区別する。",
+  "ja": "私たちのチームは5人のメンバーで構成されている。"
+ },
+ {
+  "id": "d054",
+  "lv": 1,
+  "tag": "suffer from",
+  "en": "Many people <u>suffer from</u> hay fever in spring.",
+  "c": [
+   "〜に苦しむ",
+   "〜から回復する",
+   "〜を予防する",
+   "〜を研究する"
+  ],
+  "exp": "suffer from は「（病気・困難）に苦しむ」。進行形でもよく使われる。",
+  "ja": "春には多くの人が花粉症に苦しむ。"
+ },
+ {
+  "id": "d055",
+  "lv": 1,
+  "tag": "graduate from",
+  "en": "My brother <u>graduated from</u> high school last March.",
+  "c": [
+   "〜を卒業する",
+   "〜に入学する",
+   "〜を退学する",
+   "〜に転校する"
+  ],
+  "exp": "graduate from は「〜を卒業する」。from を落として graduate high school とするのは主に米語のくだけた言い方。",
+  "ja": "兄は去年の3月に高校を卒業した。"
+ },
+ {
+  "id": "d056",
+  "lv": 1,
+  "tag": "hear from",
+  "en": "I haven't <u>heard from</u> Taro since he moved to Osaka.",
+  "c": [
+   "〜から連絡がある",
+   "〜のうわさを聞く",
+   "〜を思い出す",
+   "〜に話しかける"
+  ],
+  "exp": "hear from は「〜から連絡（手紙・電話）がある」。hear of は「〜のうわさを聞く」で意味が違う。",
+  "ja": "太郎が大阪に引っ越してから、彼から連絡がない。"
+ },
+ {
+  "id": "d057",
+  "lv": 1,
+  "tag": "think of",
+  "en": "What do you <u>think of</u> my new haircut?",
+  "c": [
+   "〜をどう思う",
+   "〜を思い出せない",
+   "〜を気にしない",
+   "〜を説明する"
+  ],
+  "exp": "think of は「〜のことを考える、〜を思いつく」。What do you think of ...? で「〜をどう思うか」と意見を聞く。",
+  "ja": "私の新しい髪型、どう思う？"
+ },
+ {
+  "id": "d058",
+  "lv": 1,
+  "tag": "agree with",
+  "en": "I <u>agree with</u> you about the new school rules.",
+  "c": [
+   "〜に賛成する",
+   "〜に反対する",
+   "〜と比べる",
+   "〜に頼む"
+  ],
+  "exp": "agree with＋人・意見で「〜に賛成する」。提案には agree to を使うことが多い。",
+  "ja": "新しい校則について、あなたに賛成です。"
+ },
+ {
+  "id": "d059",
+  "lv": 1,
+  "tag": "worry about",
+  "en": "Don't <u>worry about</u> the test too much; you've studied hard.",
+  "c": [
+   "〜を心配する",
+   "〜を気にかけない",
+   "〜を準備する",
+   "〜を楽しみにする"
+  ],
+  "exp": "worry about は「〜を心配する」で、be worried about と同じ意味。",
+  "ja": "テストのことをそんなに心配しないで。一生懸命勉強したんだから。"
+ },
+ {
+  "id": "d060",
+  "lv": 1,
+  "tag": "laugh at",
+  "en": "It's not kind to <u>laugh at</u> someone's mistakes.",
+  "c": [
+   "〜を笑いものにする",
+   "〜をほめる",
+   "〜を許す",
+   "〜を指摘する"
+  ],
+  "exp": "laugh at は「〜を見て笑う」だけでなく「〜をあざ笑う」の意味でよく使われる。受け身は be laughed at。",
+  "ja": "人の失敗を笑いものにするのは優しくない。"
+ },
+ {
+  "id": "d061",
+  "lv": 1,
+  "tag": "prepare for",
+  "en": "We spent the whole week <u>preparing for</u> the final exam.",
+  "c": [
+   "〜の準備をする",
+   "〜を振り返る",
+   "〜を避ける",
+   "〜を延期する"
+  ],
+  "exp": "prepare for は「〜に備えて準備する」。prepare＋目的語は「〜を（直接）準備する」で、prepare dinner のように使う。",
+  "ja": "期末試験に向けて1週間ずっと準備をした。"
+ },
+ {
+  "id": "d062",
+  "lv": 1,
+  "tag": "wait for",
+  "en": "We <u>waited for</u> the bus for twenty minutes in the rain.",
+  "c": [
+   "〜を待つ",
+   "〜を追いかける",
+   "〜に乗り遅れる",
+   "〜を呼ぶ"
+  ],
+  "exp": "wait for は「〜を待つ」。wait for A to do で「Aが〜するのを待つ」。",
+  "ja": "雨の中、20分もバスを待った。"
+ },
+ {
+  "id": "d063",
+  "lv": 1,
+  "tag": "ask for",
+  "en": "If you get lost, don't hesitate to <u>ask for</u> help.",
+  "c": [
+   "〜を求める",
+   "〜を断る",
+   "〜を提供する",
+   "〜を期待しない"
+  ],
+  "exp": "ask for は「〜を求める、頼む」。ask A for B で「AにBを求める」。",
+  "ja": "道に迷ったら、遠慮せずに助けを求めて。"
+ },
+ {
+  "id": "d064",
+  "lv": 1,
+  "tag": "call off",
+  "en": "The outdoor concert was <u>called off</u> because of the storm.",
+  "c": [
+   "〜を中止する",
+   "〜を延期する",
+   "〜を宣伝する",
+   "〜を再開する"
+  ],
+  "exp": "call off は「〜を中止する」で cancel と同じ。日程をずらす put off（延期する）との違いに注意。",
+  "ja": "嵐のため野外コンサートは中止された。"
+ },
+ {
+  "id": "d065",
+  "lv": 1,
+  "tag": "grow up",
+  "en": "I <u>grew up</u> in a small town by the sea.",
+  "c": [
+   "育つ",
+   "引っ越す",
+   "生まれる",
+   "暮らし始める"
+  ],
+  "exp": "grow up は「成長する、大人になる」。他動詞として「子どもを育てる」には bring up / raise を使う。",
+  "ja": "私は海辺の小さな町で育った。"
+ },
+ {
+  "id": "d066",
+  "lv": 1,
+  "tag": "set up",
+  "en": "The students <u>set up</u> a booth to sell handmade cookies.",
+  "c": [
+   "〜を設置する",
+   "〜を片付ける",
+   "〜を中止する",
+   "〜を宣伝する"
+  ],
+  "exp": "set up は「〜を設置する、立ち上げる」。会社や組織を「設立する」意味でも使う。",
+  "ja": "生徒たちは手作りクッキーを売るブースを設置した。"
+ },
+ {
+  "id": "d067",
+  "lv": 1,
+  "tag": "show up",
+  "en": "Only half of the members <u>showed up</u> for practice today.",
+  "c": [
+   "現れる",
+   "欠席する",
+   "遅刻を謝る",
+   "帰ってしまう"
+  ],
+  "exp": "show up は「（予定の場所に）現れる」で turn up と同じ。くだけた会話でよく使う。",
+  "ja": "今日の練習に来たのはメンバーの半分だけだった。"
+ },
+ {
+  "id": "d068",
+  "lv": 1,
+  "tag": "stay up",
+  "en": "I <u>stayed up</u> late watching the soccer game.",
+  "c": [
+   "寝ないで起きている",
+   "早く寝る",
+   "早起きする",
+   "うたた寝する"
+  ],
+  "exp": "stay up は「（夜遅くまで）寝ずに起きている」。sit up も同じ意味で使われる。",
+  "ja": "サッカーの試合を見て夜遅くまで起きていた。"
+ },
+ {
+  "id": "d069",
+  "lv": 1,
+  "tag": "go on",
+  "en": "The meeting <u>went on</u> for more than two hours.",
+  "c": [
+   "続く",
+   "中断する",
+   "始まる",
+   "終わる"
+  ],
+  "exp": "go on は「続く」。go on ~ing で「〜し続ける」、go on to do で「次に〜する」と意味が変わる。",
+  "ja": "会議は2時間以上続いた。"
+ },
+ {
+  "id": "d070",
+  "lv": 1,
+  "tag": "carry out",
+  "en": "The team <u>carried out</u> a survey on students' sleeping habits.",
+  "c": [
+   "〜を実行する",
+   "〜を中止する",
+   "〜を計画する",
+   "〜を発表する"
+  ],
+  "exp": "carry out は「（計画・調査・実験）を実行する」で conduct や perform に近い。",
+  "ja": "そのチームは生徒の睡眠習慣についての調査を実施した。"
+ },
+ {
+  "id": "d071",
+  "lv": 1,
+  "tag": "break down",
+  "en": "Our car <u>broke down</u> on the way to the beach.",
+  "c": [
+   "故障する",
+   "追い越す",
+   "渋滞する",
+   "止まらなくなる"
+  ],
+  "exp": "break down は「（機械が）故障する」。人が主語なら「泣き崩れる」、交渉なら「決裂する」の意味もある。",
+  "ja": "海へ行く途中で車が故障した。"
+ },
+ {
+  "id": "d072",
+  "lv": 1,
+  "tag": "come true",
+  "en": "Her dream of becoming a nurse finally <u>came true</u>.",
+  "c": [
+   "実現する",
+   "消える",
+   "変わる",
+   "話題になる"
+  ],
+  "exp": "come true は「（夢・願いが）実現する」。true は形容詞で、come＋形容詞で「〜になる」の形。",
+  "ja": "看護師になるという彼女の夢がついにかなった。"
+ },
+ {
+  "id": "d073",
+  "lv": 1,
+  "tag": "hang up",
+  "en": "He <u>hung up</u> before I could say goodbye.",
+  "c": [
+   "電話を切る",
+   "電話をかけ直す",
+   "話を続ける",
+   "電話に出る"
+  ],
+  "exp": "hang up は「電話を切る」。電話を切らずに待つのは hold on / hang on。",
+  "ja": "私がさようならを言う前に、彼は電話を切った。"
+ },
+ {
+  "id": "d074",
+  "lv": 1,
+  "tag": "try on",
+  "en": "Can I <u>try on</u> this jacket in a larger size?",
+  "c": [
+   "〜を試着する",
+   "〜を返品する",
+   "〜を注文する",
+   "〜を値切る"
+  ],
+  "exp": "try on は「（服など）を試着する」。代名詞なら try it on の語順になる。",
+  "ja": "このジャケットの大きいサイズを試着してもいいですか。"
+ },
+ {
+  "id": "d075",
+  "lv": 1,
+  "tag": "fill out",
+  "en": "Please <u>fill out</u> this form and give it to the nurse.",
+  "c": [
+   "〜に記入する",
+   "〜を破り捨てる",
+   "〜を書き写す",
+   "〜を印刷する"
+  ],
+  "exp": "fill out は「（用紙）に記入する」で、fill in もほぼ同じ意味で使える。",
+  "ja": "この用紙に記入して看護師に渡してください。"
+ },
+ {
+  "id": "d076",
+  "lv": 1,
+  "tag": "hand in",
+  "en": "You must <u>hand in</u> your report by Friday.",
+  "c": [
+   "〜を提出する",
+   "〜を受け取る",
+   "〜を書き直す",
+   "〜を見直す"
+  ],
+  "exp": "hand in は「〜を提出する」で submit・turn in と同じ。hand out は「配る」。",
+  "ja": "金曜日までにレポートを提出しなければならない。"
+ },
+ {
+  "id": "d077",
+  "lv": 1,
+  "tag": "throw away",
+  "en": "Don't <u>throw away</u> those boxes; we can reuse them.",
+  "c": [
+   "〜を捨てる",
+   "〜を集める",
+   "〜を開ける",
+   "〜を売る"
+  ],
+  "exp": "throw away は「〜を捨てる」。「（機会）を無駄にする」という意味にもなる。",
+  "ja": "その箱は捨てないで。再利用できるから。"
+ },
+ {
+  "id": "d078",
+  "lv": 1,
+  "tag": "point out",
+  "en": "The teacher <u>pointed out</u> a few spelling errors in my essay.",
+  "c": [
+   "〜を指摘する",
+   "〜を見逃す",
+   "〜を直す",
+   "〜を消す"
+  ],
+  "exp": "point out は「〜を指摘する」。point out that ... の形で内容を示すこともできる。",
+  "ja": "先生は私の作文にあるいくつかのつづりの誤りを指摘した。"
+ },
+ {
+  "id": "d079",
+  "lv": 1,
+  "tag": "turn out",
+  "en": "The rumor <u>turned out</u> to be false.",
+  "c": [
+   "〜だとわかる",
+   "〜を言いふらす",
+   "〜だと思い込む",
+   "〜を隠す"
+  ],
+  "exp": "turn out (to be) は「結局〜だとわかる、〜になる」で prove とほぼ同じ。",
+  "ja": "そのうわさはうそだとわかった。"
+ },
+ {
+  "id": "d080",
+  "lv": 1,
+  "tag": "bring up",
+  "en": "She was <u>brought up</u> by her grandparents in Hokkaido.",
+  "c": [
+   "育てられる",
+   "追い出される",
+   "連れ出される",
+   "迎えに来られる"
+  ],
+  "exp": "bring up は「〜を育てる」で raise と同じ。「（話題）を持ち出す」の意味もある。",
+  "ja": "彼女は北海道で祖父母に育てられた。"
+ },
+ {
+  "id": "d081",
+  "lv": 1,
+  "tag": "catch up with",
+  "en": "Run faster, or you won't <u>catch up with</u> the others.",
+  "c": [
+   "〜に追いつく",
+   "〜に遅れずについていく",
+   "〜に負ける",
+   "〜を追い越す"
+  ],
+  "exp": "catch up with は「（遅れていたのが）〜に追いつく」。keep up with は「（並んだ状態で）遅れずについていく」。",
+  "ja": "もっと速く走らないと、ほかの人に追いつけないよ。"
+ },
+ {
+  "id": "d082",
+  "lv": 1,
+  "tag": "keep up with",
+  "en": "It's hard to <u>keep up with</u> all the new apps these days.",
+  "c": [
+   "〜に遅れずについていく",
+   "〜に追いつく",
+   "〜を我慢する",
+   "〜を思いつく"
+  ],
+  "exp": "keep up with は「〜に遅れずについていく」。いったん遅れてから追いつく catch up with と区別する。",
+  "ja": "最近は新しいアプリすべてについていくのは難しい。"
+ },
+ {
+  "id": "d083",
+  "lv": 1,
+  "tag": "do one's best",
+  "en": "I'll <u>do my best</u> in tomorrow's match.",
+  "c": [
+   "全力を尽くす",
+   "手を抜く",
+   "負けを認める",
+   "ひと休みする"
+  ],
+  "exp": "do one's best は「最善を尽くす」。one's は主語に合わせて my / your / his などに変える。",
+  "ja": "明日の試合では全力を尽くします。"
+ },
+ {
+  "id": "d084",
+  "lv": 1,
+  "tag": "used to",
+  "en": "There <u>used to</u> be a big tree in front of the station.",
+  "c": [
+   "以前は〜だった",
+   "これから〜になる",
+   "〜に慣れている",
+   "〜するはずだ"
+  ],
+  "exp": "used to＋動詞の原形は「以前は〜だった（今は違う）」。be used to＋名詞/動名詞（〜に慣れている）と区別する。",
+  "ja": "以前は駅の前に大きな木があった。"
+ },
+ {
+  "id": "d085",
+  "lv": 1,
+  "tag": "had better",
+  "en": "You <u>had better</u> take an umbrella; it looks like rain.",
+  "c": [
+   "〜したほうがよい",
+   "〜する必要はない",
+   "〜したに違いない",
+   "〜すべきではなかった"
+  ],
+  "exp": "had better＋動詞の原形は「〜したほうがよい」。否定は had better not で、目上の人に使うと命令的に響くので注意。",
+  "ja": "傘を持って行ったほうがいいよ。雨が降りそうだから。"
+ },
+ {
+  "id": "d086",
+  "lv": 1,
+  "tag": "be used to",
+  "en": "I'm finally <u>used to</u> getting up at six for morning practice.",
+  "c": [
+   "〜に慣れている",
+   "以前は〜していた",
+   "〜するのに使われる",
+   "〜にうんざりしている"
+  ],
+  "exp": "be used to＋名詞/動名詞は「〜に慣れている」で、to は前置詞なので後ろは動名詞。used to do（以前は〜した）と区別する。",
+  "ja": "朝練のために6時に起きるのにようやく慣れた。"
+ },
+ {
+  "id": "d087",
+  "lv": 1,
+  "tag": "be about to",
+  "en": "The movie <u>was about to</u> start when my phone rang.",
+  "c": [
+   "まさに〜しようとしている",
+   "〜し終えたところだ",
+   "〜するはずがない",
+   "〜するのに慣れている"
+  ],
+  "exp": "be about to do は「まさに〜しようとしている」で、ごく近い未来を表す。",
+  "ja": "映画が始まろうとしたそのとき、私の電話が鳴った。"
+ },
+ {
+  "id": "d088",
+  "lv": 1,
+  "tag": "be sure to",
+  "en": "<u>Be sure to</u> bring your student ID to the exam.",
+  "c": [
+   "必ず〜する",
+   "〜するかどうか迷う",
+   "〜しなくてもよい",
+   "〜したことを覚えている"
+  ],
+  "exp": "命令文の Be sure to do は「必ず〜しなさい」。主語＋be sure to do は「きっと〜する」と話し手の確信を表す。",
+  "ja": "試験には必ず学生証を持ってきてください。"
+ },
+ {
+  "id": "d089",
+  "lv": 1,
+  "tag": "in fact",
+  "en": "He looks quiet, but <u>in fact</u> he's very funny.",
+  "c": [
+   "実は",
+   "たとえば",
+   "ついに",
+   "要するに"
+  ],
+  "exp": "in fact は「実際は、実は」。前の内容を打ち消したり、さらに強めたりするときに使う。",
+  "ja": "彼はおとなしそうに見えるが、実はとてもおもしろい。"
+ },
+ {
+  "id": "d090",
+  "lv": 1,
+  "tag": "by the way",
+  "en": "<u>By the way</u>, did you finish the math homework?",
+  "c": [
+   "ところで",
+   "結局",
+   "それにもかかわらず",
+   "その結果"
+  ],
+  "exp": "by the way は「ところで」と話題を変えるときの言葉。メッセージでは BTW と略されることもある。",
+  "ja": "ところで、数学の宿題は終わった？"
+ },
+ {
+  "id": "d091",
+  "lv": 1,
+  "tag": "as a result",
+  "en": "He practiced every day, and <u>as a result</u>, he won first prize.",
+  "c": [
+   "その結果",
+   "それにもかかわらず",
+   "その代わりに",
+   "一方で"
+  ],
+  "exp": "as a result は「その結果」。as a result of＋名詞で「〜の結果として」。",
+  "ja": "彼は毎日練習し、その結果、優勝した。"
+ },
+ {
+  "id": "d092",
+  "lv": 1,
+  "tag": "in addition",
+  "en": "The hotel has a pool. <u>In addition</u>, guests can use the gym for free.",
+  "c": [
+   "さらに",
+   "その代わりに",
+   "それにもかかわらず",
+   "要するに"
+  ],
+  "exp": "in addition は「さらに、加えて」で besides や moreover に近い。in addition to＋名詞で「〜に加えて」。",
+  "ja": "そのホテルにはプールがある。さらに、宿泊客はジムを無料で使える。"
+ },
+ {
+  "id": "d093",
+  "lv": 1,
+  "tag": "on the other hand",
+  "en": "The city is convenient. <u>On the other hand</u>, it's very noisy.",
+  "c": [
+   "一方で",
+   "その結果",
+   "さらに",
+   "たとえば"
+  ],
+  "exp": "on the other hand は「一方で、他方では」と対比を示す。on the one hand と組み合わせて使うこともある。",
+  "ja": "都会は便利だ。一方で、とても騒がしい。"
+ },
+ {
+  "id": "d094",
+  "lv": 1,
+  "tag": "at least",
+  "en": "You should sleep <u>at least</u> seven hours a night.",
+  "c": [
+   "少なくとも",
+   "せいぜい",
+   "ちょうど",
+   "ほとんど〜ない"
+  ],
+  "exp": "at least は「少なくとも」。反対は at most（多くても、せいぜい）。",
+  "ja": "一晩に少なくとも7時間は寝たほうがいい。"
+ },
+ {
+  "id": "d095",
+  "lv": 1,
+  "tag": "little by little",
+  "en": "My English is improving <u>little by little</u>.",
+  "c": [
+   "少しずつ",
+   "急に",
+   "まったく〜ない",
+   "ときどき"
+  ],
+  "exp": "little by little は「少しずつ」で gradually と同じ。step by step（一歩ずつ）も似た意味。",
+  "ja": "私の英語は少しずつ上達している。"
+ },
+ {
+  "id": "d096",
+  "lv": 1,
+  "tag": "so far",
+  "en": "<u>So far</u>, everything is going according to plan.",
+  "c": [
+   "今のところ",
+   "ずっと前から",
+   "これから先",
+   "ついに"
+  ],
+  "exp": "so far は「今までのところ」で、現在完了形とよく一緒に使う。up to now とほぼ同じ。",
+  "ja": "今のところ、すべて計画どおりに進んでいる。"
+ },
+ {
+  "id": "d097",
+  "lv": 1,
+  "tag": "these days",
+  "en": "<u>These days</u> more people pay with their smartphones.",
+  "c": [
+   "最近は",
+   "昔は",
+   "そのころ",
+   "いつか"
+  ],
+  "exp": "these days は「最近は、近ごろ」で現在形とともに使う。in those days は「当時は」。",
+  "ja": "最近は、スマートフォンで支払う人が増えている。"
+ },
+ {
+  "id": "d098",
+  "lv": 1,
+  "tag": "right away",
+  "en": "I'll send you the photos <u>right away</u>.",
+  "c": [
+   "すぐに",
+   "後で",
+   "ついでに",
+   "ときどき"
+  ],
+  "exp": "right away は「すぐに」で at once や immediately と同じ。口語でよく使う。",
+  "ja": "すぐに写真を送るね。"
+ },
+ {
+  "id": "d099",
+  "lv": 1,
+  "tag": "no longer",
+  "en": "This bridge is <u>no longer</u> used by cars.",
+  "c": [
+   "もはや〜ない",
+   "まだ〜している",
+   "ますます〜だ",
+   "一度も〜ない"
+  ],
+  "exp": "no longer は「もはや〜ない」で not ... any longer と同じ意味。",
+  "ja": "この橋はもう車には使われていない。"
+ },
+ {
+  "id": "d100",
+  "lv": 1,
+  "tag": "help oneself to",
+  "en": "Please <u>help yourself to</u> the snacks on the table.",
+  "c": [
+   "〜を自由に取って食べる",
+   "〜を持ち帰る",
+   "〜を作ってみる",
+   "〜を配る"
+  ],
+  "exp": "help oneself to は「（飲食物）を自由に取って食べる」。人に勧めるときは Help yourself. だけでも使える。",
+  "ja": "テーブルのお菓子をご自由にどうぞ。"
+ },
+ {
+  "id": "d101",
+  "lv": 2,
+  "tag": "account for",
+  "en": "Tourists <u>account for</u> nearly half of the town's income.",
+  "c": [
+   "〜を占める",
+   "〜を減らす",
+   "〜を気にしない",
+   "〜に反対する"
+  ],
+  "exp": "account for は「〜を説明する」と「（割合）を占める」の2つの意味が重要。数量が続くときは「占める」。",
+  "ja": "観光客が町の収入のほぼ半分を占めている。"
+ },
+ {
+  "id": "d102",
+  "lv": 2,
+  "tag": "apply for",
+  "en": "She <u>applied for</u> a part-time job at the bookstore.",
+  "c": [
+   "〜に応募する",
+   "〜を辞める",
+   "〜を紹介する",
+   "〜を断る"
+  ],
+  "exp": "apply for は「（仕事・許可など）を申し込む」。apply to は「〜に当てはまる」や「（機関）に申し込む」で使い分ける。",
+  "ja": "彼女は書店のアルバイトに応募した。"
+ },
+ {
+  "id": "d103",
+  "lv": 2,
+  "tag": "be responsible for",
+  "en": "The class leaders <u>are responsible for</u> locking the classroom.",
+  "c": [
+   "〜に責任がある",
+   "〜を免除されている",
+   "〜に気づいている",
+   "〜に満足している"
+  ],
+  "exp": "be responsible for は「〜に責任がある、〜の原因である」。原因の意味では「〜を引き起こした」と訳すこともある。",
+  "ja": "教室の鍵を閉めるのは学級委員の責任だ。"
+ },
+ {
+  "id": "d104",
+  "lv": 2,
+  "tag": "be aware of",
+  "en": "Are you <u>aware of</u> the change in the bus schedule?",
+  "c": [
+   "〜に気づいている",
+   "〜に反対している",
+   "〜に慣れている",
+   "〜を恐れている"
+  ],
+  "exp": "be aware of は「〜に気づいている、〜を知っている」。be aware that ... の形もあり、名詞は awareness（意識）。",
+  "ja": "バスの時刻表が変わったことに気づいていますか。"
+ },
+ {
+  "id": "d105",
+  "lv": 2,
+  "tag": "be capable of",
+  "en": "This robot <u>is capable of</u> climbing stairs.",
+  "c": [
+   "〜する能力がある",
+   "〜するのをやめている",
+   "〜するのを禁じられている",
+   "〜するのを嫌がっている"
+  ],
+  "exp": "be capable of＋名詞/動名詞は「〜する能力がある」。be able to do と意味は近いが後ろの形が違う。",
+  "ja": "このロボットは階段をのぼることができる。"
+ },
+ {
+  "id": "d106",
+  "lv": 2,
+  "tag": "be likely to",
+  "en": "It's <u>likely to</u> rain this afternoon, so take an umbrella.",
+  "c": [
+   "〜しそうだ",
+   "〜しそうにない",
+   "〜するはずがなかった",
+   "〜したばかりだ"
+  ],
+  "exp": "be likely to do は「〜しそうだ」。反対は be unlikely to do で、It is likely that ... の形もある。",
+  "ja": "午後は雨が降りそうだから、傘を持って行って。"
+ },
+ {
+  "id": "d107",
+  "lv": 2,
+  "tag": "be supposed to",
+  "en": "We <u>are supposed to</u> wear our uniforms on the trip.",
+  "c": [
+   "〜することになっている",
+   "〜したいと思っている",
+   "〜するのに慣れている",
+   "〜する気がない"
+  ],
+  "exp": "be supposed to do は「（規則・予定で）〜することになっている」。過去形では「〜するはずだったのに（しなかった）」の意味になりやすい。",
+  "ja": "修学旅行では制服を着ることになっている。"
+ },
+ {
+  "id": "d108",
+  "lv": 2,
+  "tag": "be willing to",
+  "en": "I'm <u>willing to</u> help if you need more volunteers.",
+  "c": [
+   "〜するのをいとわない",
+   "〜するのを嫌がる",
+   "〜しがちである",
+   "〜する予定である"
+  ],
+  "exp": "be willing to do は「〜するのをいとわない、進んで〜する」。反対は be unwilling / reluctant to do。",
+  "ja": "もっとボランティアが必要なら、喜んで手伝いますよ。"
+ },
+ {
+  "id": "d109",
+  "lv": 2,
+  "tag": "be known as",
+  "en": "The singer <u>is known as</u> \"the voice of summer.\"",
+  "c": [
+   "〜として知られている",
+   "〜で有名でない",
+   "〜に知られている",
+   "〜によって判断される"
+  ],
+  "exp": "be known as＋呼び名/立場で「〜として知られている」。be known to＋人は「〜に知られている」、be known for＋理由は「〜で知られている」。",
+  "ja": "その歌手は「夏の声」として知られている。"
+ },
+ {
+  "id": "d110",
+  "lv": 2,
+  "tag": "be based on",
+  "en": "The movie <u>is based on</u> a true story.",
+  "c": [
+   "〜に基づいている",
+   "〜とは無関係だ",
+   "〜に影響を与えている",
+   "〜をまねしている"
+  ],
+  "exp": "be based on は「〜に基づいている」。base A on B（BにAの基礎を置く）の受け身の形。",
+  "ja": "その映画は実話に基づいている。"
+ },
+ {
+  "id": "d111",
+  "lv": 2,
+  "tag": "be concerned about",
+  "en": "Many parents <u>are concerned about</u> their children's screen time.",
+  "c": [
+   "〜を心配している",
+   "〜に関係している",
+   "〜に満足している",
+   "〜に無関心だ"
+  ],
+  "exp": "be concerned about は「〜を心配している」。be concerned with は「〜に関係している、関心がある」と意味が変わる。",
+  "ja": "多くの親が子どもの画面を見る時間を心配している。"
+ },
+ {
+  "id": "d112",
+  "lv": 2,
+  "tag": "be familiar with",
+  "en": "Are you <u>familiar with</u> this part of town?",
+  "c": [
+   "〜をよく知っている",
+   "〜に飽きている",
+   "〜を怖がっている",
+   "〜に初めて来た"
+  ],
+  "exp": "be familiar with＋物事で「（人が）〜をよく知っている」。be familiar to＋人は「（物事が）〜によく知られている」。",
+  "ja": "このあたりの地域には詳しいですか。"
+ },
+ {
+  "id": "d113",
+  "lv": 2,
+  "tag": "be short of",
+  "en": "We <u>are short of</u> players for tomorrow's game.",
+  "c": [
+   "〜が不足している",
+   "〜が余っている",
+   "〜を探している",
+   "〜に頼っている"
+  ],
+  "exp": "be short of は「〜が不足している」。run short of は「〜が足りなくなる」と変化を表す。",
+  "ja": "明日の試合に向けて選手が足りない。"
+ },
+ {
+  "id": "d114",
+  "lv": 2,
+  "tag": "be satisfied with",
+  "en": "The chef <u>was not satisfied with</u> the taste of the soup.",
+  "c": [
+   "〜に満足している",
+   "〜に慣れている",
+   "〜に驚いている",
+   "〜にこだわっている"
+  ],
+  "exp": "be satisfied with は「〜に満足している」で be content with に近い。with を使う点を確認。",
+  "ja": "シェフはスープの味に満足していなかった。"
+ },
+ {
+  "id": "d115",
+  "lv": 2,
+  "tag": "be accustomed to",
+  "en": "She <u>is accustomed to</u> speaking in front of large audiences.",
+  "c": [
+   "〜に慣れている",
+   "〜を嫌がっている",
+   "〜しようとしている",
+   "〜するよう求められている"
+  ],
+  "exp": "be accustomed to＋名詞/動名詞は「〜に慣れている」で be used to のかたい言い方。to の後ろは動名詞。",
+  "ja": "彼女は大勢の聴衆の前で話すことに慣れている。"
+ },
+ {
+  "id": "d116",
+  "lv": 2,
+  "tag": "call for",
+  "en": "The situation <u>calls for</u> quick action.",
+  "c": [
+   "〜を必要とする",
+   "〜を中止する",
+   "〜を無視する",
+   "〜を延期する"
+  ],
+  "exp": "call for は「〜を要求する、必要とする」。主語が状況のときは「〜を必要とする」と訳すと自然。",
+  "ja": "この状況では素早い行動が必要だ。"
+ },
+ {
+  "id": "d117",
+  "lv": 2,
+  "tag": "care for",
+  "en": "The volunteers <u>care for</u> injured birds until they can fly again.",
+  "c": [
+   "〜の世話をする",
+   "〜を追い払う",
+   "〜を観察する",
+   "〜を捕まえる"
+  ],
+  "exp": "care for は「〜の世話をする」のほか、否定文・疑問文で「〜を好む」の意味もある。",
+  "ja": "ボランティアたちは、けがをした鳥が再び飛べるようになるまで世話をする。"
+ },
+ {
+  "id": "d118",
+  "lv": 2,
+  "tag": "come across",
+  "en": "I <u>came across</u> an old photo of my parents while cleaning.",
+  "c": [
+   "〜を偶然見つける",
+   "〜をなくす",
+   "〜を捨てる",
+   "〜を探し回る"
+  ],
+  "exp": "come across は「〜に偶然出会う、偶然見つける」で run into と近い。探す look for との違いに注意。",
+  "ja": "掃除中に両親の古い写真を偶然見つけた。"
+ },
+ {
+  "id": "d119",
+  "lv": 2,
+  "tag": "cope with",
+  "en": "It took him a while to <u>cope with</u> the stress of his new job.",
+  "c": [
+   "〜にうまく対処する",
+   "〜を引き起こす",
+   "〜から逃げる",
+   "〜を見落とす"
+  ],
+  "exp": "cope with は「（困難など）にうまく対処する」で deal with に近い。manage と言いかえられることも多い。",
+  "ja": "彼が新しい仕事のストレスにうまく対処できるまで、しばらくかかった。"
+ },
+ {
+  "id": "d120",
+  "lv": 2,
+  "tag": "deal with",
+  "en": "The city needs to <u>deal with</u> the traffic problem soon.",
+  "c": [
+   "〜に対処する",
+   "〜を悪化させる",
+   "〜を報告する",
+   "〜を見逃す"
+  ],
+  "exp": "deal with は「〜に対処する、〜を扱う」。本や話題について「〜を扱っている」という意味でも使う。",
+  "ja": "市はすぐに交通問題に対処する必要がある。"
+ },
+ {
+  "id": "d121",
+  "lv": 2,
+  "tag": "figure out",
+  "en": "I can't <u>figure out</u> how this coffee machine works.",
+  "c": [
+   "〜を理解する",
+   "〜を修理する",
+   "〜を分解する",
+   "〜を発明する"
+  ],
+  "exp": "figure out は「〜を理解する、解決する」。考えて答えを見つけ出す感じで、work out と近い。",
+  "ja": "このコーヒーメーカーの使い方がわからない。"
+ },
+ {
+  "id": "d122",
+  "lv": 2,
+  "tag": "get over",
+  "en": "It took her a month to <u>get over</u> her cold.",
+  "c": [
+   "〜から回復する",
+   "〜にかかる",
+   "〜を予防する",
+   "〜を悪化させる"
+  ],
+  "exp": "get over は「〜から立ち直る、〜を乗り越える」。病気・ショック・困難のどれにも使える。",
+  "ja": "彼女は風邪が治るのに1か月かかった。"
+ },
+ {
+  "id": "d123",
+  "lv": 2,
+  "tag": "give in",
+  "en": "The child cried until his parents finally <u>gave in</u>.",
+  "c": [
+   "屈する",
+   "叱る",
+   "立ち去る",
+   "言い返す"
+  ],
+  "exp": "give in は「屈する、降参する」。give in to＋人/要求で「〜に屈する」となり、give up（あきらめる）とは焦点が違う。",
+  "ja": "その子は泣き続け、ついに両親が折れた。"
+ },
+ {
+  "id": "d124",
+  "lv": 2,
+  "tag": "go through",
+  "en": "My family <u>went through</u> a hard time after the flood.",
+  "c": [
+   "〜を経験する",
+   "〜を避ける",
+   "〜を予想する",
+   "〜を忘れる"
+  ],
+  "exp": "go through は「（苦しいこと）を経験する」のほか、「〜を詳しく調べる」「〜を通り抜ける」の意味もある。",
+  "ja": "洪水の後、私の家族はつらい時期を経験した。"
+ },
+ {
+  "id": "d125",
+  "lv": 2,
+  "tag": "hold on",
+  "en": "<u>Hold on</u> a second; I'll get a pen.",
+  "c": [
+   "ちょっと待つ",
+   "電話を切る",
+   "急ぐ",
+   "あきらめる"
+  ],
+  "exp": "hold on は電話や会話で「ちょっと待つ」。「しっかりつかまる」「持ちこたえる」の意味もある。",
+  "ja": "ちょっと待って。ペンを取ってくるから。"
+ },
+ {
+  "id": "d126",
+  "lv": 2,
+  "tag": "lead to",
+  "en": "Lack of sleep can <u>lead to</u> poor concentration.",
+  "c": [
+   "〜につながる",
+   "〜を防ぐ",
+   "〜から生じる",
+   "〜を補う"
+  ],
+  "exp": "lead to は「（結果として）〜につながる、〜を引き起こす」。原因が主語、結果が to の後ろに来る。",
+  "ja": "睡眠不足は集中力の低下につながることがある。"
+ },
+ {
+  "id": "d127",
+  "lv": 2,
+  "tag": "live up to",
+  "en": "The new album didn't <u>live up to</u> fans' expectations.",
+  "c": [
+   "〜に応える",
+   "〜を思い出す",
+   "〜を引き下げる",
+   "〜を無視する"
+  ],
+  "exp": "live up to は「（期待・評判）に応える、〜に恥じない行動をとる」。expectations とよく結びつく。",
+  "ja": "新しいアルバムはファンの期待に応えるものではなかった。"
+ },
+ {
+  "id": "d128",
+  "lv": 2,
+  "tag": "make up",
+  "en": "He <u>made up</u> an excuse for being late.",
+  "c": [
+   "〜をでっち上げる",
+   "〜を認める",
+   "〜を取り消す",
+   "〜を謝る"
+  ],
+  "exp": "make up は「〜をでっち上げる」「〜を構成する」「仲直りする」など意味が多い。文脈で判断する。",
+  "ja": "彼は遅刻の言い訳をでっち上げた。"
+ },
+ {
+  "id": "d129",
+  "lv": 2,
+  "tag": "make up for",
+  "en": "I worked extra hours to <u>make up for</u> the time I lost.",
+  "c": [
+   "〜の埋め合わせをする",
+   "〜を無駄にする",
+   "〜を計算する",
+   "〜を言い訳にする"
+  ],
+  "exp": "make up for は「〜の埋め合わせをする」で compensate for と同じ意味。",
+  "ja": "失った時間の埋め合わせをするため、余分に働いた。"
+ },
+ {
+  "id": "d130",
+  "lv": 2,
+  "tag": "make out",
+  "en": "I couldn't <u>make out</u> what the announcer was saying.",
+  "c": [
+   "〜を理解する",
+   "〜を書き留める",
+   "〜をまねる",
+   "〜を言い直す"
+  ],
+  "exp": "make out は「（苦労して）〜を理解する、見分ける、聞き取る」。否定文で使われることが多い。",
+  "ja": "アナウンサーが何を言っているのか聞き取れなかった。"
+ },
+ {
+  "id": "d131",
+  "lv": 2,
+  "tag": "make use of",
+  "en": "You should <u>make use of</u> the school library during the holidays.",
+  "c": [
+   "〜を利用する",
+   "〜を片付ける",
+   "〜を寄付する",
+   "〜を閉鎖する"
+  ],
+  "exp": "make use of は「〜を利用する」。good や full を入れて make good use of（〜を有効に使う）とすることも多い。",
+  "ja": "休みの間は学校の図書館を利用するとよい。"
+ },
+ {
+  "id": "d132",
+  "lv": 2,
+  "tag": "take advantage of",
+  "en": "We <u>took advantage of</u> the sunny weather and did the laundry.",
+  "c": [
+   "〜を利用する",
+   "〜を嫌がる",
+   "〜を予想する",
+   "〜を見逃す"
+  ],
+  "exp": "take advantage of は「（機会など）をうまく利用する」。人が目的語だと「〜につけこむ」と悪い意味になる。",
+  "ja": "晴れた天気を利用して洗濯をした。"
+ },
+ {
+  "id": "d133",
+  "lv": 2,
+  "tag": "take after",
+  "en": "Mio <u>takes after</u> her father; they both love math.",
+  "c": [
+   "〜に似ている",
+   "〜を追いかける",
+   "〜の後を継ぐ",
+   "〜を見送る"
+  ],
+  "exp": "take after は「（親など）に似ている」で resemble と同じ。血縁関係のある年上の人に使い、進行形にしない。",
+  "ja": "ミオは父親似で、2人とも数学が大好きだ。"
+ },
+ {
+  "id": "d134",
+  "lv": 2,
+  "tag": "take over",
+  "en": "My uncle will <u>take over</u> the family restaurant next year.",
+  "c": [
+   "〜を引き継ぐ",
+   "〜を売り払う",
+   "〜を閉める",
+   "〜を新しく開く"
+  ],
+  "exp": "take over は「（仕事・事業）を引き継ぐ」「〜を支配する」。名詞 takeover は「買収、乗っ取り」。",
+  "ja": "おじが来年、家族のレストランを引き継ぐ。"
+ },
+ {
+  "id": "d135",
+  "lv": 2,
+  "tag": "take up",
+  "en": "My grandfather <u>took up</u> painting after he retired.",
+  "c": [
+   "〜を始める",
+   "〜をやめる",
+   "〜を教える",
+   "〜を批判する"
+  ],
+  "exp": "take up は「（趣味など）を始める」「（時間・場所）をとる」。give up（やめる）と対になる。",
+  "ja": "祖父は退職後に絵を始めた。"
+ },
+ {
+  "id": "d136",
+  "lv": 2,
+  "tag": "put up with",
+  "en": "I can't <u>put up with</u> the noise from the construction site anymore.",
+  "c": [
+   "〜を我慢する",
+   "〜に慣れる",
+   "〜を報告する",
+   "〜を録音する"
+  ],
+  "exp": "put up with は「〜を我慢する」で tolerate・stand・bear と同じ。",
+  "ja": "工事現場の騒音にもう我慢できない。"
+ },
+ {
+  "id": "d137",
+  "lv": 2,
+  "tag": "run into",
+  "en": "I <u>ran into</u> my old teacher at the supermarket.",
+  "c": [
+   "〜に偶然出会う",
+   "〜を待ち合わせる",
+   "〜を避ける",
+   "〜を探す"
+  ],
+  "exp": "run into は「〜に偶然出会う」で come across・bump into と同じ。「〜にぶつかる」「（困難）に陥る」の意味もある。",
+  "ja": "スーパーで昔の先生にばったり会った。"
+ },
+ {
+  "id": "d138",
+  "lv": 2,
+  "tag": "look into",
+  "en": "The police are <u>looking into</u> the cause of the fire.",
+  "c": [
+   "〜を調査する",
+   "〜を隠す",
+   "〜を引き起こす",
+   "〜を予防する"
+  ],
+  "exp": "look into は「〜を調べる、調査する」で investigate と同じ。中をのぞき込むイメージ。",
+  "ja": "警察が火事の原因を調べている。"
+ },
+ {
+  "id": "d139",
+  "lv": 2,
+  "tag": "look over",
+  "en": "Could you <u>look over</u> my essay before I submit it?",
+  "c": [
+   "〜にざっと目を通す",
+   "〜を書き直す",
+   "〜を見落とす",
+   "〜を印刷する"
+  ],
+  "exp": "look over は「〜にざっと目を通す、点検する」。overlook（見落とす）と語順で意味が変わるので注意。",
+  "ja": "提出する前に私の作文に目を通してもらえますか。"
+ },
+ {
+  "id": "d140",
+  "lv": 2,
+  "tag": "look back on",
+  "en": "When I <u>look back on</u> my junior high days, I remember the chorus contest most.",
+  "c": [
+   "〜を振り返る",
+   "〜を楽しみに待つ",
+   "〜を忘れようとする",
+   "〜を後悔する"
+  ],
+  "exp": "look back on は「（過去）を振り返る」。look forward to（〜を楽しみに待つ）と前後の向きが反対。",
+  "ja": "中学時代を振り返ると、合唱コンクールがいちばん思い出される。"
+ },
+ {
+  "id": "d141",
+  "lv": 2,
+  "tag": "stand for",
+  "en": "\"UN\" <u>stands for</u> \"United Nations.\"",
+  "c": [
+   "〜を表す",
+   "〜を支持しない",
+   "〜と書き間違える",
+   "〜から生まれる"
+  ],
+  "exp": "stand for は「（略語・記号が）〜を表す」で represent と同じ。「〜を支持する」の意味もある。",
+  "ja": "「UN」は「United Nations（国際連合）」を表す。"
+ },
+ {
+  "id": "d142",
+  "lv": 2,
+  "tag": "stand out",
+  "en": "Her bright red coat <u>stood out</u> in the crowd.",
+  "c": [
+   "目立つ",
+   "隠れる",
+   "色あせる",
+   "似合わない"
+  ],
+  "exp": "stand out は「目立つ」。形容詞 outstanding（際立った、優れた）とつなげて覚えるとよい。",
+  "ja": "彼女の真っ赤なコートは人混みの中で目立った。"
+ },
+ {
+  "id": "d143",
+  "lv": 2,
+  "tag": "turn up",
+  "en": "Three hours later, my lost wallet <u>turned up</u> in the car.",
+  "c": [
+   "見つかる",
+   "盗まれる",
+   "壊れる",
+   "捨てられる"
+  ],
+  "exp": "turn up は「現れる、（なくした物が）見つかる」で show up に近い。「（音量）を上げる」の意味もある。",
+  "ja": "3時間後、なくした財布が車の中から見つかった。"
+ },
+ {
+  "id": "d144",
+  "lv": 2,
+  "tag": "bring about",
+  "en": "The new teacher <u>brought about</u> big changes in the club.",
+  "c": [
+   "〜をもたらす",
+   "〜を防ぐ",
+   "〜に反対する",
+   "〜に気づく"
+  ],
+  "exp": "bring about は「〜をもたらす、引き起こす」で cause と同じ。変化や結果を目的語にとることが多い。",
+  "ja": "新しい先生は部活に大きな変化をもたらした。"
+ },
+ {
+  "id": "d145",
+  "lv": 2,
+  "tag": "carry on",
+  "en": "Please <u>carry on</u> with your work; I'll wait here.",
+  "c": [
+   "続ける",
+   "中断する",
+   "片付ける",
+   "見直す"
+  ],
+  "exp": "carry on は「続ける」で continue と同じ。carry on with＋名詞、carry on ~ing の形で使う。",
+  "ja": "どうぞ作業を続けてください。ここで待っていますから。"
+ },
+ {
+  "id": "d146",
+  "lv": 2,
+  "tag": "do without",
+  "en": "I can't <u>do without</u> my glasses when I read.",
+  "c": [
+   "〜なしで済ませる",
+   "〜を買い足す",
+   "〜を新しくする",
+   "〜を探しに行く"
+  ],
+  "exp": "do without は「〜なしで済ませる」。can't do without で「〜なしではやっていけない」となる。",
+  "ja": "読書のときは眼鏡なしではいられない。"
+ },
+ {
+  "id": "d147",
+  "lv": 2,
+  "tag": "drop by",
+  "en": "<u>Drop by</u> my house anytime you're in the neighborhood.",
+  "c": [
+   "立ち寄る",
+   "引っ越してくる",
+   "電話をかける",
+   "通り過ぎる"
+  ],
+  "exp": "drop by は「（ちょっと）立ち寄る」で drop in・stop by と同じ。",
+  "ja": "近所に来たら、いつでもうちに寄ってね。"
+ },
+ {
+  "id": "d148",
+  "lv": 2,
+  "tag": "end up",
+  "en": "We got lost and <u>ended up</u> at a completely different station.",
+  "c": [
+   "結局〜に行き着く",
+   "〜を出発する",
+   "〜を目指す",
+   "〜を通り過ぎる"
+  ],
+  "exp": "end up は「最後には〜になる、結局〜する」。end up ~ing の形もよく使う。",
+  "ja": "道に迷い、結局まったく別の駅に着いてしまった。"
+ },
+ {
+  "id": "d149",
+  "lv": 2,
+  "tag": "fall behind",
+  "en": "If you miss too many classes, you'll <u>fall behind</u> the others.",
+  "c": [
+   "〜に遅れをとる",
+   "〜を追い越す",
+   "〜に追いつく",
+   "〜と協力する"
+  ],
+  "exp": "fall behind は「〜に遅れをとる」。catch up with（〜に追いつく）と反対の関係。",
+  "ja": "授業を休みすぎると、ほかの人に遅れをとるよ。"
+ },
+ {
+  "id": "d150",
+  "lv": 2,
+  "tag": "get in touch with",
+  "en": "I'll <u>get in touch with</u> you when the results come out.",
+  "c": [
+   "〜に連絡する",
+   "〜と縁を切る",
+   "〜を待たせる",
+   "〜に会いに行く"
+  ],
+  "exp": "get in touch with は「〜に連絡をとる」。keep in touch with は「〜と連絡を取り続ける」。",
+  "ja": "結果が出たら連絡します。"
+ },
+ {
+  "id": "d151",
+  "lv": 2,
+  "tag": "keep in mind",
+  "en": "<u>Keep in mind</u> that the museum is closed on Mondays.",
+  "c": [
+   "心に留めておく",
+   "忘れてしまう",
+   "確かめに行く",
+   "うわさで聞く"
+  ],
+  "exp": "keep in mind は「〜を覚えておく、心に留める」で bear in mind と同じ。目的語が長いと keep in mind that ... の語順になる。",
+  "ja": "美術館は月曜日が休館だということを覚えておいて。"
+ },
+ {
+  "id": "d152",
+  "lv": 2,
+  "tag": "leave out",
+  "en": "Don't <u>leave out</u> any important details in your report.",
+  "c": [
+   "〜を省く",
+   "〜を強調する",
+   "〜を書き加える",
+   "〜を調べ直す"
+  ],
+  "exp": "leave out は「〜を省く、抜かす」で omit と同じ。「仲間外れにする」の意味もある。",
+  "ja": "報告書では重要な点を何も省かないように。"
+ },
+ {
+  "id": "d153",
+  "lv": 2,
+  "tag": "pass away",
+  "en": "Her grandfather <u>passed away</u> peacefully last winter.",
+  "c": [
+   "亡くなる",
+   "引退する",
+   "引っ越す",
+   "入院する"
+  ],
+  "exp": "pass away は die の遠回しで丁寧な言い方。人の死について話すときに使う。",
+  "ja": "彼女の祖父は去年の冬、安らかに亡くなった。"
+ },
+ {
+  "id": "d154",
+  "lv": 2,
+  "tag": "rely on",
+  "en": "Many farmers <u>rely on</u> the weather forecast to plan their work.",
+  "c": [
+   "〜に頼る",
+   "〜を疑う",
+   "〜を変更する",
+   "〜を無視する"
+  ],
+  "exp": "rely on は「〜に頼る、〜を当てにする」で depend on・count on と同じ。形容詞は reliable（頼りになる）。",
+  "ja": "多くの農家は仕事の計画を立てるのに天気予報に頼っている。"
+ },
+ {
+  "id": "d155",
+  "lv": 2,
+  "tag": "result in",
+  "en": "The heavy snow <u>resulted in</u> many train delays.",
+  "c": [
+   "〜という結果になる",
+   "〜が原因で起こる",
+   "〜を防ぐ",
+   "〜を減らす"
+  ],
+  "exp": "A result in B は「Aの結果Bになる」で原因が主語。A result from B は「AはBから生じる」で結果が主語になる。",
+  "ja": "大雪の結果、多くの電車が遅れた。"
+ },
+ {
+  "id": "d156",
+  "lv": 2,
+  "tag": "result from",
+  "en": "Many traffic accidents <u>result from</u> careless driving.",
+  "c": [
+   "〜から生じる",
+   "〜という結果になる",
+   "〜を減らす",
+   "〜を防止する"
+  ],
+  "exp": "result from は「〜から生じる、〜が原因である」で、結果が主語。result in と矢印の向きが逆。",
+  "ja": "多くの交通事故は不注意な運転から生じる。"
+ },
+ {
+  "id": "d157",
+  "lv": 2,
+  "tag": "refer to",
+  "en": "The speaker often <u>referred to</u> her own experience abroad.",
+  "c": [
+   "〜に言及する",
+   "〜を隠す",
+   "〜を否定する",
+   "〜を忘れる"
+  ],
+  "exp": "refer to は「〜に言及する」「〜を参照する」「〜を指す」の3つの意味が重要。",
+  "ja": "講演者はたびたび自分の海外での経験に触れた。"
+ },
+ {
+  "id": "d158",
+  "lv": 2,
+  "tag": "see off",
+  "en": "We went to the airport to <u>see off</u> our friend.",
+  "c": [
+   "〜を見送る",
+   "〜を出迎える",
+   "〜を探す",
+   "〜を案内する"
+  ],
+  "exp": "see off は「（人）を見送る」。代名詞なら see her off の語順になり、出迎えは meet / pick up。",
+  "ja": "友達を見送りに空港へ行った。"
+ },
+ {
+  "id": "d159",
+  "lv": 2,
+  "tag": "set off",
+  "en": "We <u>set off</u> early to avoid the traffic.",
+  "c": [
+   "出発する",
+   "到着する",
+   "引き返す",
+   "遅れる"
+  ],
+  "exp": "set off は「出発する」で set out・start と同じ。他動詞では「（爆発・警報）を引き起こす」の意味もある。",
+  "ja": "渋滞を避けるため、早めに出発した。"
+ },
+ {
+  "id": "d160",
+  "lv": 2,
+  "tag": "take into account",
+  "en": "You should <u>take into account</u> the cost of the trip before you decide.",
+  "c": [
+   "〜を考慮に入れる",
+   "〜を気にしない",
+   "〜を割り引く",
+   "〜を後回しにする"
+  ],
+  "exp": "take A into account は「Aを考慮に入れる」で consider と同じ。A が長いと take into account A の語順になる。",
+  "ja": "決める前に費用を考慮に入れるべきだ。"
+ },
+ {
+  "id": "d161",
+  "lv": 2,
+  "tag": "think over",
+  "en": "Let me <u>think over</u> your offer for a few days.",
+  "c": [
+   "〜をよく考える",
+   "〜を断る",
+   "〜を忘れる",
+   "〜をすぐに受ける"
+  ],
+  "exp": "think over は「〜をじっくり考える」。結論を急がず検討する感じで consider と近い。",
+  "ja": "あなたの申し出を数日よく考えさせてください。"
+ },
+ {
+  "id": "d162",
+  "lv": 2,
+  "tag": "try out",
+  "en": "We're <u>trying out</u> a new way of practicing the relay.",
+  "c": [
+   "〜を試してみる",
+   "〜をやめる",
+   "〜をまねる",
+   "〜を禁止する"
+  ],
+  "exp": "try out は「〜を試してみる」。try out for＋チームで「〜の入団テストを受ける」。",
+  "ja": "リレーの新しい練習方法を試している。"
+ },
+ {
+  "id": "d163",
+  "lv": 2,
+  "tag": "work out",
+  "en": "Don't worry; things will <u>work out</u> in the end.",
+  "c": [
+   "うまくいく",
+   "悪化する",
+   "終わってしまう",
+   "止まる"
+  ],
+  "exp": "work out は「うまくいく」「（問題）を解く」「運動する」など意味が多い。主語が物事なら「うまくいく」。",
+  "ja": "心配しないで。最後には物事はうまくいくよ。"
+ },
+ {
+  "id": "d164",
+  "lv": 2,
+  "tag": "in charge of",
+  "en": "Ms. Tanaka is <u>in charge of</u> the drama club.",
+  "c": [
+   "〜を担当して",
+   "〜に反対して",
+   "〜に所属して",
+   "〜の代わりに"
+  ],
+  "exp": "in charge of は「〜を担当して、〜の責任者で」。take charge of は「〜を引き受ける」と動作を表す。",
+  "ja": "田中先生が演劇部の担当です。"
+ },
+ {
+  "id": "d165",
+  "lv": 2,
+  "tag": "in terms of",
+  "en": "<u>In terms of</u> price, this phone is the best choice.",
+  "c": [
+   "〜の点から",
+   "〜にもかかわらず",
+   "〜と引きかえに",
+   "〜の代わりに"
+  ],
+  "exp": "in terms of は「〜の点から、〜に関して」。比較や評価の観点を示すときに使う。",
+  "ja": "価格の点では、この電話がいちばんよい選択だ。"
+ },
+ {
+  "id": "d166",
+  "lv": 2,
+  "tag": "in spite of",
+  "en": "<u>In spite of</u> the rain, the marathon went ahead.",
+  "c": [
+   "〜にもかかわらず",
+   "〜のおかげで",
+   "〜のために",
+   "〜の代わりに"
+  ],
+  "exp": "in spite of＋名詞は「〜にもかかわらず」で despite と同じ。despite of とは言わない。",
+  "ja": "雨にもかかわらず、マラソンは予定どおり行われた。"
+ },
+ {
+  "id": "d167",
+  "lv": 2,
+  "tag": "on behalf of",
+  "en": "The captain gave a speech <u>on behalf of</u> the whole team.",
+  "c": [
+   "〜を代表して",
+   "〜に反対して",
+   "〜とは別に",
+   "〜を目指して"
+  ],
+  "exp": "on behalf of は「〜を代表して、〜の代わりに」。手紙やあいさつでよく使う。",
+  "ja": "キャプテンがチーム全体を代表してスピーチをした。"
+ },
+ {
+  "id": "d168",
+  "lv": 2,
+  "tag": "in case",
+  "en": "Take a jacket <u>in case</u> it gets cold tonight.",
+  "c": [
+   "〜するといけないから",
+   "〜するまでに",
+   "〜した後で",
+   "〜するかぎり"
+  ],
+  "exp": "in case＋文は「〜するといけないから、〜に備えて」。in case of＋名詞は「〜の場合には」。",
+  "ja": "今夜寒くなるといけないから、上着を持って行って。"
+ },
+ {
+  "id": "d169",
+  "lv": 2,
+  "tag": "as long as",
+  "en": "You can borrow my bike <u>as long as</u> you bring it back by six.",
+  "c": [
+   "〜しさえすれば",
+   "〜するとすぐに",
+   "〜だけれども",
+   "〜する前に"
+  ],
+  "exp": "as long as は「〜しさえすれば（条件）」「〜する間は（時間）」。範囲を表す as far as と区別する。",
+  "ja": "6時までに返してくれるなら、私の自転車を借りてもいいよ。"
+ },
+ {
+  "id": "d170",
+  "lv": 2,
+  "tag": "no matter what",
+  "en": "<u>No matter what</u> happens, I'll be on your side.",
+  "c": [
+   "たとえ何が〜しても",
+   "〜するときはいつも",
+   "〜であるかぎり",
+   "〜だからこそ"
+  ],
+  "exp": "no matter what は「たとえ何が〜しても」で whatever と同じ。no matter how / who なども同じ型。",
+  "ja": "たとえ何が起きても、私はあなたの味方だ。"
+ },
+ {
+  "id": "d171",
+  "lv": 2,
+  "tag": "in particular",
+  "en": "I love all sports, but soccer <u>in particular</u>.",
+  "c": [
+   "特に",
+   "全体として",
+   "たまに",
+   "ほとんど〜ない"
+  ],
+  "exp": "in particular は「特に」で particularly・especially と同じ。名詞の後ろに置かれることも多い。",
+  "ja": "スポーツは全部好きだが、特にサッカーが好きだ。"
+ },
+ {
+  "id": "d172",
+  "lv": 2,
+  "tag": "on the whole",
+  "en": "<u>On the whole</u>, the trip was a success.",
+  "c": [
+   "全体として",
+   "部分的に",
+   "当初は",
+   "偶然にも"
+  ],
+  "exp": "on the whole は「全体として、概して」で in general や by and large に近い。",
+  "ja": "全体として、その旅行は成功だった。"
+ },
+ {
+  "id": "d173",
+  "lv": 2,
+  "tag": "in advance",
+  "en": "Please buy your tickets <u>in advance</u>.",
+  "c": [
+   "前もって",
+   "後で",
+   "その場で",
+   "まとめて"
+  ],
+  "exp": "in advance は「前もって」で beforehand と同じ。in advance of＋名詞で「〜より前に」。",
+  "ja": "チケットは前もって買っておいてください。"
+ },
+ {
+  "id": "d174",
+  "lv": 2,
+  "tag": "at a loss",
+  "en": "I was <u>at a loss</u> for words when I heard the news.",
+  "c": [
+   "途方に暮れて",
+   "大喜びして",
+   "腹を立てて",
+   "安心して"
+  ],
+  "exp": "at a loss は「途方に暮れて、困って」。at a loss for words で「言葉に詰まって」。",
+  "ja": "その知らせを聞いて、私は言葉を失った。"
+ },
+ {
+  "id": "d175",
+  "lv": 2,
+  "tag": "by chance",
+  "en": "I met my cousin <u>by chance</u> at the concert.",
+  "c": [
+   "偶然",
+   "わざと",
+   "約束どおり",
+   "ようやく"
+  ],
+  "exp": "by chance は「偶然に」で by accident と同じ。反対は on purpose（わざと）。",
+  "ja": "コンサートで偶然いとこに会った。"
+ },
+ {
+  "id": "d176",
+  "lv": 2,
+  "tag": "in vain",
+  "en": "They searched for the missing cat <u>in vain</u>.",
+  "c": [
+   "むだに",
+   "熱心に",
+   "一晩中",
+   "すぐに"
+  ],
+  "exp": "in vain は「むだに、むなしく」。努力が結果につながらなかったことを表す。",
+  "ja": "彼らはいなくなった猫を探したが、むだだった。"
+ },
+ {
+  "id": "d177",
+  "lv": 2,
+  "tag": "for good",
+  "en": "My cousin moved to Canada <u>for good</u>.",
+  "c": [
+   "永久に",
+   "しばらくの間",
+   "仕事のために",
+   "休暇で"
+  ],
+  "exp": "for good は「永久に、これを最後に」で forever・permanently に近い。good の「よい」の意味ではない点に注意。",
+  "ja": "いとこはカナダに永住するために引っ越した。"
+ },
+ {
+  "id": "d178",
+  "lv": 2,
+  "tag": "out of order",
+  "en": "The vending machine is <u>out of order</u> again.",
+  "c": [
+   "故障して",
+   "売り切れで",
+   "新しくなって",
+   "使用中で"
+  ],
+  "exp": "out of order は「故障して」。「順番が乱れて」の意味もあり、in order（整然として）と反対。",
+  "ja": "自動販売機がまた故障している。"
+ },
+ {
+  "id": "d179",
+  "lv": 2,
+  "tag": "out of date",
+  "en": "This map is <u>out of date</u>; the new road isn't on it.",
+  "c": [
+   "時代遅れの",
+   "最新の",
+   "手書きの",
+   "不正確な縮尺の"
+  ],
+  "exp": "out of date は「時代遅れの、古くなった」で outdated と同じ。反対は up to date（最新の）。",
+  "ja": "この地図は古い。新しい道路が載っていない。"
+ },
+ {
+  "id": "d180",
+  "lv": 2,
+  "tag": "all of a sudden",
+  "en": "<u>All of a sudden</u>, the lights went out.",
+  "c": [
+   "突然",
+   "ゆっくりと",
+   "ついに",
+   "ときどき"
+  ],
+  "exp": "all of a sudden は「突然」で suddenly と同じ。",
+  "ja": "突然、明かりが消えた。"
+ },
+ {
+  "id": "d181",
+  "lv": 2,
+  "tag": "in the long run",
+  "en": "Saving a little every month will help you <u>in the long run</u>.",
+  "c": [
+   "長い目で見れば",
+   "短期的には",
+   "すぐに",
+   "偶然"
+  ],
+  "exp": "in the long run は「長い目で見れば、結局は」。反対は in the short run（短期的には）。",
+  "ja": "毎月少しずつ貯金することは、長い目で見れば役に立つ。"
+ },
+ {
+  "id": "d182",
+  "lv": 2,
+  "tag": "sooner or later",
+  "en": "<u>Sooner or later</u>, you'll need to tell her the truth.",
+  "c": [
+   "遅かれ早かれ",
+   "一度も〜ない",
+   "たった今",
+   "ときおり"
+  ],
+  "exp": "sooner or later は「遅かれ早かれ、いずれ」。順番を逆にしないこと。",
+  "ja": "遅かれ早かれ、彼女に本当のことを言わなければならないよ。"
+ },
+ {
+  "id": "d183",
+  "lv": 2,
+  "tag": "every other",
+  "en": "I go to the swimming school <u>every other</u> day.",
+  "c": [
+   "1つおきの",
+   "毎日の",
+   "ほとんどない",
+   "ほかのすべての"
+  ],
+  "exp": "every other＋単数名詞は「1つおきの」。every two days も「2日ごとに」で同じ意味になる。",
+  "ja": "私は1日おきにスイミングスクールに通っている。"
+ },
+ {
+  "id": "d184",
+  "lv": 2,
+  "tag": "as usual",
+  "en": "<u>As usual</u>, Ryo was the last to arrive.",
+  "c": [
+   "いつものように",
+   "珍しく",
+   "初めて",
+   "意外にも"
+  ],
+  "exp": "as usual は「いつものように」。than usual は「いつもより」で比較級と使う。",
+  "ja": "いつものように、リョウが最後に到着した。"
+ },
+ {
+  "id": "d185",
+  "lv": 2,
+  "tag": "regardless of",
+  "en": "Anyone can join the club <u>regardless of</u> age.",
+  "c": [
+   "〜に関係なく",
+   "〜に応じて",
+   "〜のために",
+   "〜を除いて"
+  ],
+  "exp": "regardless of は「〜に関係なく、〜を問わず」。irrespective of もほぼ同じ意味のかたい表現。",
+  "ja": "年齢に関係なく誰でもこのクラブに入れる。"
+ },
+ {
+  "id": "d186",
+  "lv": 2,
+  "tag": "rather than",
+  "en": "I'd like to walk <u>rather than</u> take a taxi.",
+  "c": [
+   "〜よりむしろ",
+   "〜に加えて",
+   "〜と同時に",
+   "〜の後で"
+  ],
+  "exp": "A rather than B は「BよりむしろA」。A と B は同じ形（ここでは動詞の原形）をそろえる。",
+  "ja": "タクシーに乗るよりむしろ歩きたい。"
+ },
+ {
+  "id": "d187",
+  "lv": 2,
+  "tag": "owing to",
+  "en": "<u>Owing to</u> the strong wind, the ferry did not run.",
+  "c": [
+   "〜のために（原因）",
+   "〜にもかかわらず",
+   "〜に備えて",
+   "〜に加えて"
+  ],
+  "exp": "owing to は「〜のために、〜が原因で」で because of・due to とほぼ同じ。やや書き言葉的。",
+  "ja": "強風のため、フェリーは運航しなかった。"
+ },
+ {
+  "id": "d188",
+  "lv": 2,
+  "tag": "compared with",
+  "en": "<u>Compared with</u> last year, this summer is much cooler.",
+  "c": [
+   "〜と比べると",
+   "〜に関しては",
+   "〜にもかかわらず",
+   "〜のおかげで"
+  ],
+  "exp": "compared with / compared to は「〜と比べると」。分詞構文から生まれた表現。",
+  "ja": "去年と比べると、今年の夏はずっと涼しい。"
+ },
+ {
+  "id": "d189",
+  "lv": 2,
+  "tag": "cannot help ~ing",
+  "en": "I <u>couldn't help laughing</u> at his funny face.",
+  "c": [
+   "〜せずにはいられない",
+   "〜するのを手伝えない",
+   "〜するのを避けた",
+   "〜するのがうまくない"
+  ],
+  "exp": "cannot help ~ing は「〜せずにはいられない」で cannot but do と同じ。help は「避ける」の意味。",
+  "ja": "彼のおかしな顔を見て、笑わずにはいられなかった。"
+ },
+ {
+  "id": "d190",
+  "lv": 2,
+  "tag": "be worth ~ing",
+  "en": "This museum <u>is worth visiting</u> at least once.",
+  "c": [
+   "〜する価値がある",
+   "〜する必要がない",
+   "〜するのは難しい",
+   "〜するのが禁じられている"
+  ],
+  "exp": "be worth ~ing は「〜する価値がある」。主語が動名詞の意味上の目的語になる点に注意（visit this museum）。",
+  "ja": "この博物館は少なくとも一度は訪れる価値がある。"
+ },
+ {
+  "id": "d191",
+  "lv": 2,
+  "tag": "feel like ~ing",
+  "en": "I don't <u>feel like going</u> out tonight.",
+  "c": [
+   "〜したい気がする",
+   "〜するのに慣れている",
+   "〜するふりをする",
+   "〜するのを忘れる"
+  ],
+  "exp": "feel like ~ing は「〜したい気がする」で want to do のくだけた言い方。feel like＋名詞は「〜のように感じる」。",
+  "ja": "今夜は出かける気がしない。"
+ },
+ {
+  "id": "d192",
+  "lv": 2,
+  "tag": "be busy ~ing",
+  "en": "Mom <u>was busy preparing</u> for the party.",
+  "c": [
+   "〜するのに忙しい",
+   "〜するのに飽きている",
+   "〜するのをやめている",
+   "〜するのが苦手だ"
+  ],
+  "exp": "be busy ~ing は「〜するのに忙しい」。be busy with＋名詞の形もあり、to 不定詞にはしない。",
+  "ja": "母はパーティーの準備で忙しかった。"
+ },
+ {
+  "id": "d193",
+  "lv": 2,
+  "tag": "spend time ~ing",
+  "en": "I <u>spent the whole afternoon reading</u> comics.",
+  "c": [
+   "〜して時間を過ごす",
+   "〜するのに時間を節約する",
+   "〜するのに時間が足りない",
+   "〜する時間を守る"
+  ],
+  "exp": "spend＋時間/お金＋~ing は「〜して時間を過ごす、〜にお金を使う」。to 不定詞にしない。",
+  "ja": "午後の間ずっと漫画を読んで過ごした。"
+ },
+ {
+  "id": "d194",
+  "lv": 2,
+  "tag": "have difficulty ~ing",
+  "en": "Many foreign visitors <u>have difficulty reading</u> kanji.",
+  "c": [
+   "〜するのに苦労する",
+   "〜するのを楽しむ",
+   "〜するのに慣れている",
+   "〜するのを拒む"
+  ],
+  "exp": "have difficulty (in) ~ing は「〜するのに苦労する」。have trouble ~ing も同じ意味。",
+  "ja": "多くの外国人観光客は漢字を読むのに苦労する。"
+ },
+ {
+  "id": "d195",
+  "lv": 2,
+  "tag": "prevent A from ~ing",
+  "en": "The heavy snow <u>prevented us from going</u> to school.",
+  "c": [
+   "Aが〜するのを妨げる",
+   "Aに〜するよう勧める",
+   "Aが〜するのを手伝う",
+   "Aに〜したことを謝る"
+  ],
+  "exp": "prevent A from ~ing は「Aが〜するのを妨げる」。keep / stop A from ~ing も同じ型。",
+  "ja": "大雪のため、私たちは学校へ行けなかった。"
+ },
+ {
+  "id": "d196",
+  "lv": 2,
+  "tag": "remind A of B",
+  "en": "This song always <u>reminds me of</u> our summer trip.",
+  "c": [
+   "AにBを思い出させる",
+   "AにBを忘れさせる",
+   "AからBを奪う",
+   "AにBを知らせない"
+  ],
+  "exp": "remind A of B は「AにBを思い出させる」。remind A to do は「Aに〜することを気づかせる」。",
+  "ja": "この歌を聞くといつも夏の旅行を思い出す。"
+ },
+ {
+  "id": "d197",
+  "lv": 2,
+  "tag": "thank A for B",
+  "en": "I want to <u>thank you for</u> your kind letter.",
+  "c": [
+   "BのことでAに感謝する",
+   "BのことでAに謝る",
+   "BのことでAを責める",
+   "BのためにAを選ぶ"
+  ],
+  "exp": "thank A for B は「BのことでAに感謝する」。B が動作なら thank you for coming のように動名詞にする。",
+  "ja": "親切なお手紙をありがとうございました。"
+ },
+ {
+  "id": "d198",
+  "lv": 2,
+  "tag": "blame A for B",
+  "en": "Don't <u>blame yourself for</u> the loss; we all made mistakes.",
+  "c": [
+   "BのことでAを責める",
+   "BのことでAに感謝する",
+   "BのためにAを許す",
+   "BについてAに尋ねる"
+  ],
+  "exp": "blame A for B は「BのことでAを責める、Bを Aのせいにする」。blame B on A の形もあり、語順に注意。",
+  "ja": "負けたことで自分を責めないで。みんなミスをしたんだから。"
+ },
+ {
+  "id": "d199",
+  "lv": 2,
+  "tag": "regard A as B",
+  "en": "Many people <u>regard him as</u> the best player in Japan.",
+  "c": [
+   "AをBとみなす",
+   "AをBに変える",
+   "AとBを比べる",
+   "AをBから区別する"
+  ],
+  "exp": "regard A as B は「AをBとみなす」で look on A as B・think of A as B と同じ。",
+  "ja": "多くの人が彼を日本一の選手だとみなしている。"
+ },
+ {
+  "id": "d200",
+  "lv": 2,
+  "tag": "provide A with B",
+  "en": "The school <u>provides every student with</u> a tablet.",
+  "c": [
+   "AにBを与える",
+   "AからBを取り上げる",
+   "AとBを交換する",
+   "AにBを貸してもらう"
+  ],
+  "exp": "provide A with B は「AにBを提供する」。provide B for A の語順もあり、前置詞の違いがよく問われる。",
+  "ja": "その学校は生徒全員にタブレットを支給している。"
+ },
+ {
+  "id": "d201",
+  "lv": 3,
+  "tag": "abide by",
+  "en": "All participants must <u>abide by</u> the rules of the competition.",
+  "c": [
+   "〜に従う",
+   "〜を破る",
+   "〜を作り直す",
+   "〜に異議を唱える"
+  ],
+  "exp": "abide by は「（規則・決定）に従う、守る」で obey・comply with と近い。かたい書き言葉で使われる。",
+  "ja": "参加者は全員、大会の規則に従わなければならない。"
+ },
+ {
+  "id": "d202",
+  "lv": 3,
+  "tag": "adhere to",
+  "en": "The company <u>adheres to</u> strict safety standards.",
+  "c": [
+   "〜を厳守する",
+   "〜を緩める",
+   "〜を見直す",
+   "〜を公表する"
+  ],
+  "exp": "adhere to は「（規則・信念）を固守する」「〜にくっつく」。名詞 adherence（固守）も重要。",
+  "ja": "その会社は厳しい安全基準を守っている。"
+ },
+ {
+  "id": "d203",
+  "lv": 3,
+  "tag": "allow for",
+  "en": "We should <u>allow for</u> traffic delays when planning the schedule.",
+  "c": [
+   "〜を考慮に入れる",
+   "〜を禁止する",
+   "〜を引き起こす",
+   "〜を軽視する"
+  ],
+  "exp": "allow for は「〜を考慮に入れる、見込んでおく」で take ~ into account と近い。allow（許す）の意味と区別する。",
+  "ja": "予定を立てるときは交通の遅れを見込んでおくべきだ。"
+ },
+ {
+  "id": "d204",
+  "lv": 3,
+  "tag": "attribute A to B",
+  "en": "Scientists <u>attribute the rise in temperature to</u> human activity.",
+  "c": [
+   "AをBのせいだと考える",
+   "AをBから切り離す",
+   "AをBに伝える",
+   "AをBと比べる"
+  ],
+  "exp": "attribute A to B は「AをBに帰する、Aの原因をBと考える」。be attributed to の受け身でもよく出る。",
+  "ja": "科学者たちは気温の上昇を人間の活動のせいだと考えている。"
+ },
+ {
+  "id": "d205",
+  "lv": 3,
+  "tag": "be bound to",
+  "en": "With so much talent, the team <u>is bound to</u> win sooner or later.",
+  "c": [
+   "きっと〜する",
+   "〜するのを禁じられている",
+   "〜しそうにない",
+   "〜したばかりだ"
+  ],
+  "exp": "be bound to do は「きっと〜する、〜する運命にある」。be sure to do と近い意味を持つ。",
+  "ja": "これほど才能がそろっていれば、そのチームはいずれきっと勝つ。"
+ },
+ {
+  "id": "d206",
+  "lv": 3,
+  "tag": "be indifferent to",
+  "en": "He seems <u>indifferent to</u> what others think of him.",
+  "c": [
+   "〜に無関心だ",
+   "〜に敏感だ",
+   "〜に依存している",
+   "〜に反発している"
+  ],
+  "exp": "be indifferent to は「〜に無関心だ」。different（異なる）と混同しないこと（名詞は indifference）。",
+  "ja": "彼は他人にどう思われるかに無関心なようだ。"
+ },
+ {
+  "id": "d207",
+  "lv": 3,
+  "tag": "be inclined to",
+  "en": "I'm <u>inclined to</u> agree with your opinion.",
+  "c": [
+   "〜したい気がする",
+   "〜するのを拒む",
+   "〜するのを強いられる",
+   "〜するのに失敗する"
+  ],
+  "exp": "be inclined to do は「〜したい気がする、〜する傾向がある」。断定を避けて控えめに意見を言うときにも使う。",
+  "ja": "あなたの意見に賛成したい気持ちです。"
+ },
+ {
+  "id": "d208",
+  "lv": 3,
+  "tag": "be subject to",
+  "en": "The schedule <u>is subject to</u> change without notice.",
+  "c": [
+   "〜を受けやすい",
+   "〜から守られている",
+   "〜と無関係だ",
+   "〜に反対している"
+  ],
+  "exp": "be subject to は「〜を受けやすい、〜の対象となる」。案内文の is subject to change（変更の可能性あり）は定番。",
+  "ja": "日程は予告なく変更されることがあります。"
+ },
+ {
+  "id": "d209",
+  "lv": 3,
+  "tag": "brush up on",
+  "en": "I need to <u>brush up on</u> my French before the trip to Paris.",
+  "c": [
+   "〜をやり直して磨く",
+   "〜をあきらめる",
+   "〜を初めて学ぶ",
+   "〜を他人に教える"
+  ],
+  "exp": "brush up (on) は「（忘れかけた技能）を磨き直す」。すでに一度身につけたものに使う。",
+  "ja": "パリ旅行の前にフランス語を磨き直す必要がある。"
+ },
+ {
+  "id": "d210",
+  "lv": 3,
+  "tag": "come to terms with",
+  "en": "It took years for him to <u>come to terms with</u> his failure.",
+  "c": [
+   "〜を受け入れる",
+   "〜を繰り返す",
+   "〜を人のせいにする",
+   "〜を隠し通す"
+  ],
+  "exp": "come to terms with は「（つらい事実）を受け入れる、折り合いをつける」。「〜と合意する」の意味もある。",
+  "ja": "彼が自分の失敗を受け入れるまでには何年もかかった。"
+ },
+ {
+  "id": "d211",
+  "lv": 3,
+  "tag": "come down with",
+  "en": "My brother <u>came down with</u> the flu the day before the trip.",
+  "c": [
+   "〜（病気）にかかる",
+   "〜から回復する",
+   "〜を予防する",
+   "〜をうつす"
+  ],
+  "exp": "come down with は「（病気）にかかる」で catch とほぼ同じ。かぜやインフルエンザなど軽い病気によく使う。",
+  "ja": "兄は旅行の前日にインフルエンザにかかった。"
+ },
+ {
+  "id": "d212",
+  "lv": 3,
+  "tag": "cut down on",
+  "en": "The doctor told my father to <u>cut down on</u> salt.",
+  "c": [
+   "〜を減らす",
+   "〜を増やす",
+   "〜を完全にやめる",
+   "〜を変える"
+  ],
+  "exp": "cut down on は「（量）を減らす」で reduce と同じ。完全にやめるなら give up / quit。",
+  "ja": "医者は父に塩分を控えるように言った。"
+ },
+ {
+  "id": "d213",
+  "lv": 3,
+  "tag": "do away with",
+  "en": "The school decided to <u>do away with</u> the old dress code.",
+  "c": [
+   "〜を廃止する",
+   "〜を導入する",
+   "〜を強化する",
+   "〜を守る"
+  ],
+  "exp": "do away with は「〜を廃止する」で abolish と同じ。制度や規則を目的語にとる。",
+  "ja": "学校は古い服装規定を廃止することに決めた。"
+ },
+ {
+  "id": "d214",
+  "lv": 3,
+  "tag": "draw on",
+  "en": "The author <u>drew on</u> her childhood memories to write the novel.",
+  "c": [
+   "〜を利用する",
+   "〜を隠す",
+   "〜を書き換える",
+   "〜を消し去る"
+  ],
+  "exp": "draw on は「（経験・知識・資源）を活用する、頼る」。draw upon とも言う。",
+  "ja": "作者は子ども時代の記憶をもとにその小説を書いた。"
+ },
+ {
+  "id": "d215",
+  "lv": 3,
+  "tag": "dwell on",
+  "en": "Don't <u>dwell on</u> the past; focus on what you can do now.",
+  "c": [
+   "〜をくよくよ考える",
+   "〜を忘れ去る",
+   "〜を美化する",
+   "〜を記録する"
+  ],
+  "exp": "dwell on は「〜をくよくよ考える、〜について長々と話す」。dwell 単独は「住む」。",
+  "ja": "過去をくよくよ考えないで、今できることに集中しよう。"
+ },
+ {
+  "id": "d216",
+  "lv": 3,
+  "tag": "fall back on",
+  "en": "If the plan fails, we can <u>fall back on</u> our savings.",
+  "c": [
+   "（いざというとき）〜に頼る",
+   "〜を使い果たす",
+   "〜を後回しにする",
+   "〜を取り返す"
+  ],
+  "exp": "fall back on は「（最後の手段として）〜に頼る」。後ろに下がって支えにするイメージ。",
+  "ja": "計画が失敗しても、貯金に頼ることができる。"
+ },
+ {
+  "id": "d217",
+  "lv": 3,
+  "tag": "fall through",
+  "en": "Our plan to camp by the lake <u>fell through</u> at the last minute.",
+  "c": [
+   "失敗に終わる",
+   "実現する",
+   "延期される",
+   "変更される"
+  ],
+  "exp": "fall through は「（計画などが）だめになる、失敗に終わる」。come true（実現する）と反対の結果。",
+  "ja": "湖畔でキャンプをする計画は直前でだめになった。"
+ },
+ {
+  "id": "d218",
+  "lv": 3,
+  "tag": "get across",
+  "en": "The teacher used pictures to <u>get the idea across</u>.",
+  "c": [
+   "〜をわからせる",
+   "〜を隠す",
+   "〜を忘れさせる",
+   "〜をからかう"
+  ],
+  "exp": "get across は「（考え）を相手に伝える、わからせる」。get A across (to B) の形でよく使う。",
+  "ja": "先生はその考えを伝えるために絵を使った。"
+ },
+ {
+  "id": "d219",
+  "lv": 3,
+  "tag": "give way to",
+  "en": "Sadness gradually <u>gave way to</u> hope.",
+  "c": [
+   "〜に取って代わられる",
+   "〜を引き起こす",
+   "〜と混ざり合う",
+   "〜を打ち負かす"
+  ],
+  "exp": "give way to は「〜に取って代わられる」「〜に屈する、道を譲る」。主語が消えて to の後ろが現れる流れ。",
+  "ja": "悲しみは次第に希望へと変わっていった。"
+ },
+ {
+  "id": "d220",
+  "lv": 3,
+  "tag": "go along with",
+  "en": "I'll <u>go along with</u> whatever the group decides.",
+  "c": [
+   "〜に同意する",
+   "〜に反対する",
+   "〜を取り消す",
+   "〜を見届ける"
+  ],
+  "exp": "go along with は「（決定・意見）に賛成する、従う」。「〜と一緒に行く」の意味もある。",
+  "ja": "グループが何を決めても、私はそれに従います。"
+ },
+ {
+  "id": "d221",
+  "lv": 3,
+  "tag": "hit on",
+  "en": "She <u>hit on</u> a clever way to save time.",
+  "c": [
+   "〜を思いつく",
+   "〜をぶつけて壊す",
+   "〜をあきらめる",
+   "〜をまねる"
+  ],
+  "exp": "hit on / hit upon は「（考え）をふと思いつく」で come up with に近い。偶然ひらめく感じ。",
+  "ja": "彼女は時間を節約する賢い方法を思いついた。"
+ },
+ {
+  "id": "d222",
+  "lv": 3,
+  "tag": "hold back",
+  "en": "She <u>held back</u> her tears during the farewell speech.",
+  "c": [
+   "〜を抑える",
+   "〜を流す",
+   "〜を見せびらかす",
+   "〜をぬぐう"
+  ],
+  "exp": "hold back は「（感情・涙）を抑える」「（人）を引き止める」。",
+  "ja": "彼女は別れのスピーチの間、涙をこらえた。"
+ },
+ {
+  "id": "d223",
+  "lv": 3,
+  "tag": "keep abreast of",
+  "en": "Reading the news helps you <u>keep abreast of</u> world events.",
+  "c": [
+   "〜に遅れずについていく",
+   "〜を知らないふりをする",
+   "〜を予言する",
+   "〜から距離を置く"
+  ],
+  "exp": "keep abreast of は「（最新の情報）に遅れずについていく」。keep up with に近いかたい表現。",
+  "ja": "ニュースを読めば世界の出来事に遅れずについていける。"
+ },
+ {
+  "id": "d224",
+  "lv": 3,
+  "tag": "lay off",
+  "en": "The factory had to <u>lay off</u> fifty workers.",
+  "c": [
+   "〜を一時解雇する",
+   "〜を新たに雇う",
+   "〜を昇進させる",
+   "〜を訓練する"
+  ],
+  "exp": "lay off は「（従業員）を一時解雇する」。名詞 layoff（一時解雇）も覚えておく。",
+  "ja": "工場は50人の労働者を解雇しなければならなかった。"
+ },
+ {
+  "id": "d225",
+  "lv": 3,
+  "tag": "make do with",
+  "en": "We had no milk, so we <u>made do with</u> water.",
+  "c": [
+   "〜で間に合わせる",
+   "〜を買いに行く",
+   "〜を捨てる",
+   "〜を断る"
+  ],
+  "exp": "make do with は「（不十分なもの）で間に合わせる」。make do without は「〜なしで済ませる」。",
+  "ja": "牛乳がなかったので、水で間に合わせた。"
+ },
+ {
+  "id": "d226",
+  "lv": 3,
+  "tag": "make light of",
+  "en": "He <u>made light of</u> his injury and kept playing.",
+  "c": [
+   "〜を軽く見る",
+   "〜を大げさに言う",
+   "〜を治療する",
+   "〜を隠しきれない"
+  ],
+  "exp": "make light of は「〜を軽んじる」。反対の「〜を重視する」は make much of / think much of。",
+  "ja": "彼はけがを軽く見て、プレーを続けた。"
+ },
+ {
+  "id": "d227",
+  "lv": 3,
+  "tag": "make the most of",
+  "en": "<u>Make the most of</u> your time in high school.",
+  "c": [
+   "〜を最大限に活用する",
+   "〜を無駄にする",
+   "〜を早く終わらせる",
+   "〜を嫌がる"
+  ],
+  "exp": "make the most of は「〜を最大限に活用する」。不利な状況を「精一杯利用する」は make the best of。",
+  "ja": "高校生活の時間を最大限に生かしなさい。"
+ },
+ {
+  "id": "d228",
+  "lv": 3,
+  "tag": "nothing but",
+  "en": "This box contains <u>nothing but</u> old letters.",
+  "c": [
+   "〜だけ",
+   "〜以外のすべて",
+   "決して〜でない",
+   "〜さえない"
+  ],
+  "exp": "nothing but は「〜だけ、〜にすぎない」で only と同じ。anything but（決して〜でない）と区別する。",
+  "ja": "この箱には古い手紙しか入っていない。"
+ },
+ {
+  "id": "d229",
+  "lv": 3,
+  "tag": "anything but",
+  "en": "The test was <u>anything but</u> easy.",
+  "c": [
+   "決して〜でない",
+   "〜にすぎない",
+   "ほとんど〜だ",
+   "〜のほかに"
+  ],
+  "exp": "anything but は「決して〜でない」で far from と近い。nothing but（〜だけ）と混同しやすい。",
+  "ja": "そのテストは決して簡単ではなかった。"
+ },
+ {
+  "id": "d230",
+  "lv": 3,
+  "tag": "pass out",
+  "en": "He <u>passed out</u> from the heat during the ceremony.",
+  "c": [
+   "気を失う",
+   "帰宅する",
+   "汗をかく",
+   "退場する"
+  ],
+  "exp": "pass out は「気を失う」で faint と同じ。「〜を配る」という他動詞の意味もある。",
+  "ja": "彼は式典の最中に暑さで気を失った。"
+ },
+ {
+  "id": "d231",
+  "lv": 3,
+  "tag": "rule out",
+  "en": "The police haven't <u>ruled out</u> the possibility of an accident.",
+  "c": [
+   "〜を除外する",
+   "〜を確認する",
+   "〜を発表する",
+   "〜を強調する"
+  ],
+  "exp": "rule out は「（可能性）を除外する」で exclude と近い。可能性を消すイメージ。",
+  "ja": "警察は事故である可能性を排除していない。"
+ },
+ {
+  "id": "d232",
+  "lv": 3,
+  "tag": "see to",
+  "en": "I'll <u>see to</u> the drinks if you prepare the food.",
+  "c": [
+   "〜を引き受ける",
+   "〜を飲み干す",
+   "〜を見落とす",
+   "〜を断る"
+  ],
+  "exp": "see to は「〜を引き受ける、〜の手配をする」。see to it that ... で「〜するように取りはからう」。",
+  "ja": "あなたが食べ物を用意してくれるなら、飲み物は私が引き受けます。"
+ },
+ {
+  "id": "d233",
+  "lv": 3,
+  "tag": "set about",
+  "en": "After breakfast, we <u>set about</u> cleaning the garage.",
+  "c": [
+   "〜に取りかかる",
+   "〜を中断する",
+   "〜を延期する",
+   "〜をやり終える"
+  ],
+  "exp": "set about は「〜に取りかかる、〜し始める」。set about ~ing の形で使う。",
+  "ja": "朝食後、私たちはガレージの掃除に取りかかった。"
+ },
+ {
+  "id": "d234",
+  "lv": 3,
+  "tag": "settle down",
+  "en": "After years of traveling, he <u>settled down</u> in a small village.",
+  "c": [
+   "身を落ち着ける",
+   "旅に出る",
+   "引っ越しを繰り返す",
+   "有名になる"
+  ],
+  "exp": "settle down は「（住居・生活を）落ち着ける」「落ち着く、静まる」。",
+  "ja": "何年も旅をした後、彼は小さな村に落ち着いた。"
+ },
+ {
+  "id": "d235",
+  "lv": 3,
+  "tag": "sort out",
+  "en": "We need to <u>sort out</u> this misunderstanding before it gets worse.",
+  "c": [
+   "〜を解決する",
+   "〜を広める",
+   "〜を悪化させる",
+   "〜を忘れる"
+  ],
+  "exp": "sort out は「（問題）を解決する」「〜を整理する」。work out に近い。",
+  "ja": "悪化する前に、この誤解を解く必要がある。"
+ },
+ {
+  "id": "d236",
+  "lv": 3,
+  "tag": "stand by",
+  "en": "Her friends <u>stood by</u> her during the difficult time.",
+  "c": [
+   "〜を支える",
+   "〜を裏切る",
+   "〜を避ける",
+   "〜を批判する"
+  ],
+  "exp": "stand by は「〜を支持する、味方する」のほか、「待機する」「傍観する」の意味もある。",
+  "ja": "つらい時期、友人たちは彼女を支えた。"
+ },
+ {
+  "id": "d237",
+  "lv": 3,
+  "tag": "stick to",
+  "en": "Once you make a plan, <u>stick to</u> it.",
+  "c": [
+   "〜をやり通す",
+   "〜を見直す",
+   "〜を書き留める",
+   "〜を人に勧める"
+  ],
+  "exp": "stick to は「（計画・決定）を守り通す、固守する」。くっついて離れないイメージ。",
+  "ja": "一度計画を立てたら、それを守り通しなさい。"
+ },
+ {
+  "id": "d238",
+  "lv": 3,
+  "tag": "take for granted",
+  "en": "We often <u>take clean water for granted</u>.",
+  "c": [
+   "〜を当然と思う",
+   "〜を疑う",
+   "〜を大切にする",
+   "〜を節約する"
+  ],
+  "exp": "take A for granted は「Aを当然のことと思う」。A が長いと take it for granted that ... の形になる。",
+  "ja": "私たちはきれいな水をしばしば当然のものと思っている。"
+ },
+ {
+  "id": "d239",
+  "lv": 3,
+  "tag": "take to",
+  "en": "The new student quickly <u>took to</u> her classmates.",
+  "c": [
+   "〜を好きになる",
+   "〜を避ける",
+   "〜に抗議する",
+   "〜をからかう"
+  ],
+  "exp": "take to は「〜を好きになる、〜になじむ」。take to ~ing は「〜する習慣になる」。",
+  "ja": "新しく来た生徒はすぐにクラスメートになじんだ。"
+ },
+ {
+  "id": "d240",
+  "lv": 3,
+  "tag": "tell A from B",
+  "en": "Can you <u>tell a crow from</u> a raven?",
+  "c": [
+   "AとBを区別する",
+   "AをBに伝える",
+   "AをBに変える",
+   "AをBと結びつける"
+  ],
+  "exp": "tell A from B は「AとBを見分ける」で distinguish A from B・know A from B と同じ。",
+  "ja": "カラスとワタリガラスを見分けられますか。"
+ },
+ {
+  "id": "d241",
+  "lv": 3,
+  "tag": "wear out",
+  "en": "My running shoes <u>wore out</u> after a year.",
+  "c": [
+   "すり減る",
+   "色あせる",
+   "窮屈になる",
+   "盗まれる"
+  ],
+  "exp": "wear out は「すり減る、使い古す」。be worn out で「疲れ切っている」の意味にもなる。",
+  "ja": "ランニングシューズは1年ですり切れた。"
+ },
+ {
+  "id": "d242",
+  "lv": 3,
+  "tag": "wind up",
+  "en": "If you keep spending like this, you'll <u>wind up</u> with no money.",
+  "c": [
+   "結局〜になる",
+   "〜から抜け出す",
+   "〜をためる",
+   "〜を避ける"
+  ],
+  "exp": "wind up は「結局〜になる」で end up と同じ。「（会議など）を終える」の意味もある。",
+  "ja": "こんなふうにお金を使い続けたら、結局一文なしになるよ。"
+ },
+ {
+  "id": "d243",
+  "lv": 3,
+  "tag": "yield to",
+  "en": "The government finally <u>yielded to</u> public pressure.",
+  "c": [
+   "〜に屈する",
+   "〜をはね返す",
+   "〜を無視する",
+   "〜を強める"
+  ],
+  "exp": "yield to は「〜に屈する、譲る」で give in to と同じ。yield は「（作物・利益）を生む」の意味もある。",
+  "ja": "政府はついに世論の圧力に屈した。"
+ },
+ {
+  "id": "d244",
+  "lv": 3,
+  "tag": "at stake",
+  "en": "Thousands of jobs are <u>at stake</u> in this decision.",
+  "c": [
+   "危機にひんして",
+   "保証されて",
+   "議論されずに",
+   "増えつつあって"
+  ],
+  "exp": "at stake は「危うくなって、懸かって」。何かが失われるかもしれない状態を表す。",
+  "ja": "この決定に何千もの雇用が懸かっている。"
+ },
+ {
+  "id": "d245",
+  "lv": 3,
+  "tag": "at the mercy of",
+  "en": "Small boats are <u>at the mercy of</u> the waves.",
+  "c": [
+   "〜のなすがままで",
+   "〜を支配して",
+   "〜に守られて",
+   "〜から逃れて"
+  ],
+  "exp": "at the mercy of は「〜のなすがままで、〜に翻弄されて」。自分ではどうにもできない状態。",
+  "ja": "小さな船は波のなすがままだ。"
+ },
+ {
+  "id": "d246",
+  "lv": 3,
+  "tag": "by virtue of",
+  "en": "She got the job <u>by virtue of</u> her language skills.",
+  "c": [
+   "〜のおかげで",
+   "〜にもかかわらず",
+   "〜を犠牲にして",
+   "〜とは別に"
+  ],
+  "exp": "by virtue of は「〜のおかげで、〜によって」で because of のかたい言い方。",
+  "ja": "彼女は語学力のおかげでその仕事を得た。"
+ },
+ {
+  "id": "d247",
+  "lv": 3,
+  "tag": "for the sake of",
+  "en": "He moved to the countryside <u>for the sake of</u> his health.",
+  "c": [
+   "〜のために",
+   "〜を犠牲にして",
+   "〜にもかかわらず",
+   "〜に関係なく"
+  ],
+  "exp": "for the sake of は「〜のために、〜の利益のために」。for one's sake の形もある。",
+  "ja": "彼は健康のために田舎へ引っ越した。"
+ },
+ {
+  "id": "d248",
+  "lv": 3,
+  "tag": "in the wake of",
+  "en": "<u>In the wake of</u> the earthquake, many people volunteered.",
+  "c": [
+   "〜の後で",
+   "〜に先立って",
+   "〜に備えて",
+   "〜の代わりに"
+  ],
+  "exp": "in the wake of は「〜の後で、〜の結果として」。wake は船の通った跡のこと。",
+  "ja": "地震の後、多くの人がボランティアをした。"
+ },
+ {
+  "id": "d249",
+  "lv": 3,
+  "tag": "in light of",
+  "en": "<u>In light of</u> the new evidence, the case was reopened.",
+  "c": [
+   "〜を考慮して",
+   "〜を無視して",
+   "〜と引きかえに",
+   "〜に反して"
+  ],
+  "exp": "in light of は「〜を考慮して、〜に照らして」。in the light of とも言う。",
+  "ja": "新たな証拠を考慮して、その事件は再捜査された。"
+ },
+ {
+  "id": "d250",
+  "lv": 3,
+  "tag": "in the face of",
+  "en": "She remained calm <u>in the face of</u> danger.",
+  "c": [
+   "〜に直面して",
+   "〜を避けて",
+   "〜から離れて",
+   "〜を知らずに"
+  ],
+  "exp": "in the face of は「〜に直面して」「〜にもかかわらず」。face（顔を向ける）のイメージ。",
+  "ja": "彼女は危険に直面しても落ち着いていた。"
+ },
+ {
+  "id": "d251",
+  "lv": 3,
+  "tag": "on the verge of",
+  "en": "The rare bird is <u>on the verge of</u> extinction.",
+  "c": [
+   "今にも〜しそうで",
+   "〜から回復して",
+   "〜を免れて",
+   "〜とは無縁で"
+  ],
+  "exp": "on the verge of は「今にも〜しそうで、〜の寸前で」。on the brink of もほぼ同じ意味。",
+  "ja": "その珍しい鳥は絶滅の寸前にある。"
+ },
+ {
+  "id": "d252",
+  "lv": 3,
+  "tag": "out of the question",
+  "en": "Going out in this storm is <u>out of the question</u>.",
+  "c": [
+   "問題外の",
+   "当然の",
+   "議論中の",
+   "やむを得ない"
+  ],
+  "exp": "out of the question は「問題外で、不可能で」。out of question（疑いなく）と the の有無で意味が変わる。",
+  "ja": "この嵐の中を出かけるなんて問題外だ。"
+ },
+ {
+  "id": "d253",
+  "lv": 3,
+  "tag": "to the point",
+  "en": "His comments were short and <u>to the point</u>.",
+  "c": [
+   "要領を得た",
+   "的外れな",
+   "あいまいな",
+   "長ったらしい"
+  ],
+  "exp": "to the point は「要領を得た、的を射た」。反対は beside the point（的外れな）。",
+  "ja": "彼のコメントは短く要領を得ていた。"
+ },
+ {
+  "id": "d254",
+  "lv": 3,
+  "tag": "under way",
+  "en": "Preparations for the festival are already <u>under way</u>.",
+  "c": [
+   "進行中で",
+   "中止されて",
+   "延期されて",
+   "完了して"
+  ],
+  "exp": "under way は「進行中で」で in progress と同じ。underway と1語でも書く。",
+  "ja": "お祭りの準備はすでに進行中だ。"
+ },
+ {
+  "id": "d255",
+  "lv": 3,
+  "tag": "at odds with",
+  "en": "His words are <u>at odds with</u> his actions.",
+  "c": [
+   "〜と食い違って",
+   "〜と一致して",
+   "〜に支えられて",
+   "〜より優れて"
+  ],
+  "exp": "at odds with は「〜と食い違って、〜と対立して」。人について使うと「〜と争って」。",
+  "ja": "彼の言葉は行動と食い違っている。"
+ },
+ {
+  "id": "d256",
+  "lv": 3,
+  "tag": "by and large",
+  "en": "<u>By and large</u>, the new system works well.",
+  "c": [
+   "概して",
+   "まれに",
+   "一時的に",
+   "ほんの少し"
+  ],
+  "exp": "by and large は「概して、全体的に」で on the whole・generally と同じ。",
+  "ja": "概して、新しいシステムはうまく機能している。"
+ },
+ {
+  "id": "d257",
+  "lv": 3,
+  "tag": "in the event of",
+  "en": "<u>In the event of</u> fire, use the stairs, not the elevator.",
+  "c": [
+   "〜の場合には",
+   "〜を防ぐために",
+   "〜の後に",
+   "〜の最中を除いて"
+  ],
+  "exp": "in the event of は「（万一）〜の場合には」で in case of のかたい言い方。",
+  "ja": "火災の場合は、エレベーターではなく階段を使ってください。"
+ },
+ {
+  "id": "d258",
+  "lv": 3,
+  "tag": "in keeping with",
+  "en": "<u>In keeping with</u> tradition, the festival began with a drum performance.",
+  "c": [
+   "〜に従って",
+   "〜に反して",
+   "〜を無視して",
+   "〜の代わりに"
+  ],
+  "exp": "in keeping with は「〜と調和して、〜に従って」。反対は out of keeping with。",
+  "ja": "伝統に従い、祭りは太鼓の演奏で始まった。"
+ },
+ {
+  "id": "d259",
+  "lv": 3,
+  "tag": "once and for all",
+  "en": "Let's settle this argument <u>once and for all</u>.",
+  "c": [
+   "これを最後にきっぱりと",
+   "もう一度だけ試しに",
+   "一時的に",
+   "そのうち"
+  ],
+  "exp": "once and for all は「これを最後に、きっぱりと」。for good に近い。",
+  "ja": "この議論にきっぱりと決着をつけよう。"
+ },
+ {
+  "id": "d260",
+  "lv": 3,
+  "tag": "for the time being",
+  "en": "You can stay in this room <u>for the time being</u>.",
+  "c": [
+   "当分の間",
+   "永久に",
+   "すぐに",
+   "以前から"
+  ],
+  "exp": "for the time being は「当分の間、さしあたり」。for now に近く、for good（永久に）と対比して覚える。",
+  "ja": "当分の間、この部屋にいていいですよ。"
+ },
+ {
+  "id": "d261",
+  "lv": 3,
+  "tag": "at random",
+  "en": "The winners were chosen <u>at random</u>.",
+  "c": [
+   "無作為に",
+   "順番に",
+   "慎重に",
+   "投票で"
+  ],
+  "exp": "at random は「無作為に、でたらめに」。形容詞 random（無作為の）とつなげて覚える。",
+  "ja": "当選者は無作為に選ばれた。"
+ },
+ {
+  "id": "d262",
+  "lv": 3,
+  "tag": "behind the times",
+  "en": "My grandfather says his ideas are <u>behind the times</u>.",
+  "c": [
+   "時代遅れの",
+   "時代の先を行く",
+   "一般的な",
+   "非常識な"
+  ],
+  "exp": "behind the times は「時代遅れの」で out of date と近い。主に人や考え方に使う。",
+  "ja": "祖父は自分の考えは時代遅れだと言う。"
+ },
+ {
+  "id": "d263",
+  "lv": 3,
+  "tag": "let alone",
+  "en": "I can't swim fifty meters, <u>let alone</u> a kilometer.",
+  "c": [
+   "まして〜ない",
+   "〜はもちろん可能で",
+   "〜の代わりに",
+   "〜を目指して"
+  ],
+  "exp": "let alone は否定文の後で「まして〜ない」。much less・still less と同じ働き。",
+  "ja": "私は50メートルも泳げない。まして1キロなんて無理だ。"
+ },
+ {
+  "id": "d264",
+  "lv": 3,
+  "tag": "so to speak",
+  "en": "He is, <u>so to speak</u>, the brain of the team.",
+  "c": [
+   "いわば",
+   "もちろん",
+   "皮肉にも",
+   "ありがたいことに"
+  ],
+  "exp": "so to speak は「いわば」。たとえを使うときのクッションになり、as it were も同じ意味。",
+  "ja": "彼はいわば、チームの頭脳だ。"
+ },
+ {
+  "id": "d265",
+  "lv": 3,
+  "tag": "with a view to",
+  "en": "She is saving money <u>with a view to</u> studying abroad.",
+  "c": [
+   "〜する目的で",
+   "〜したことを理由に",
+   "〜したにもかかわらず",
+   "〜した後で"
+  ],
+  "exp": "with a view to ~ing は「〜する目的で」。to は前置詞なので後ろは動名詞。",
+  "ja": "彼女は留学するためにお金を貯めている。"
+ },
+ {
+  "id": "d266",
+  "lv": 3,
+  "tag": "call into question",
+  "en": "The new data <u>called into question</u> the old theory.",
+  "c": [
+   "〜に疑問を投げかける",
+   "〜を裏づける",
+   "〜を広める",
+   "〜を記録する"
+  ],
+  "exp": "call A into question は「Aに疑問を投げかける」。A が長いと call into question A の語順になる。",
+  "ja": "新しいデータは古い理論に疑問を投げかけた。"
+ },
+ {
+  "id": "d267",
+  "lv": 3,
+  "tag": "bear in mind",
+  "en": "<u>Bear in mind</u> that the last train leaves at eleven.",
+  "c": [
+   "〜を覚えておく",
+   "〜を確かめに行く",
+   "〜を忘れる",
+   "〜を言い忘れる"
+  ],
+  "exp": "bear in mind は「〜を心に留める」で keep in mind と同じ。目的語が長いと bear in mind that ... になる。",
+  "ja": "終電は11時に出ることを覚えておいて。"
+ },
+ {
+  "id": "d268",
+  "lv": 3,
+  "tag": "come into effect",
+  "en": "The new law will <u>come into effect</u> next April.",
+  "c": [
+   "施行される",
+   "廃止される",
+   "議論される",
+   "提案される"
+  ],
+  "exp": "come into effect は「（法律などが）施行される、効力を生じる」。take effect も同じ意味。",
+  "ja": "新しい法律は来年の4月に施行される。"
+ },
+ {
+  "id": "d269",
+  "lv": 3,
+  "tag": "give rise to",
+  "en": "The new policy <u>gave rise to</u> heated debate.",
+  "c": [
+   "〜を引き起こす",
+   "〜を鎮める",
+   "〜を避ける",
+   "〜を記録する"
+  ],
+  "exp": "give rise to は「〜を引き起こす、生じさせる」で cause・bring about と近い。",
+  "ja": "新しい政策は激しい議論を引き起こした。"
+ },
+ {
+  "id": "d270",
+  "lv": 3,
+  "tag": "play down",
+  "en": "The minister tried to <u>play down</u> the seriousness of the problem.",
+  "c": [
+   "〜を軽く見せる",
+   "〜を誇張する",
+   "〜を明らかにする",
+   "〜を解決する"
+  ],
+  "exp": "play down は「〜を重要でないように見せる、控えめに言う」。反対は play up（〜を強調する）。",
+  "ja": "大臣は問題の深刻さを小さく見せようとした。"
+ },
+ {
+  "id": "d271",
+  "lv": 3,
+  "tag": "part with",
+  "en": "I didn't want to <u>part with</u> my old guitar.",
+  "c": [
+   "〜を手放す",
+   "〜を修理する",
+   "〜を買い戻す",
+   "〜を練習する"
+  ],
+  "exp": "part with は「（物）を手放す」。part from は「（人）と別れる」と区別する。",
+  "ja": "古いギターを手放したくなかった。"
+ },
+ {
+  "id": "d272",
+  "lv": 3,
+  "tag": "run short of",
+  "en": "We're <u>running short of</u> time, so let's hurry.",
+  "c": [
+   "〜が足りなくなる",
+   "〜が余る",
+   "〜を節約する",
+   "〜を気にしない"
+  ],
+  "exp": "run short of は「〜が不足してくる」。run out of（使い果たす）より手前の段階。",
+  "ja": "時間が足りなくなってきたから、急ごう。"
+ },
+ {
+  "id": "d273",
+  "lv": 3,
+  "tag": "take on",
+  "en": "He <u>took on</u> too many responsibilities this year.",
+  "c": [
+   "〜を引き受ける",
+   "〜を押しつける",
+   "〜を手放す",
+   "〜を避ける"
+  ],
+  "exp": "take on は「（仕事・責任）を引き受ける」「（性質）を帯びる」「〜を雇う」と意味が多い。",
+  "ja": "彼は今年、責任をたくさん引き受けすぎた。"
+ },
+ {
+  "id": "d274",
+  "lv": 3,
+  "tag": "take in",
+  "en": "Many people were <u>taken in</u> by the fake website.",
+  "c": [
+   "だまされる",
+   "助けられる",
+   "招かれる",
+   "警告される"
+  ],
+  "exp": "take in は「〜をだます」「〜を理解する」「〜を泊める」など意味が多い。受け身 be taken in は「だまされる」。",
+  "ja": "多くの人がその偽サイトにだまされた。"
+ },
+ {
+  "id": "d275",
+  "lv": 3,
+  "tag": "turn a deaf ear to",
+  "en": "He <u>turned a deaf ear to</u> his parents' advice.",
+  "c": [
+   "〜に耳を貸さない",
+   "〜に熱心に耳を傾ける",
+   "〜を書き留める",
+   "〜を言い返す"
+  ],
+  "exp": "turn a deaf ear to は「〜に耳を貸さない」。ignore と近い。",
+  "ja": "彼は両親の忠告に耳を貸さなかった。"
+ },
+ {
+  "id": "d276",
+  "lv": 3,
+  "tag": "catch on",
+  "en": "The new dance quickly <u>caught on</u> among teenagers.",
+  "c": [
+   "流行する",
+   "すたれる",
+   "禁止される",
+   "批判される"
+  ],
+  "exp": "catch on は「流行する、人気が出る」。catch on to は「〜を理解する」。",
+  "ja": "その新しいダンスは10代の間ですぐに流行した。"
+ },
+ {
+  "id": "d277",
+  "lv": 3,
+  "tag": "die out",
+  "en": "Many old customs have <u>died out</u> in this region.",
+  "c": [
+   "すたれる",
+   "復活する",
+   "広まる",
+   "変化する"
+  ],
+  "exp": "die out は「（種・習慣が）絶滅する、すたれる」。die of / die from（〜で死ぬ）と区別する。",
+  "ja": "この地域では多くの古い習慣がすたれてしまった。"
+ },
+ {
+  "id": "d278",
+  "lv": 3,
+  "tag": "break out",
+  "en": "A fire <u>broke out</u> in the kitchen late at night.",
+  "c": [
+   "発生する",
+   "消し止められる",
+   "燃え広がらない",
+   "発見される"
+  ],
+  "exp": "break out は「（火事・戦争・病気が）突然起こる」。名詞 outbreak（発生）とつなげて覚える。",
+  "ja": "夜遅くに台所で火事が起きた。"
+ },
+ {
+  "id": "d279",
+  "lv": 3,
+  "tag": "hand down",
+  "en": "This recipe has been <u>handed down</u> for three generations.",
+  "c": [
+   "伝えられる",
+   "忘れられる",
+   "書き換えられる",
+   "売り払われる"
+  ],
+  "exp": "hand down は「（次の世代へ）〜を伝える」で pass down と同じ。",
+  "ja": "このレシピは3世代にわたって受け継がれている。"
+ },
+ {
+  "id": "d280",
+  "lv": 3,
+  "tag": "keep pace with",
+  "en": "Wages have not <u>kept pace with</u> rising prices.",
+  "c": [
+   "〜と歩調を合わせる",
+   "〜を追い越す",
+   "〜を引き下げる",
+   "〜を引き起こす"
+  ],
+  "exp": "keep pace with は「〜と歩調を合わせる、遅れずについていく」で keep up with と近い。",
+  "ja": "賃金は物価の上昇に追いついていない。"
+ },
+ {
+  "id": "d281",
+  "lv": 3,
+  "tag": "look up",
+  "en": "Things are finally <u>looking up</u> for our team.",
+  "c": [
+   "好転する",
+   "悪化する",
+   "停滞する",
+   "終わる"
+  ],
+  "exp": "look up は「〜を調べる」のほか、自動詞で「（状況が）よくなる」。主語が状況なら後者。",
+  "ja": "ようやく私たちのチームの状況がよくなってきた。"
+ },
+ {
+  "id": "d282",
+  "lv": 3,
+  "tag": "make sense of",
+  "en": "I couldn't <u>make sense of</u> the instructions.",
+  "c": [
+   "〜を理解する",
+   "〜を書き直す",
+   "〜を無視する",
+   "〜を翻訳する"
+  ],
+  "exp": "make sense of は「〜の意味を理解する」。make sense（意味をなす）と区別する。",
+  "ja": "説明書の意味がわからなかった。"
+ },
+ {
+  "id": "d283",
+  "lv": 3,
+  "tag": "put out",
+  "en": "The firefighters quickly <u>put out</u> the fire.",
+  "c": [
+   "〜を消す",
+   "〜をつける",
+   "〜を広げる",
+   "〜を発見する"
+  ],
+  "exp": "put out は「（火・明かり）を消す」で extinguish と同じ。「〜を出版する」の意味もある。",
+  "ja": "消防士たちはすぐに火を消した。"
+ },
+ {
+  "id": "d284",
+  "lv": 3,
+  "tag": "see through",
+  "en": "She <u>saw through</u> his lie immediately.",
+  "c": [
+   "〜を見抜く",
+   "〜を信じる",
+   "〜を見逃す",
+   "〜をまねる"
+  ],
+  "exp": "see through は「（うそ・計略）を見抜く」。see A through で「Aを最後までやり通す」の意味もある。",
+  "ja": "彼女は彼のうそをすぐに見抜いた。"
+ },
+ {
+  "id": "d285",
+  "lv": 3,
+  "tag": "stand up for",
+  "en": "You should <u>stand up for</u> what you believe in.",
+  "c": [
+   "〜を擁護する",
+   "〜を疑う",
+   "〜を捨てる",
+   "〜に反対する"
+  ],
+  "exp": "stand up for は「（人・権利・信念）を擁護する、守る」。stand up to は「〜に立ち向かう」。",
+  "ja": "自分の信じることは守るべきだ。"
+ },
+ {
+  "id": "d286",
+  "lv": 3,
+  "tag": "get the better of",
+  "en": "His curiosity <u>got the better of</u> him, and he opened the box.",
+  "c": [
+   "〜に打ち勝つ",
+   "〜を助ける",
+   "〜を落ち着かせる",
+   "〜を見捨てる"
+  ],
+  "exp": "get the better of は「〜に勝つ、〜を負かす」。感情が主語なら「（感情に）負けて〜してしまう」と訳すと自然。",
+  "ja": "好奇心に負けて、彼は箱を開けてしまった。"
+ },
+ {
+  "id": "d287",
+  "lv": 3,
+  "tag": "make a point of",
+  "en": "My father <u>makes a point of</u> walking for an hour every day.",
+  "c": [
+   "必ず〜することにしている",
+   "〜するのを避けている",
+   "〜するふりをしている",
+   "〜するのをやめている"
+  ],
+  "exp": "make a point of ~ing は「必ず〜することにしている、努めて〜する」。",
+  "ja": "父は毎日必ず1時間歩くことにしている。"
+ },
+ {
+  "id": "d288",
+  "lv": 3,
+  "tag": "take pains",
+  "en": "The editor <u>took pains</u> to check every fact.",
+  "c": [
+   "苦労する",
+   "手を抜く",
+   "ためらう",
+   "あきらめる"
+  ],
+  "exp": "take pains to do は「〜しようと骨を折る」。pains は「苦労、骨折り」の意味。",
+  "ja": "編集者はすべての事実を確認しようと骨を折った。"
+ },
+ {
+  "id": "d289",
+  "lv": 3,
+  "tag": "by leaps and bounds",
+  "en": "Her English has improved <u>by leaps and bounds</u>.",
+  "c": [
+   "飛躍的に",
+   "少しずつ",
+   "ほとんど〜ない",
+   "一時的に"
+  ],
+  "exp": "by leaps and bounds は「飛躍的に、急速に」。little by little（少しずつ）と対照的。",
+  "ja": "彼女の英語は飛躍的に上達した。"
+ },
+ {
+  "id": "d290",
+  "lv": 3,
+  "tag": "in the nick of time",
+  "en": "The ambulance arrived <u>in the nick of time</u>.",
+  "c": [
+   "ぎりぎり間に合って",
+   "大幅に遅れて",
+   "予定より早く",
+   "ちょうど去った後に"
+  ],
+  "exp": "in the nick of time は「ぎりぎり間に合って」。just in time を強めた表現。",
+  "ja": "救急車は危ういところで間に合った。"
+ },
+ {
+  "id": "d291",
+  "lv": 3,
+  "tag": "on the spot",
+  "en": "The reporter interviewed witnesses <u>on the spot</u>.",
+  "c": [
+   "その場で",
+   "後日",
+   "電話で",
+   "遠くから"
+  ],
+  "exp": "on the spot は「その場で、即座に」。現場にいる状態を表す。",
+  "ja": "記者はその場で目撃者に取材した。"
+ },
+ {
+  "id": "d292",
+  "lv": 3,
+  "tag": "at the expense of",
+  "en": "He finished the work <u>at the expense of</u> his health.",
+  "c": [
+   "〜を犠牲にして",
+   "〜のおかげで",
+   "〜を守って",
+   "〜に加えて"
+  ],
+  "exp": "at the expense of は「〜を犠牲にして」。at one's expense は「〜の費用で」。",
+  "ja": "彼は健康を犠牲にしてその仕事を終えた。"
+ },
+ {
+  "id": "d293",
+  "lv": 3,
+  "tag": "in accordance with",
+  "en": "The event was held <u>in accordance with</u> the safety guidelines.",
+  "c": [
+   "〜に従って",
+   "〜に反して",
+   "〜を無視して",
+   "〜より前に"
+  ],
+  "exp": "in accordance with は「（規則など）に従って」で according to のかたい言い方。",
+  "ja": "行事は安全指針に従って行われた。"
+ },
+ {
+  "id": "d294",
+  "lv": 3,
+  "tag": "in proportion to",
+  "en": "Your score will rise <u>in proportion to</u> the time you spend practicing.",
+  "c": [
+   "〜に比例して",
+   "〜に反比例して",
+   "〜とは関係なく",
+   "〜の代わりに"
+  ],
+  "exp": "in proportion to は「〜に比例して」。out of proportion to は「〜と釣り合わない」。",
+  "ja": "練習に費やす時間に比例して点数は上がるだろう。"
+ },
+ {
+  "id": "d295",
+  "lv": 3,
+  "tag": "prior to",
+  "en": "Please arrive thirty minutes <u>prior to</u> departure.",
+  "c": [
+   "〜より前に",
+   "〜の後に",
+   "〜の間に",
+   "〜の代わりに"
+  ],
+  "exp": "prior to は「〜より前に」で before のかたい言い方。to は前置詞なので後ろは名詞・動名詞。",
+  "ja": "出発の30分前に到着してください。"
+ },
+ {
+  "id": "d296",
+  "lv": 3,
+  "tag": "with regard to",
+  "en": "<u>With regard to</u> your question, I'll answer it tomorrow.",
+  "c": [
+   "〜に関して",
+   "〜にもかかわらず",
+   "〜のおかげで",
+   "〜の代わりに"
+  ],
+  "exp": "with regard to は「〜に関して」で regarding・concerning と同じ。",
+  "ja": "ご質問に関しては、明日お答えします。"
+ },
+ {
+  "id": "d297",
+  "lv": 3,
+  "tag": "at all costs",
+  "en": "We must protect the forest <u>at all costs</u>.",
+  "c": [
+   "何としても",
+   "お金をかけずに",
+   "ときどき",
+   "できる範囲で"
+  ],
+  "exp": "at all costs は「どんな犠牲を払っても、何としても」。at any cost も同じ意味。",
+  "ja": "私たちは何としてもその森を守らなければならない。"
+ },
+ {
+  "id": "d298",
+  "lv": 3,
+  "tag": "by no means",
+  "en": "The problem is <u>by no means</u> simple.",
+  "c": [
+   "決して〜ない",
+   "ある程度は",
+   "間違いなく〜だ",
+   "ほとんど〜だ"
+  ],
+  "exp": "by no means は「決して〜ない」で not at all と同じ。by all means（ぜひどうぞ）と区別する。",
+  "ja": "その問題は決して単純ではない。"
+ },
+ {
+  "id": "d299",
+  "lv": 3,
+  "tag": "as far as ~ is concerned",
+  "en": "<u>As far as I'm concerned</u>, the plan is fine.",
+  "c": [
+   "〜に関するかぎり",
+   "〜の予想に反して",
+   "〜がいるかぎり",
+   "〜が反対しても"
+  ],
+  "exp": "as far as ~ is concerned は「〜に関するかぎり」。範囲を限定する as far as と、条件の as long as を区別する。",
+  "ja": "私に関するかぎり、その計画で問題はない。"
+ },
+ {
+  "id": "d300",
+  "lv": 3,
+  "tag": "to say nothing of",
+  "en": "He speaks Spanish and French, <u>to say nothing of</u> English.",
+  "c": [
+   "〜は言うまでもなく",
+   "〜を除いて",
+   "〜の代わりに",
+   "〜は話せないが"
+  ],
+  "exp": "to say nothing of は「〜は言うまでもなく」で not to mention と同じ。肯定文で使う点が let alone と違う。",
+  "ja": "彼は英語は言うまでもなく、スペイン語とフランス語も話す。"
+ }
+]

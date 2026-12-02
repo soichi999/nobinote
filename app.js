@@ -13,7 +13,7 @@ import { MOCKS } from "./moshi/catalog.js";
 import { VOCAB as VOCAB_BASE } from "./moshi/vocab.js";
 import { SYN as SYN_BASE } from "./moshi/vocab_syn.js";
 import { MORE, EX as EX_BASE } from "./moshi/vocab_more.js";
-import { EN_GRAMMAR, EN_INTERP, EN_READING } from "./moshi/en_series.js";
+import { EN_GRAMMAR, EN_INTERP, EN_READING, EN_IDIOM, EN_HARD, EN_ULTRA } from "./moshi/en_series.js";
 import { MATH_TYPES, MATH_BY_ID, MATH_FIELDS, MATH_LEVELS, MARK_OPTS, CIRC, makeProblem } from "./moshi/math_daily.js";
 import { COURSE as MATH_2B } from "./moshi/math_2b.js";
 import { COURSE as MATH_3C } from "./moshi/math_3c.js";
@@ -338,6 +338,9 @@ const DAILY_HW = {
   "daily-en-grammar": { series: "en-grammar", subject: "english", title: "毎日の英文法", name: "今日の英文法", unit: "問", quota: 10, days: () => srState("en-grammar").days, open: () => srOpenView("en-grammar") },
   "daily-en-interp": { series: "en-interp", subject: "english", title: "毎日の英文解釈", name: "今日の英文解釈", unit: "問", quota: 5, days: () => srState("en-interp").days, open: () => srOpenView("en-interp") },
   "daily-en-reading": { series: "en-reading", subject: "english", title: "毎日の英語長文", name: "今日の英語長文", unit: "題", quota: 1, days: () => srState("en-reading").days, open: () => srOpenView("en-reading") },
+  "daily-en-hard": { series: "en-hard", subject: "english", title: "毎日の難単語", name: "今日の難単語", unit: "語", quota: 10, days: () => srState("en-hard").days, open: () => srOpenView("en-hard") },
+  "daily-en-idiom": { series: "en-idiom", subject: "english", title: "毎日の英熟語", name: "今日の英熟語", unit: "問", quota: 10, days: () => srState("en-idiom").days, open: () => srOpenView("en-idiom") },
+  "daily-en-ultra": { series: "en-ultra", subject: "english", title: "毎日の超長文", name: "今日の超長文", unit: "題", quota: 1, days: () => srState("en-ultra").days, open: () => srOpenView("en-ultra") },
   // 数学ⅡB・ⅢC・難関大：宿題の期間中は、先生の解放の設定にかかわらずカードが出る（series のキー）
   "daily-math-2b": { series: "math-2b", subject: "math", title: "毎日の数学ⅡB", name: "今日の数学ⅡB", unit: "問", quota: 5, days: () => mstateOf("math-2b").days, open: () => openMath("math-2b") },
   "daily-math-3c": { series: "math-3c", subject: "math", title: "毎日の数学ⅢC", name: "今日の数学ⅢC", unit: "問", quota: 5, days: () => mstateOf("math-3c").days, open: () => openMath("math-3c") },
@@ -2962,9 +2965,13 @@ function finishVocab() {
 const SERIES = [
   { key: "vocab", subj: "english", short: "英単語", builtin: true },
   { key: "math-1a", subj: "math", short: "数学ⅠA", builtin: true },
-  { key: "en-grammar", subj: "english", short: "英文法", name: "今日の英文法", unit: "問", n: 10 },
-  { key: "en-interp", subj: "english", short: "英文解釈", name: "今日の英文解釈", unit: "問", n: 5 },
-  { key: "en-reading", subj: "english", short: "英語長文", name: "今日の英語長文", unit: "題", n: 1 },
+  // kind：問題の形（blank＝（　）に入る語、ul-ja＝下線部の意味を日本語から、ul-en＝下線部に近い語を英語から、reading＝長文と設問）
+  { key: "en-hard", subj: "english", short: "難単語", name: "今日の難単語", unit: "語", n: 10, kind: "ul-en" },
+  { key: "en-idiom", subj: "english", short: "英熟語", name: "今日の英熟語", unit: "問", n: 10, kind: "ul-ja" },
+  { key: "en-grammar", subj: "english", short: "英文法", name: "今日の英文法", unit: "問", n: 10, kind: "blank" },
+  { key: "en-interp", subj: "english", short: "英文解釈", name: "今日の英文解釈", unit: "問", n: 5, kind: "ul-ja" },
+  { key: "en-reading", subj: "english", short: "英語長文", name: "今日の英語長文", unit: "題", n: 1, kind: "reading" },
+  { key: "en-ultra", subj: "english", short: "超長文", name: "今日の超長文", unit: "題", n: 1, kind: "reading" },
   { key: "math-2b", subj: "math", short: "数学ⅡB", ext: true },
   { key: "math-3c", subj: "math", short: "数学ⅢC", ext: true },
   { key: "math-adv", subj: "math", short: "難関大数学", ext: true },
@@ -2976,7 +2983,8 @@ const SERIES_DEFAULT_ON = new Set(["vocab", "math-1a"]);
 const seriesForced = (key) => { const t = today(); return homework.some(r => DAILY_HW[r.type]?.series === key && hwDays(r).includes(t)); };
 // 毎日の数：宿題の期間中はその数、なければ決まった数
 const srN = (key) => hwQuotaToday(`daily-${key}`) ?? SERIES_BY[key].n;
-const EN_DATA = { "en-grammar": EN_GRAMMAR, "en-interp": EN_INTERP, "en-reading": EN_READING };
+const EN_DATA = { "en-grammar": EN_GRAMMAR, "en-interp": EN_INTERP, "en-reading": EN_READING, "en-idiom": EN_IDIOM, "en-hard": EN_HARD, "en-ultra": EN_ULTRA };
+const isRead = (key) => SERIES_BY[key]?.kind === "reading";
 const EN_BY_ID = Object.fromEntries(Object.entries(EN_DATA).map(([k, list]) => [k, Object.fromEntries(list.map(x => [x.id, x]))]));
 const curStudent = () => students.find(s => s.id === currentSid);
 // 今の生徒でそのシリーズが解放されているか（数学の部分もこれを使う）
@@ -2991,8 +2999,8 @@ const srRef = (key) => doc(db, "students", currentSid, "series", key);
 const srState = (key) => sr[key] ?? (sr[key] = { items: {}, days: {}, today: null, level: null });
 const srLevel = (key) => srState(key).level ?? 1;
 // 長文は「題」で記録し、問題は「r01:0」のように題と設問の番号で出す
-const srRefsOf = (key, id) => key === "en-reading" ? EN_BY_ID[key][id].qs.map((_, i) => `${id}:${i}`) : [id];
-const srItemOf = (key, ref) => key === "en-reading" ? ref.split(":")[0] : ref;
+const srRefsOf = (key, id) => isRead(key) ? EN_BY_ID[key][id].qs.map((_, i) => `${id}:${i}`) : [id];
+const srItemOf = (key, ref) => isRead(key) ? ref.split(":")[0] : ref;
 function srPick(key) {
   const st = srState(key), data = EN_DATA[key], byId = EN_BY_ID[key], n = srN(key), t = localToday();
   const due = Object.entries(st.items).filter(([id, w]) => byId[id] && w.due <= t)
@@ -3002,9 +3010,9 @@ function srPick(key) {
   const reviewN = Math.min(due.length, fresh.length ? Math.max(n === 1 ? 0 : 1, Math.round(n * 0.4)) : n);
   let ids = [...due.slice(0, reviewN), ...fresh.slice(0, n - reviewN)];
   // 長文：復習の時期が来た題があっても、新しい題を優先する
-  if (key === "en-reading") ids = [...fresh, ...due].slice(0, n);
+  if (isRead(key)) ids = [...fresh, ...due].slice(0, n);
   if (ids.length < n) ids = [...ids, ...Object.keys(st.items).filter(id => byId[id] && !ids.includes(id)).sort((a, b) => (st.items[a].box ?? 0) - (st.items[b].box ?? 0))].slice(0, n);
-  return key === "en-reading" ? ids : shuffle(ids);
+  return isRead(key) ? ids : shuffle(ids);
 }
 // 選択肢の並び（データは先頭が正解）。前に出したときと正解の位置を変える
 function srOrder(prevAt) {
@@ -3086,7 +3094,7 @@ function seriesCardHTML(key) {
   const cur = statOf(lv);
   const lvRow = `<div class="mc-levels ${S.subj === "english" ? "vocab" : ""}" role="group" aria-label="レベル">${[1, 2, 3].map(l => { const s = statOf(l);
     return `<button type="button" class="mc-lv${l === lv ? " on" : ""}" data-sr-level="${l}" aria-pressed="${l === lv}" ${role === "parent" ? "disabled" : ""}><b>レベル${l}</b><span>${s.total ? Math.round(s.mastered / s.total * 100) : 0}%</span></button>`; }).join("")}</div>`;
-  const n = td?.refs.length ?? (key === "en-reading" ? srN(key) * 3 : srN(key));
+  const n = td?.refs.length ?? (isRead(key) ? srN(key) * (data[0]?.qs?.length ?? 3) : srN(key));
   let state, prog = 0, g;
   if (day?.done) { state = "done"; prog = 100; g = "完了"; }
   else if (td?.phase === "review") { state = "review"; prog = 100; g = `復習 あと${td.queue.length}`; }
@@ -3156,7 +3164,14 @@ $("series-close")?.addEventListener("click", srClose);
 // 1問分のデータ：{ ask, stem（問題の上に出すもの）, c（選択肢・先頭が正解）, exp, ja, en（選択肢が英語か） }
 function srQ(key, ref) {
   const it = EN_BY_ID[key][srItemOf(key, ref)];
-  if (key === "en-grammar") return { ask: "次の英文の（　）に入れるのに最も適切なものを、1から4の中から一つ選びなさい。", tag: it.tag,
+  const kind = SERIES_BY[key].kind, ul = (s, tag) => esc(s).replace(/&lt;u&gt;/, tag[0]).replace(/&lt;\/u&gt;/, tag[1]);
+  if (kind === "ul-en") return { ask: "次の英文の下線部の語に最も意味が近いものを、1から4の中から一つ選びなさい。", tag: it.tag, mean: it.mean,
+    stem: `<p class="vq-stem">${ul(it.en, [`<u class="vq-ul">`, "</u>"])}</p>`, c: it.c, exp: it.exp, ja: it.ja, en: true,
+    full: ul(it.en, ["<mark>", "</mark>"]) };
+  if (key === "en-idiom") return { ask: "次の英文の下線部の意味として最も適切なものを、1から4の中から一つ選びなさい。", tag: it.tag,
+    stem: `<p class="vq-stem">${ul(it.en, [`<u class="vq-ul">`, "</u>"])}</p>`, c: it.c, exp: it.exp, ja: it.ja, en: false,
+    full: ul(it.en, ["<mark>", "</mark>"]) };
+  if (kind === "blank") return { ask: "次の英文の（　）に入れるのに最も適切なものを、1から4の中から一つ選びなさい。", tag: it.tag,
     stem: `<p class="vq-stem">${esc(it.q).replace(/\(\s*\)/, `<span class="vq-blank">(　　　　)</span>`)}</p>`, c: it.c, exp: it.exp, ja: it.ja, en: true,
     full: esc(it.q).replace(/\(\s*\)/, `<mark>${esc(it.c[0])}</mark>`) };
   if (key === "en-interp") return { ask: "下線部の意味として最も適切なものを、1から4の中から一つ選びなさい。", tag: it.tag,
@@ -3189,20 +3204,21 @@ function srAnswerHTML(key, ref, q, a, order) {
     <div class="vx-result ${a.ok ? "ok" : "ng"}">${a.ok ? ICON_CIRCLE : ICON_CROSS}<span>${a.ok ? "正解！" : "不正解"}</span>
       ${a.ok ? "" : `<small>あなたの答え <s>${esc(q.c[a.pick])}</s>　→　正解は <b>${rightNo} ${esc(q.c[0])}</b></small>`}</div>
     ${q.passage ? `${srPassageHTML(q.passage, false)}<section class="vx-sec"><div class="vx-h"><span>設問</span></div><p class="sr-qtext">${esc(q.q)}</p></section>`
-      : `<section class="vx-sec"><div class="vx-h"><span>${key === "en-grammar" ? "完成した文" : "英文"}</span>${q.tag ? `<span class="sr-tag">${esc(q.tag)}</span>` : ""}</div>
+      : `${q.mean ? `<div class="vx-card sr-word"><p class="vx-w">${esc(q.tag)}</p><p class="vx-wj">${esc(q.mean)}</p></div>` : key === "en-idiom" ? `<div class="vx-card sr-word"><p class="vx-w">${esc(q.tag)}</p><p class="vx-wj">${esc(q.c[0])}</p></div>` : ""}
+      <section class="vx-sec"><div class="vx-h"><span>${key === "en-grammar" ? "完成した文" : "例文"}</span>${q.tag && !q.mean && key !== "en-idiom" ? `<span class="sr-tag">${esc(q.tag)}</span>` : ""}</div>
       <p class="vq-ex">${q.full}</p>${q.ja ? `<p class="vq-exj">${esc(q.ja)}</p>` : ""}</section>`}
     <section class="vx-sec tip"><div class="vx-h"><span>解説</span></div><p class="sr-exp">${esc(q.exp)}</p></section>
     <section class="vx-sec plain"><div class="vx-h"><span>選択肢をふり返る</span></div>
       <ul class="vx-choices sr-choices">${order.map((ci, i) => { const cls = ci === 0 ? "ok" : ci === a.pick ? "ng" : "";
         return `<li class="${cls}"><span class="cnum">${i + 1}</span><b class="${q.en ? "en" : "ja"}">${esc(q.c[ci])}</b>${cls === "ok" ? ICON_CHECK : cls === "ng" ? ICON_CROSS : ""}</li>`; }).join("")}</ul></section>
-    ${q.passage && key === "en-reading" && srIsLastOf(key, ref) ? `<details class="sr-passage"><summary><b>全訳</b><span>開く</span></summary><div class="sr-p-body ja">${String(q.passage.ja).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}</div></details>` : ""}
+    ${q.passage && isRead(key) && srIsLastOf(key, ref) ? `<details class="sr-passage"><summary><b>全訳</b><span>開く</span></summary><div class="sr-p-body ja">${String(q.passage.ja).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}</div></details>` : ""}
   </div>`;
 }
 const srIsLastOf = (key, ref) => { const [id, i] = ref.split(":"); return Number(i) === EN_BY_ID[key][id].qs.length - 1; };
 function srRows(key, td) {
   return `<ul class="vx-rows">${td.refs.map(ref => { const ok = td.results[ref], q = srQ(key, ref);
-    const label = q.passage ? `${esc(q.passage.title)} 問${Number(ref.split(":")[1]) + 1}` : esc(q.tag ?? "");
-    const text = key === "en-grammar" ? q.full : key === "en-interp" ? esc(q.c[0]) : esc(q.q);
+    const label = q.passage ? `${esc(q.passage.title)} 問${Number(ref.split(":")[1]) + 1}` : q.mean || key === "en-idiom" ? "" : esc(q.tag ?? "");
+    const text = key === "en-grammar" ? q.full : q.mean ? `${esc(q.tag)} ＝ ${esc(q.mean)}` : key === "en-idiom" ? `${esc(q.tag)} ＝ ${esc(q.c[0])}` : key === "en-interp" ? esc(q.c[0]) : esc(q.q);
     return `<li class="${ok ? "ok" : "ng"}">${ok ? ICON_CHECK : ICON_CROSS}<span class="vr-w sr-rw">${text}</span><span class="vr-j">${label}</span></li>`; }).join("")}</ul>`;
 }
 function renderSeriesView() {
@@ -3294,7 +3310,7 @@ $("series-body")?.addEventListener("click", async (e) => {
   if (e.target.closest("[data-sr-review]")) {
     td.phase = "review";
     td.queue = td.refs.filter(r => td.results[r] === false);
-    if (key !== "en-reading") td.queue = shuffle(td.queue);
+    if (!isRead(key)) td.queue = shuffle(td.queue);
     td.queue.forEach(r => { td.order[r] = srOrder(td.order[r]?.indexOf(0)); });
     td.answered = null;
     renderSeriesView(); srSave(key);
@@ -3309,7 +3325,7 @@ function srWeakHTML() {
     const ws = Object.entries(st.items ?? {}).filter(([id]) => EN_BY_ID[S.key][id]);
     if (!ws.length) return "";
     const ok = ws.reduce((a, [, w]) => a + (w.ok ?? 0), 0), ng = ws.reduce((a, [, w]) => a + (w.ng ?? 0), 0);
-    const tagOf = (id) => S.key === "en-reading" ? EN_BY_ID[S.key][id].genre : EN_BY_ID[S.key][id].tag;
+    const tagOf = (id) => isRead(S.key) ? EN_BY_ID[S.key][id].genre : S.key === "en-hard" || S.key === "en-idiom" ? `レベル${EN_BY_ID[S.key][id].lv}` : EN_BY_ID[S.key][id].tag;
     const tags = {};
     ws.forEach(([id, w]) => { const t = tagOf(id) || "その他"; (tags[t] ??= { ok: 0, ng: 0 }); tags[t].ok += w.ok ?? 0; tags[t].ng += w.ng ?? 0; });
     const weak = Object.entries(tags).filter(([, x]) => x.ng > 0).sort((a, b) => b[1].ng / (b[1].ok + b[1].ng) - a[1].ng / (a[1].ok + a[1].ng) || b[1].ng - a[1].ng).slice(0, 6);
@@ -3321,7 +3337,7 @@ function srWeakHTML() {
         <div><b>${ok + ng ? Math.round(ok / (ok + ng) * 100) : 0}<small>%</small></b><span>1回目の正答率</span></div>
         <div><b>${mastered}</b><span>定着した${S.unit}</span></div>
       </div>
-      ${weak.length ? `<p class="wk-sub">まちがいが多い${S.key === "en-reading" ? "ジャンル" : "単元"}</p>
+      ${weak.length ? `<p class="wk-sub">まちがいが多い${isRead(S.key) ? "ジャンル" : S.key === "en-hard" || S.key === "en-idiom" ? "レベル" : "単元"}</p>
       <ul class="wk-list">${weak.map(([t, x]) => `<li><span class="wk-w ja">${esc(t)}</span><span class="wk-j">正答率 ${Math.round(x.ok / (x.ok + x.ng) * 100)}%</span><span class="wk-n">${x.ng}回</span></li>`).join("")}</ul>` : ""}
     </section>`;
   }).join("");

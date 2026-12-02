@@ -32,9 +32,12 @@ async function notifyRole(sid, title, body, targetRole) {
 // 毎日の学習の一覧（アプリの SERIES と同じ）。doc：記録の場所、hw：宿題の形式、def：はじめから解放（先生がしまうと locked）
 const SERIES = [
   { key: "vocab", name: "英単語", doc: ["vocab", "state"], hw: "daily-vocab", def: true },
+  { key: "en-hard", name: "難単語", doc: ["series", "en-hard"], hw: "daily-en-hard" },
+  { key: "en-idiom", name: "英熟語", doc: ["series", "en-idiom"], hw: "daily-en-idiom" },
   { key: "en-grammar", name: "英文法", doc: ["series", "en-grammar"], hw: "daily-en-grammar" },
   { key: "en-interp", name: "英文解釈", doc: ["series", "en-interp"], hw: "daily-en-interp" },
   { key: "en-reading", name: "英語長文", doc: ["series", "en-reading"], hw: "daily-en-reading" },
+  { key: "en-ultra", name: "超長文", doc: ["series", "en-ultra"], hw: "daily-en-ultra" },
   { key: "math-1a", name: "数学ⅠA", doc: ["math", "state"], hw: "daily-math", def: true },
   { key: "math-2b", name: "数学ⅡB", doc: ["math2b", "state"], hw: "daily-math-2b" },
   { key: "math-3c", name: "数学ⅢC", doc: ["math3c", "state"], hw: "daily-math-3c" },
