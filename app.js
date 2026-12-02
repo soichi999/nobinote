@@ -15,6 +15,9 @@ import { SYN as SYN_BASE } from "./moshi/vocab_syn.js";
 import { MORE, EX as EX_BASE } from "./moshi/vocab_more.js";
 import { EN_GRAMMAR, EN_INTERP, EN_READING } from "./moshi/en_series.js";
 import { MATH_TYPES, MATH_BY_ID, MATH_FIELDS, MATH_LEVELS, MARK_OPTS, CIRC, makeProblem } from "./moshi/math_daily.js";
+import { COURSE as MATH_2B } from "./moshi/math_2b.js";
+import { COURSE as MATH_3C } from "./moshi/math_3c.js";
+import { COURSE as MATH_ADV } from "./moshi/math_adv.js";
 // 英単語：レベル2＝vocab.js（英検2級の中心）、レベル1・3＝vocab_more.js（MORE）。ひとつの並びにまとめて使う
 // EX：英検の空所補充用（例文中の形 form と、まちがいの選択肢 d）
 const VOCAB = [...VOCAB_BASE, ...MORE.map(o => [o.w, o.pos, o.ja, o.ex, o.exj, o.grp, o.tip])];
@@ -251,6 +254,7 @@ function watchAll() {
   lessons = []; homework = []; tests = []; schedule = []; examMeta = {}; tuition = []; plans = []; mocks = [];
   vocab = { words: {}, days: {}, today: null }; renderVocabCard();
   math = { items: {}, days: {}, today: null }; renderMathCard();
+  resetExtMath();
   Object.keys(sr).forEach(k => delete sr[k]); renderSeriesCards();
   Object.keys(photoCache).forEach(k => delete photoCache[k]);
   tuitionDates = []; renderTuitionChips();
@@ -288,6 +292,7 @@ function watchAll() {
     renderWeakCard();
     if (homework.some(r => r.type === "daily-math")) { renderHomework(); renderCalendarFeed(); }
   }));
+  watchExtMath();
   sub("mocks", "dueDate", "desc", rows => { mocks = rows; renderMocks(); renderCalendars(); renderCalendarFeed(); renderTests(); });
   sub("schedule", "date", "asc", rows => { schedule = rows; renderHomework(); renderCalendarFeed(); renderCalendars(); });
   sub("plans", "date", "asc", rows => { plans = rows; renderCalendarFeed(); renderCalendars(); });
@@ -2427,7 +2432,9 @@ function renderWeakCard() {
   if (!currentSid || role === "student") { card.hidden = true; return; }
   const v = vocabWeakHTML(), m = typeof mathWeakHTML === "function" ? mathWeakHTML() : "", e = typeof srWeakHTML === "function" ? srWeakHTML() : "";
   card.hidden = false;
-  card.innerHTML = `<h3 class="h3-plain">苦手まとめ</h3>${v}${e}${m ? `<section class="wk-sec"><p class="wk-h wk-math">数学ⅠA</p>${m}</section>` : ""}${v || m || e ? "" : `<p class="hint left">毎日の学習を解くと、ここに苦手がまとまります。</p>`}`;
+  // 解放した数学のコース（ⅡB・ⅢC・難関大）も、解いた記録があれば同じ形で並べる
+  const ext = typeof extMathWeakHTML === "function" ? extMathWeakHTML() : "";
+  card.innerHTML = `<h3 class="h3-plain">苦手まとめ</h3>${v}${e}${m ? `<section class="wk-sec"><p class="wk-h wk-math">数学ⅠA</p>${m}</section>` : ""}${ext}${v || m || e || ext ? "" : `<p class="hint left">毎日の学習を解くと、ここに苦手がまとまります。</p>`}`;
 }
 // 英語・数学カードの見出し：タイトルの横に今日の分の横ゲージ（未実施 0/20 → とちゅう 7/20 → 復習 あと3 → 完了）
 function cardHead(name, state, prog, text) {
@@ -2999,6 +3006,7 @@ function renderSeriesCards() {
   ["math-2b", "math-3c", "math-adv"].forEach(k => { const el = $(`${k}-card`); if (el && !seriesOn(k)) el.hidden = true; });
   // 英単語・数学ⅠAのカードは、しまっているあいだ data-locked で隠す（カードの描き直しで hidden が戻っても隠れたまま）
   [["vocab", "vocab-card"], ["math-1a", "math-card"]].forEach(([k, id]) => $(id)?.toggleAttribute("data-locked", !!currentSid && !seriesOn(k)));
+  renderExtMathCards();
   const keys = SERIES.filter(s => !s.ext && !s.builtin && currentSid && seriesOn(s.key)).map(s => s.key);
   host.innerHTML = keys.map(seriesCardHTML).join("");
 }
@@ -3261,42 +3269,67 @@ function srFinish(key) {
 const MATH_N = 5;
 // 1日の問題数：宿題「毎日の数学ⅠA」の期間中は、その宿題の数（毎日○問）。なければ5問
 const mathN = () => {
+  if (mc.key !== "math-1a") return mc.n;
   const q = typeof hwQuotaToday === "function" ? hwQuotaToday("daily-math") : null;
   return Number.isInteger(q) && q > 0 ? Math.min(q, 30) : MATH_N;
 };
 // まだ出していない型は、分野が順番にまわるように並べておく
-const MATH_IDS = (() => {
+const orderIds = (types) => {
   const by = {};
-  MATH_TYPES.forEach(x => (by[x.f] ??= []).push(x.id));
+  types.forEach(x => (by[x.f] ??= []).push(x.id));
   const keys = Object.keys(by), out = [];
-  for (let i = 0; out.length < MATH_TYPES.length; i++) keys.forEach(k => { if (by[k][i]) out.push(by[k][i]); });
+  for (let i = 0; out.length < types.length; i++) keys.forEach(k => { if (by[k][i]) out.push(by[k][i]); });
   return out;
-})();
+};
+// 数学のコース：数学ⅠA（いつも出る）と、先生が解放する ⅡB・ⅢC・難関大（moshi/math_2b.js など。作りは同じ）。
+// 画面・出題・記録の流れは1つで、mc（いまのコース）と math（そのコースの記録）を切りかえて使う。
+// ⅠA の記録は students/{sid}/math/state、ほかは math2b・math3c・mathadv の state。
+// n＝1日の問題数、target＝1問の目安時間（秒、レベルごと）
+const MC = {
+  "math-1a": { key: "math-1a", title: "今日の数学ⅠA", short: "数学ⅠA", path: "math", card: "math-card", more: "math", n: 5, target: { 1: 90, 2: 150, 3: 240 }, TYPES: MATH_TYPES, BY_ID: MATH_BY_ID, FIELDS: MATH_FIELDS, makeProblem },
+  "math-2b": { ...MATH_2B, title: "今日の数学ⅡB", path: "math2b", card: "math-2b-card", more: "math-2b", n: 5, target: { 1: 90, 2: 150, 3: 240 } },
+  "math-3c": { ...MATH_3C, title: "今日の数学ⅢC", path: "math3c", card: "math-3c-card", more: "math-3c", n: 5, target: { 1: 120, 2: 180, 3: 300 } },
+  "math-adv": { ...MATH_ADV, title: "今日の難関大数学", path: "mathadv", card: "math-adv-card", more: "math-adv", n: 3, target: { 1: 180, 2: 300, 3: 420 } },
+};
+Object.values(MC).forEach(c => { c.IDS = orderIds(c.TYPES); });
+const EXT_MATH = ["math-2b", "math-3c", "math-adv"];
+let mc = MC["math-1a"];
 let math = { items: {}, days: {}, today: null, level: 1 };
 // レベル（1 基本／2 標準／3 発展）。新しい問題は選んだレベルから、復習は全レベルから出す。
 // 生徒が選ぶと記録する。先生・保護者は見るだけ（mathViewLv で表示だけ切りかえる）
 const mathLevel = () => ([1, 2, 3].includes(math.level) ? math.level : 1);
 let mathViewLv = null;
-const mathIdsOf = (lv) => MATH_IDS.filter(id => MATH_BY_ID[id].lv === lv);
+const mathIdsOf = (lv) => mc.IDS.filter(id => mc.BY_ID[id].lv === lv);
 let mathMarks = {};                       // いま解いている問題のマーク
 let mathTrial = false, mathReal = null;   // 先生のお試し（記録しない）
-const mathRef = () => doc(db, "students", currentSid, "math", "state");
+const mathRef = () => doc(db, "students", currentSid, mc.path, "state");
+// ほかのコースの記録（ⅠA の記録は math のまま）と、先生が見ているレベル
+const MSTATE = {}, MVIEW = {};
+const mstateOf = (k) => (MSTATE[k] ??= { items: {}, days: {}, today: null, level: 1 });
+let mqKey = "math-1a";   // 開いている問題画面のコース
+// コース key の記録と問題に切りかえて fn を動かし、終わったら ⅠA に戻す（ほかの画面からは math はいつも ⅠA）
+function withCourse(key, fn) {
+  if (key === mc.key) return fn();
+  const pc = mc, pm = math, pv = mathViewLv;
+  mc = MC[key]; math = mstateOf(key); mathViewLv = MVIEW[key] ?? null;
+  try { return fn(); } finally { MSTATE[key] = math; MVIEW[key] = mathViewLv; mc = pc; math = pm; mathViewLv = pv; }
+}
 // 前に出した問題（sig）と同じにならない seed を選ぶ
 function freshSeed(id, avoid = []) {
   let s = 0;
   for (let k = 0; k < 40; k++) {
     s = Math.floor(Math.random() * 2 ** 31);
-    if (!avoid.includes(makeProblem(id, s).sig)) return s;
+    if (!avoid.includes(mc.makeProblem(id, s).sig)) return s;
   }
   return s;
 }
-const mathProb = (e) => makeProblem(e.id, e.seed);
+const mathProb = (e) => mc.makeProblem(e.id, e.seed);
 const mathEntry = (td) => (td.phase === "main" ? td.list[td.idx] : td.queue[0]);
 // 今日の5問：復習の時期が来た問題（全レベルから最大3つ）→ 選んだレベルのまだ出していない問題。どちらも前回とは別の数値で出す
 // 選んだレベルを出しつくしたら、そのレベルの定着していない問題 → ほかのレベルのまだの問題 の順で補う
 function pickMathDaily(lv = mathLevel(), n = mathN()) {
   const t = localToday();
-  const due = Object.entries(math.items).filter(([id, w]) => MATH_BY_ID[id] && w.due <= t)
+  const due = Object.entries(math.items).filter(([id, w]) => mc.BY_ID[id] && w.due <= t)
     .sort((a, b) => a[1].due.localeCompare(b[1].due) || (a[1].box ?? 0) - (b[1].box ?? 0)).map(([id]) => id);
   const fresh = mathIdsOf(lv).filter(id => !math.items[id]);
   const reviewN = Math.min(due.length, fresh.length ? Math.max(3, Math.round(n * .4)) : n);
@@ -3306,7 +3339,7 @@ function pickMathDaily(lv = mathLevel(), n = mathN()) {
     const sameLv = mathIdsOf(lv).filter(id => math.items[id] && !ids.includes(id)).sort(byBox);
     const otherFresh = [1, 2, 3].filter(l => l !== lv).sort((a, b) => Math.abs(a - lv) - Math.abs(b - lv) || a - b)
       .flatMap(l => mathIdsOf(l).filter(id => !math.items[id]));
-    const rest = Object.keys(math.items).filter(id => MATH_BY_ID[id] && !ids.includes(id)).sort(byBox);
+    const rest = Object.keys(math.items).filter(id => mc.BY_ID[id] && !ids.includes(id)).sort(byBox);
     ids = [...new Set([...ids, ...sameLv, ...otherFresh, ...rest])].slice(0, n);
   }
   return shuffle(ids).map(id => ({ id, seed: freshSeed(id, [math.items[id]?.sig].filter(Boolean)) }));
@@ -3325,7 +3358,7 @@ function mathStreak() {
 }
 // 1問ごとの時間：画面を見ている間だけ数える（アプリを裏に回すと止まる）。目安はレベルごと（共通テストの時間配分から）
 const MATH_TARGET = { 1: 90, 2: 150, 3: 240 };
-const mathTargetOf = (id) => MATH_TARGET[MATH_BY_ID[id]?.lv] ?? 150;
+const mathTargetOf = (id) => (mc.target ?? MATH_TARGET)[mc.BY_ID[id]?.lv] ?? 150;
 const fmtSec = (sec) => (sec >= 60 ? `${Math.floor(sec / 60)}分${sec % 60 ? `${sec % 60}秒` : ""}` : `${sec}秒`);
 const fmtClock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 let mqClock = { key: null, acc: 0, since: null }, mqTick = null;
@@ -3356,19 +3389,19 @@ const mqTimeHTML = (p) => { const tg = mathTargetOf(p.id); return `<p class="mq-
 
 // 先生・保護者向けの苦手まとめ（数学）：分野ごとの正答率と平均時間、何回もまちがえている問題、時間がかかっている問題
 function mathWeakHTML() {
-  const its = Object.entries(math?.items ?? {}).filter(([id, w]) => MATH_BY_ID[id] && ((w.ok ?? 0) + (w.ng ?? 0)) > 0);
+  const its = Object.entries(math?.items ?? {}).filter(([id, w]) => mc.BY_ID[id] && ((w.ok ?? 0) + (w.ng ?? 0)) > 0);
   if (!its.length) return "";
   const byF = {};
   its.forEach(([id, w]) => {
-    const b = (byF[MATH_BY_ID[id].f] ??= { ok: 0, n: 0, t: 0, tn: 0 });
+    const b = (byF[mc.BY_ID[id].f] ??= { ok: 0, n: 0, t: 0, tn: 0 });
     b.ok += w.ok ?? 0; b.n += (w.ok ?? 0) + (w.ng ?? 0); b.t += w.tsum ?? 0; b.tn += w.tn ?? 0;
   });
-  const rows = Object.keys(MATH_FIELDS).filter(f => byF[f]).map(f => {
+  const rows = Object.keys(mc.FIELDS).filter(f => byF[f]).map(f => {
     const b = byF[f], r = Math.round(b.ok / b.n * 100);
-    return `<li class="${r < 60 ? "low" : ""}"><span class="mw-f">${esc(MATH_FIELDS[f])}</span><span class="mw-bar"><i style="width:${r}%"></i></span><b>${r}%</b><small>${b.n}回${b.tn ? `・平均${fmtSec(Math.round(b.t / b.tn))}` : ""}</small></li>`;
+    return `<li class="${r < 60 ? "low" : ""}"><span class="mw-f">${esc(mc.FIELDS[f])}</span><span class="mw-bar"><i style="width:${r}%"></i></span><b>${r}%</b><small>${b.n}回${b.tn ? `・平均${fmtSec(Math.round(b.t / b.tn))}` : ""}</small></li>`;
   }).join("");
   // 一覧の1行（英単語の苦手まとめと同じ .wk-list の形）：問題名・分野とレベル・回数や時間
-  const item = (id, tag, extra = "") => `<li><span class="wk-w mw-t">${esc(MATH_BY_ID[id].title)}</span><span class="wk-j">${esc(MATH_FIELDS[MATH_BY_ID[id].f])}・レベル${MATH_BY_ID[id].lv}${extra}</span>${tag}</li>`;
+  const item = (id, tag, extra = "") => `<li><span class="wk-w mw-t">${esc(mc.BY_ID[id].title)}</span><span class="wk-j">${esc(mc.FIELDS[mc.BY_ID[id].f])}・レベル${mc.BY_ID[id].lv}${extra}</span>${tag}</li>`;
   const tot = its.reduce((a, [, w]) => ({ ok: a.ok + (w.ok ?? 0), n: a.n + (w.ok ?? 0) + (w.ng ?? 0), t: a.t + (w.tsum ?? 0), tn: a.tn + (w.tn ?? 0) }), { ok: 0, n: 0, t: 0, tn: 0 });
   const miss = its.filter(([, w]) => (w.ng ?? 0) >= 2 || ((w.ng ?? 0) >= 1 && (w.box ?? 0) === 0))
     .sort((a, b) => (b[1].ng ?? 0) - (a[1].ng ?? 0) || (a[1].ok ?? 0) - (b[1].ok ?? 0)).slice(0, 8);
@@ -3376,7 +3409,7 @@ function mathWeakHTML() {
     .sort((a, b) => b[1].tsum / b[1].tn / mathTargetOf(b[0]) - a[1].tsum / a[1].tn / mathTargetOf(a[0])).slice(0, 5);
   return `<div class="mw">
       <div class="wk-stats">
-        <div><b>${its.length}<small>/${MATH_TYPES.length}</small></b><span>解いた問題</span></div>
+        <div><b>${its.length}<small>/${mc.TYPES.length}</small></b><span>解いた問題</span></div>
         <div><b>${Math.round(tot.ok / tot.n * 100)}<small>%</small></b><span>1回目の正答率</span></div>
         ${tot.tn ? `<div><b>${fmtSec(Math.round(tot.t / tot.tn))}</b><span>1問の平均時間</span></div>` : ""}
       </div>
@@ -3393,7 +3426,7 @@ function mathWeakHTML() {
 function mathWeakField() {
   const by = {};
   Object.entries(math.items ?? {}).forEach(([id, w]) => {
-    const f = MATH_BY_ID[id]?.f; if (!f) return;
+    const f = mc.BY_ID[id]?.f; if (!f) return;
     const b = (by[f] ??= { ok: 0, n: 0 }); b.ok += w.ok ?? 0; b.n += (w.ok ?? 0) + (w.ng ?? 0);
   });
   const list = Object.entries(by).filter(([, b]) => b.n >= 2).map(([f, b]) => ({ f, rate: b.ok / b.n }))
@@ -3429,9 +3462,9 @@ function mathProgressHTML(lv) {
 `;
 }
 function renderMathCard() {
-  const card = $("math-card");
+  const card = $(mc.card);
   if (!card) return;
-  if (!currentSid) { card.hidden = true; return; }
+  if (!currentSid || (mc.key !== "math-1a" && !seriesOn(mc.key))) { card.hidden = true; return; }
   card.hidden = false;
   const t = localToday(), td = math.today?.date === t ? math.today : null, day = math.days?.[t];
   const lv = role === "student" ? mathLevel() : (mathViewLv ?? mathLevel());
@@ -3454,21 +3487,22 @@ function renderMathCard() {
   } else if (role === "tutor") btn = `<button type="button" class="outline vc-btn" data-math-trial>お試しで解く（記録されません）</button>`;
   const weak = mathWeakField();
   card.innerHTML = `
-    ${cardHead("今日の数学ⅠA", state, prog, gtext)}
+    ${cardHead(mc.title, state, prog, gtext)}
     ${levelButtons("math", lv, [1, 2, 3].map(l => mathLvStats(l).pct), false)}
     ${btn}
     ${mathProgressHTML(lv)}
-    ${moreDetails("math", `${mathStreak()}日連続・この1週間 ${week.filter(d => math.days?.[d]?.done).length}/7日`, `
+    ${moreDetails(mc.more, `${mathStreak()}日連続・この1週間 ${week.filter(d => math.days?.[d]?.done).length}/7日`, `
     <div class="vc-stats two">
       <div><b>${mathStreak()}</b><span>日連続</span></div>
       <div><b>${week.filter(d => math.days?.[d]?.done).length}<small> / 7日</small></b><span>この1週間</span></div>
     </div>
-    ${weak ? `<p class="mc-weak">苦手な分野：<b>${esc(MATH_FIELDS[weak.f])}</b>（正答率 ${Math.round(weak.rate * 100)}%）</p>` : ""}
+    ${weak ? `<p class="mc-weak">苦手な分野：<b>${esc(mc.FIELDS[weak.f])}</b>（正答率 ${Math.round(weak.rate * 100)}%）</p>` : ""}
     <p class="vc-label">この1週間</p>
     ${weekRow}`)}`;
 }
-$("math-card")?.addEventListener("click", (e) => {
-  if (e.target.closest("[data-math-open]")) openMath();
+Object.values(MC).forEach(c => $(c.card)?.addEventListener("click", (e) => withCourse(c.key, () => mathCardClick(e))));
+function mathCardClick(e) {
+  if (e.target.closest("[data-math-open]")) openMath(mc.key);
   if (e.target.closest("[data-math-trial]")) startMathTrial();
   const lb = e.target.closest("[data-math-level]");
   if (lb) {
@@ -3481,15 +3515,19 @@ $("math-card")?.addEventListener("click", (e) => {
     } else mathViewLv = l;
     renderMathCard();
   }
-});
+}
 function startMathTrial() {
+  mqKey = mc.key;
   if (!mathTrial) mathReal = math;
   mathTrial = true;
   const lv = mathViewLv ?? mathLevel();
   math = { items: {}, days: {}, level: lv, today: newMathToday(shuffle(mathIdsOf(lv)).slice(0, mathN()).map(id => ({ id, seed: freshSeed(id) })), lv) };
   showMathView();
 }
-function openMath() {
+// key：開くコース（ホームや宿題からはⅠA）
+function openMath(key = "math-1a") {
+  if (key !== mc.key) return withCourse(key, () => openMath(key));
+  mqKey = key;
   const td = math.today;
   if (td?.date !== localToday() || (mathUntouched(td) && ((td.level ?? 1) !== mathLevel() || td.list.length !== mathN()))) { math.today = newMathToday(pickMathDaily()); saveMath(); }
   showMathView();
@@ -3501,13 +3539,14 @@ function showMathView() {
   renderMath();
 }
 function closeMath() {
+  if (mqKey !== mc.key) return withCourse(mqKey, closeMath);
   mqStop();
-  setTimeout(renderCalendars, 0);
+  // ホーム・カレンダーなどはⅠAの記録で描くので、コースを戻してから
+  setTimeout(() => { renderCalendars(); renderTodayCard(); renderHomework(); renderCalendarFeed(); renderWeakCard(); }, 0);
   if (mathTrial) { math = mathReal ?? { items: {}, days: {}, today: null, level: 1 }; mathTrial = false; }
   $("math-view").hidden = true;
   document.body.classList.remove("exam-open");
-  renderMathCard(); renderTodayCard();
-  renderHomework(); renderCalendarFeed();
+  renderMathCard();
 }
 $("math-close").addEventListener("click", closeMath);
 
@@ -3591,9 +3630,10 @@ function mathRows(list, td) {
   }).join("")}</ul>`;
 }
 function renderMath() {
+  if (mqKey !== mc.key) return withCourse(mqKey, renderMath);
   const td = math.today;
   if (!td) return;
-  $("math-title").textContent = mathTrial ? "【お試し】今日の数学ⅠA（記録されません）" : "今日の数学ⅠA";
+  $("math-title").textContent = mathTrial ? `【お試し】${mc.title}（記録されません）` : mc.title;
   const n = td.list.length, body = $("math-body");
   if ((td.phase === "main" && td.idx < n) || (td.phase === "review" && td.queue.length)) {
     const e = mathEntry(td), p = mathProb(e);
@@ -3622,7 +3662,7 @@ function renderMath() {
     const day = math.days?.[td.date];
     $("math-progress").textContent = "完了";
     body.innerHTML = `<div class="pr-done">
-        <p class="pr-done-title">${mathTrial ? "お試し 完了！" : "今日の数学ⅠA 完了！"}</p>
+        <p class="pr-done-title">${mathTrial ? "お試し 完了！" : `${mc.title} 完了！`}</p>
         ${mathTrial ? "" : `<p class="pr-done-score">${mathStreak()}<small> 日連続</small></p>`}
         <p class="mock-note">1回目で ${day?.first ?? td.list.filter(e => td.results[e.id]).length}/${day?.total ?? n} 問正解。また明日！</p>
         <p class="vx-rows-h">今日の${n}問（まちがえた問題は、次は別の数値で出ます）</p>
@@ -3634,7 +3674,8 @@ function renderMath() {
   }
   body.scrollTop = 0;
 }
-$("math-body").addEventListener("click", async (ev) => {
+$("math-body").addEventListener("click", (ev) => withCourse(mqKey, () => mathBodyClick(ev)));
+async function mathBodyClick(ev) {
   const td = math.today;
   if (ev.target.closest("[data-mq-trial-again]")) return startMathTrial();
   if (ev.target.closest("[data-mq-close]")) return closeMath();
@@ -3680,7 +3721,7 @@ $("math-body").addEventListener("click", async (ev) => {
     ev.target.closest("[data-mq-check]").disabled = true;
     saveMath();
     await showMark(ok, "math-view");
-    renderMath();
+    renderMath();   // mqKey のコースで描き直す
     return;
   }
   if (ev.target.closest("[data-mq-next]") && td.answered) {
@@ -3704,12 +3745,33 @@ $("math-body").addEventListener("click", async (ev) => {
     return;
   }
   if (ev.target.closest("[data-mq-finish]")) { finishMath(); renderMath(); saveMath(); }
-});
+}
 function finishMath() {
   const td = math.today;
   td.phase = "done";
   const first = td.list.filter(e => td.results[e.id]).length;
   math.days = { ...(math.days ?? {}), [td.date]: { done: true, first, total: td.list.length, finishedAt: Date.now() } };
+}
+
+// 解放した数学のコース（ⅡB・ⅢC・難関大）：カードの描画・記録の購読・苦手まとめ
+function renderExtMathCards() { EXT_MATH.forEach(k => withCourse(k, renderMathCard)); }
+function resetExtMath() { EXT_MATH.forEach(k => { delete MSTATE[k]; delete MVIEW[k]; }); renderExtMathCards(); }
+function watchExtMath() {
+  EXT_MATH.forEach(k => {
+    unsubs.push(onSnapshot(doc(db, "students", currentSid, MC[k].path, "state"), snap => {
+      const d = snap.exists() ? snap.data() : {};
+      const data = { items: d.items ?? {}, days: d.days ?? {}, today: d.today ?? null, level: d.level ?? 1 };
+      const open = !$("math-view").hidden && mqKey === k;
+      if (mathTrial && open) { mathReal = data; return; }
+      if (role === "student" && open) return;   // 解いている最中は上書きしない
+      MSTATE[k] = data;
+      withCourse(k, renderMathCard);
+      renderWeakCard();
+    }));
+  });
+}
+function extMathWeakHTML() {
+  return EXT_MATH.filter(k => seriesOn(k)).map(k => withCourse(k, () => { const h = mathWeakHTML(); return h ? `<section class="wk-sec"><p class="wk-h wk-math">${esc(mc.short)}</p>${h}</section>` : ""; })).join("");
 }
 
 /* ---------- 成績（外部の模試・テスト） ---------- */
