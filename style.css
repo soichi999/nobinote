@@ -55,7 +55,7 @@ h3{font-size:1rem;padding-left:.6rem;border-left:4px solid var(--blue);line-heig
 .cal-action-btn{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
   padding:.9rem .8rem;font-size:.92rem;font-weight:700;color:var(--navy);box-shadow:var(--shadow);
   transition:box-shadow .15s,color .15s}
-.cal-action-btn:hover{box-shadow:var(--shadow-hover);color:var(--blue)}
+@media (hover:hover){.cal-action-btn:hover{box-shadow:var(--shadow-hover);color:var(--blue)}}
 
 /* フォーム */
 label{display:block;margin-bottom:.9rem;font-size:.85rem;color:var(--muted);font-weight:600}
@@ -74,9 +74,9 @@ button.primary{background:var(--blue);color:#fff;font-weight:700;letter-spacing:
 .save-btn{background:var(--blue-line);color:var(--muted);font-weight:700;letter-spacing:.04em;
   box-shadow:none;transition:background .15s,color .15s,box-shadow .15s}
 .save-btn.dirty{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(26,95,208,.25)}
-button.primary:hover{filter:brightness(1.08)}
+@media (hover:hover){button.primary:hover{filter:brightness(1.08)}}
 button.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
-button.ghost:hover{background:rgba(255,255,255,.24)}
+@media (hover:hover){button.ghost:hover{background:rgba(255,255,255,.24)}}
 button.small{padding:.45rem .9rem;font-size:.85rem;min-height:44px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
 .row{display:flex;gap:1rem;align-items:end;margin-bottom:1rem}
@@ -88,14 +88,14 @@ button.small{padding:.45rem .9rem;font-size:.85rem;min-height:44px}
   padding:.5rem .4rem;display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:.9rem;border-radius:var(--r-md)}
 .tabs svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tabs button[data-tab="calendar"]{flex:1.3}
-.tabs button:hover{background:var(--blue-soft);color:var(--blue)}
+@media (hover:hover){.tabs button:hover{background:var(--blue-soft);color:var(--blue)}}
 .tabs button.active{background:var(--blue-soft);color:var(--blue)}
 
 /* 一覧 */
 .list{display:flex;flex-direction:column;gap:.8rem}
 .item{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:1.1rem 1.2rem;
   box-shadow:var(--shadow)}
-.item .meta{font-size:.75rem;color:var(--muted);display:flex;gap:.7rem;flex-wrap:wrap;
+.item .meta{font-size:.8rem;color:var(--muted);display:flex;gap:.7rem;flex-wrap:wrap;
   align-items:center;justify-content:space-between}
 .item .date{font-weight:700;color:var(--blue);letter-spacing:.02em;background:var(--blue-soft);
   display:inline-block;font-size:.9rem;padding:.25rem .8rem;border-radius:var(--r-pill)}
@@ -116,7 +116,7 @@ button.small{padding:.45rem .9rem;font-size:.85rem;min-height:44px}
 .score{font-size:1.5rem;font-weight:800;color:var(--navy)}
 .score small{font-size:.85rem;color:var(--muted);font-weight:600}
 .error{color:var(--err);font-size:.85rem;min-height:1.3em;text-align:center}
-.hint{color:var(--muted);font-size:.75rem;text-align:center;margin:.4rem 0 0}
+.hint{color:var(--muted);font-size:.82rem;text-align:center;margin:.4rem 0 0}
 .msgs .item.me{border-color:var(--blue);background:var(--blue-soft)}
 .empty{color:var(--muted);text-align:center;padding:2.5rem;background:#fff;
   border:1px dashed var(--blue-line);border-radius:var(--r-lg)}
@@ -130,12 +130,12 @@ button.small{padding:.45rem .9rem;font-size:.85rem;min-height:44px}
 .gate .lead{color:var(--muted);font-size:.9rem;margin:.2rem 0 1.1rem}
 button.big{width:100%;padding:.95rem 1rem;font-size:1.02rem;margin-bottom:.8rem;border-radius:var(--r-md)}
 button.outline{background:#fff;color:var(--blue);border:2px solid var(--blue);font-weight:700}
-button.outline:hover{background:var(--blue-soft)}
+@media (hover:hover){button.outline:hover{background:var(--blue-soft)}}
 button.outline.small{border-width:1px;border-color:var(--blue-line)}
 button.outline.danger{color:var(--err);border-color:var(--err-line)}
-button.outline.danger:hover{background:var(--err-soft)}
+@media (hover:hover){button.outline.danger:hover{background:var(--err-soft)}}
 button.text{background:none;color:var(--muted);width:100%;font-size:.85rem}
-button.text:hover{color:var(--blue)}
+@media (hover:hover){button.text:hover{color:var(--blue)}}
 .passcode{text-align:center;font-size:1.6rem;letter-spacing:.6em;padding:.7rem;
   font-weight:700;margin-bottom:1rem;text-indent:.6em}
 .hint.left{text-align:left;margin:-.5rem 0 1rem}
@@ -144,6 +144,12 @@ button.text:hover{color:var(--blue)}
 .notice{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;justify-content:space-between;
   background:var(--blue-soft);border:1px solid var(--blue-line);border-radius:var(--r-md);
   padding:.7rem 1rem;margin-bottom:1.1rem;font-size:.85rem;color:var(--navy)}
+/* 通知のおすすめ：1行の細い帯。カレンダータブだけに出す（×で閉じたら二度と出さない） */
+#notif-bar{flex-wrap:nowrap;gap:.5rem;padding:.35rem .4rem .35rem .8rem;margin-bottom:.8rem;font-weight:700}
+#notif-bar #notif-text{flex:1;min-width:0;line-height:1.4}
+#notif-bar #notif-enable{flex:none;min-height:34px;padding:.3rem .8rem}
+.notice-x{flex:none;width:34px;height:34px;border:0;background:transparent;color:var(--muted);font-size:1.3rem;line-height:1;border-radius:var(--r-pill);padding:0}
+body[data-tab]:not([data-tab="calendar"]) #notif-bar{display:none}
 
 /* ---- 一覧の操作ボタン ---- */
 .actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
@@ -158,7 +164,7 @@ button.text:hover{color:var(--blue)}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:0;border:0;
     border-top:1px solid var(--line);padding:.3rem .3rem calc(.3rem + env(safe-area-inset-bottom));
     box-shadow:0 -4px 16px rgba(11,42,91,.08)}
-  .tabs button{flex-direction:column;gap:.1rem;font-size:.72rem;padding:.35rem .1rem;min-width:0}
+  .tabs button{flex-direction:column;gap:.1rem;font-size:.75rem;padding:.35rem .1rem;min-width:0}
   .tabs svg{width:1.4rem;height:1.4rem}
   .tabs button.active{background:transparent}
   #app-view{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
@@ -171,7 +177,7 @@ button.text:hover{color:var(--blue)}
 
 /* ---- 円形リング ---- */
 .ring-card{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;cursor:pointer;transition:border-color .15s}
-.ring-card:hover{border-color:var(--blue-line)}
+@media (hover:hover){.ring-card:hover{border-color:var(--blue-line)}}
 .ring-card:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .mini-ring{width:52px;height:52px;flex:none}
 .hw-overview-row{display:flex;align-items:center;gap:.9rem}
@@ -194,12 +200,12 @@ button.text:hover{color:var(--blue)}
 .cal-cell{min-height:4.2rem;border-radius:var(--r-md);background:var(--bg);display:flex;flex-direction:column;
   align-items:center;padding:.25rem .1rem;gap:.15rem;font-size:.75rem;cursor:pointer;
   border:1px solid transparent;transition:border-color .12s}
-.cal-cell:not(.empty):hover{border-color:var(--blue-line)}
+@media (hover:hover){.cal-cell:not(.empty):hover{border-color:var(--blue-line)}}
 .cal-cell.empty{background:transparent;cursor:default}
 .cal-cell.today{background:var(--blue-soft);border:1px solid var(--blue-line);font-weight:800;color:var(--blue)}
 .cal-pills{display:flex;flex-direction:column;gap:2px;width:100%;align-items:center}
-.pill{display:inline-block;width:100%;max-width:3.2rem;border-radius:var(--r-pill);font-size:.55rem;
-  font-weight:700;padding:.1rem .2rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;
+.pill{display:inline-block;width:100%;max-width:3.2rem;border-radius:var(--r-pill);font-size:.62rem;letter-spacing:-.02em;
+  font-weight:700;padding:.1rem .05rem;line-height:1.3;overflow:hidden;text-overflow:clip;
   white-space:nowrap;text-align:center}
 .pill.due{background:var(--warn);color:#fff6e8}
 .pill.lesson{background:var(--blue);color:#eaf2ff}
@@ -244,14 +250,14 @@ p.hint.cal-legend{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;
 
 /* ---- Zoomリンク ---- */
 .zoom-link{color:var(--blue);font-weight:700;text-decoration:none}
-.zoom-link:hover{text-decoration:underline}
+@media (hover:hover){.zoom-link:hover{text-decoration:underline}}
 .zoom-btn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;
   padding:.5rem 1.1rem;border-radius:var(--r-pill);text-decoration:none;transition:filter .15s}
-.zoom-btn:hover{filter:brightness(1.08)}
+@media (hover:hover){.zoom-btn:hover{filter:brightness(1.08)}}
 
 /* ---- 単色の塗りつぶしボタン（詳細など） ---- */
 button.filled{background:var(--blue);color:#fff;border:0;font-weight:700}
-button.filled:hover{filter:brightness(1.08)}
+@media (hover:hover){button.filled:hover{filter:brightness(1.08)}}
 
 /* ---- 月間学習時間 ---- */
 .month-bars{display:flex;flex-direction:column;gap:.55rem}
@@ -279,7 +285,7 @@ p.hint.tuition-legend{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;
 .quick-reply-btn{min-height:44px;padding:.4rem .9rem;border-radius:var(--r-pill);border:1px solid var(--blue-line);
   background:var(--input-bg);font-size:.85rem;font-weight:700;color:var(--navy);cursor:pointer;transition:background .12s;
   display:flex;align-items:center;justify-content:center}
-.quick-reply-btn:hover{background:var(--blue-soft)}
+@media (hover:hover){.quick-reply-btn:hover{background:var(--blue-soft)}}
 
 /* ---- 宿題の提出写真 ---- */
 .hw-photo{max-width:220px;border-radius:var(--r-md);margin-top:.5rem;display:block;border:1px solid var(--line)}
@@ -293,7 +299,6 @@ p.hint.tuition-legend{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;
 .rank-row{display:flex;align-items:center;gap:.6rem;margin:.2rem 0 .6rem}
 
 /* ---- 連絡：既読表示 ---- */
-.msg-read{margin-top:.4rem;font-size:.75rem}
 .reply-quote{background:var(--bg);border-left:3px solid var(--blue-line);border-radius:var(--r-sm);
   padding:.5rem .7rem;margin-bottom:.5rem}
 .reply-quote .label{margin:0 0 .2rem}
@@ -307,11 +312,11 @@ p.hint.tuition-legend{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;
 .page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.4rem,1fr));gap:.4rem;margin:.6rem 0}
 .page-chip{padding:.4rem 0;min-height:44px;text-align:center;border:1px solid var(--blue-line);border-radius:var(--r-md);
   background:#fff;color:var(--muted);font-weight:700;font-size:.85rem;cursor:pointer;transition:.12s}
-.page-chip:hover{border-color:var(--blue)}
+@media (hover:hover){.page-chip:hover{border-color:var(--blue)}}
 .page-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .page-chip.readonly{cursor:default;display:inline-flex;align-items:center;justify-content:center}
-.page-chip.readonly:hover{border-color:var(--blue-line)}
-.page-chip.readonly.on:hover{border-color:var(--blue)}
+@media (hover:hover){.page-chip.readonly:hover{border-color:var(--blue-line)}}
+@media (hover:hover){.page-chip.readonly.on:hover{border-color:var(--blue)}}
 
 /* ---- 月謝 ---- */
 .tuition-date-row{display:flex;gap:.5rem;margin-top:.3rem}
@@ -381,12 +386,12 @@ p.hint.tuition-legend{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;
 .pdf-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1rem;border-radius:var(--r-md);
   border:1px solid var(--blue-line);color:var(--blue);font-weight:700;font-size:.85rem;text-decoration:none;background:#fff}
 .pdf-btn::before{content:"";width:.9rem;height:1.1rem;border:2px solid currentColor;border-radius:2px;flex:none}
-.pdf-btn:hover{background:var(--blue-soft)}
+@media (hover:hover){.pdf-btn:hover{background:var(--blue-soft)}}
 button.pdf-btn{font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
 .pdf-btn.key{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
-.pdf-btn.key:hover{background:var(--ok-soft)}
+@media (hover:hover){.pdf-btn.key:hover{background:var(--ok-soft)}}
 .pdf-btn.locked{color:var(--muted);background:var(--bg);border-style:dashed;cursor:default}
-.pdf-btn.locked:hover{background:var(--bg)}
+@media (hover:hover){.pdf-btn.locked:hover{background:var(--bg)}}
 .mock-timer-line{margin:.2rem 0 !important}
 .timer{font-size:1.6rem;font-weight:800;color:var(--warn);font-variant-numeric:tabular-nums}
 .timer.over{font-size:1rem;color:var(--err)}
@@ -430,8 +435,8 @@ button.pdf-btn{font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
 .grade-input input{width:4.2em;margin:0;padding:.35rem .4rem;text-align:center}
 .grade-input small{color:var(--muted);font-size:.75rem;width:2em}
 button.ox{min-height:44px;min-width:44px;padding:.3rem .55rem;font-size:.85rem;font-weight:800;background:#fff;border:1px solid var(--blue-line);color:var(--navy)}
-button.ox[data-ox="max"]:hover{background:var(--ok-soft);color:var(--ok)}
-button.ox[data-ox="zero"]:hover{background:var(--err-soft);color:var(--err)}
+@media (hover:hover){button.ox[data-ox="max"]:hover{background:var(--ok-soft);color:var(--ok)}}
+@media (hover:hover){button.ox[data-ox="zero"]:hover{background:var(--err-soft);color:var(--err)}}
 .grade-footer{position:sticky;bottom:-1.3rem;background:#fff;display:flex;justify-content:space-between;align-items:center;
   gap:.8rem;padding:.8rem 0;border-top:1px solid var(--line)}
 .grade-total{font-weight:800;color:var(--navy)}
@@ -527,7 +532,7 @@ button.ghost-dark{background:#fff;border:1px solid var(--blue-line);color:var(--
 .bubbles{display:flex;flex-wrap:wrap;gap:.25rem}
 .bubble{width:2.05rem;height:2.05rem;padding:0;border-radius:var(--r-pill);border:1.5px solid var(--blue-line);background:#fff;color:var(--muted);
   font-weight:800;font-size:.85rem;line-height:1;transition:background .1s,border-color .1s}
-.bubble:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+@media (hover:hover){.bubble:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}}
 .bubble.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .bubble.correct{box-shadow:0 0 0 3px var(--ok-mid)}
 .bubble.wrong{background:var(--err);border-color:var(--err);color:#fff}
@@ -560,7 +565,7 @@ button.ghost-dark{background:#fff;border:1px solid var(--blue-line);color:var(--
 .secmenu-item{display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;text-align:left;background:none;
   padding:.6rem .7rem;border-radius:var(--r-md);font-size:.85rem;font-weight:700;color:var(--navy)}
 .secmenu-item small{color:var(--muted);font-weight:700;white-space:nowrap}
-.secmenu-item:hover{background:var(--blue-soft)}
+@media (hover:hover){.secmenu-item:hover{background:var(--blue-soft)}}
 .secmenu-item.now{background:var(--blue-soft);color:var(--blue)}
 .ans-blank{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--navy);margin:0 .25em;vertical-align:baseline;height:1em}
 .mark-label.plain{border:0;color:var(--muted);font-size:.75rem;min-width:auto}
@@ -588,7 +593,7 @@ button.ghost-dark{background:#fff;border:1px solid var(--blue-line);color:var(--
 .item .date.mock{background:var(--c-mock-soft);color:var(--c-mock)}
 .feed-mock-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:.2rem 0 !important}
 .feed-mock-score{color:var(--navy);font-size:.9rem}
-.mock-card.flash{animation:flash 1.6s ease}
+.mock-card.flash,.item.flash{animation:flash 1.6s ease}
 @keyframes flash{0%,60%{box-shadow:0 0 0 4px var(--c-mock-line),var(--shadow)}100%{box-shadow:var(--shadow)}}
 
 /* ---- 解き直し：1問ずつ ---- */
@@ -616,7 +621,7 @@ button.ghost-dark{background:#fff;border:1px solid var(--blue-line);color:var(--
 .pr-done-actions button{min-width:240px}
 
 /* ---- 毎日の単語帳 ---- */
-.vc-sub{margin:.15rem 0 0;font-size:.75rem;color:var(--muted)}
+.vc-sub{margin:.15rem 0 0;font-size:.8rem;color:var(--muted)}
 .vc-week{display:flex;gap:.3rem;margin:.3rem 0 .4rem}
 .vc-day{flex:1;text-align:center;border-radius:var(--r-md);background:var(--bg);padding:.2rem 0;font-weight:800;color:var(--muted);font-size:.85rem;display:flex;flex-direction:column}
 .vc-day small{font-size:.75rem;font-weight:700}
@@ -629,7 +634,7 @@ button.ghost-dark{background:#fff;border:1px solid var(--blue-line);color:var(--
 .vq-choices{display:flex;flex-direction:column;gap:.5rem}
 .vq-choice{display:flex;align-items:center;gap:.6rem;text-align:left;background:#fff;border:1.5px solid var(--blue-line);border-radius:var(--r-md);
   padding:.8rem .9rem;font-size:1rem;font-weight:700;color:var(--fg)}
-.vq-choice:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft)}
+@media (hover:hover){.vq-choice:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft)}}
 .vq-choice.correct{border-color:var(--ok-mid);background:var(--ok-soft);color:var(--ok)}
 .vq-choice.wrong{border-color:var(--err-mid);background:var(--err-soft);color:var(--err)}
 .vq-choice:disabled{cursor:default}
@@ -688,7 +693,7 @@ button.ghost-dark{background:#fff;border:1px solid var(--blue-line);color:var(--
 .speak-btn{display:inline-flex;align-items:center;gap:.3rem;background:#fff;border:1px solid var(--blue-line);color:var(--blue);
   border-radius:var(--r-pill);padding:.25rem .7rem;font-size:.75rem;font-weight:700;cursor:pointer;vertical-align:middle}
 .speak-btn svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.speak-btn:hover{background:var(--blue-soft)}
+@media (hover:hover){.speak-btn:hover{background:var(--blue-soft)}}
 .ic-check{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .vc-day .ic-check{width:.95rem;height:.95rem;margin:0 auto}
 .vx{margin-top:1rem;display:flex;flex-direction:column;gap:.7rem}
@@ -844,7 +849,7 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .mock-card .mock-head{align-items:center}
 .mock-info{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .9rem;margin:.7rem 0 0}
 .mock-info div{min-width:0}
-.mock-info dt{font-size:.72rem;color:var(--muted);font-weight:700}
+.mock-info dt{font-size:.75rem;color:var(--muted);font-weight:700}
 .mock-info dd{margin:.1rem 0 0;font-size:.92rem;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
 .mock-info dd.late{color:var(--err)}
 .mock-toggle{display:block;width:100%;margin-top:.7rem;padding:.55rem;border:1px solid var(--line);border-radius:var(--r-md);background:transparent;color:var(--blue);font-weight:700;font-size:.9rem;cursor:pointer}
@@ -1120,3 +1125,34 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .sr-choices li b{min-width:0;flex:1}
 .sr-rw{flex:1;font-weight:600;font-size:.95rem;line-height:1.45}
 .vx-rows li .vr-j{flex:none;max-width:40%;text-align:right}
+
+/* カレンダーの下の宿題（今日・明日が期限の分だけ1行で） */
+.feed-hw{display:flex;align-items:center;gap:.45rem;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:4px solid var(--warn-mid);
+  border-radius:var(--r-md);padding:.6rem .7rem;margin-bottom:.5rem;color:var(--fg);font-weight:700;min-height:48px}
+.feed-hw.done{border-left-color:var(--ok-mid);opacity:.75}
+.feed-hw-tag{flex:none;font-size:.75rem;font-weight:800;color:var(--warn);background:var(--warn-soft);border-radius:var(--r-pill);padding:.1rem .5rem}
+.feed-hw.done .feed-hw-tag{color:var(--ok);background:var(--ok-soft)}
+.feed-hw .badge.subj{flex:none}
+.feed-hw-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy)}
+.feed-hw-p{flex:none;font-size:.85rem;color:var(--muted)}
+.feed-hw-go{flex:none;font-size:1.2rem;color:var(--muted)}
+
+/* 連絡：チャットの形（自分＝右・青、相手＝左・白） */
+.msgs .msg{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 .9rem;max-width:100%}
+.msgs .msg.me{align-items:flex-end}
+.msg-who{display:flex;gap:.45rem;align-items:baseline;margin:0 .3rem .2rem;font-size:.8rem;color:var(--muted)}
+.msg-who b{color:var(--navy);font-size:.85rem}
+.msg-bubble{max-width:85%;background:#fff;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:.6rem .85rem;box-shadow:var(--shadow-sm,0 1px 2px rgba(15,23,42,.06))}
+.msg.me .msg-bubble{background:var(--blue);border-color:var(--blue);color:#fff;border-radius:16px 4px 16px 16px}
+.msg-text{margin:0;white-space:pre-wrap;word-break:break-word;line-height:1.55}
+.msg.me .reply-quote{background:rgba(255,255,255,.16);border-left-color:rgba(255,255,255,.6)}
+.msg.me .reply-quote p,.msg.me .reply-quote .label{color:rgba(255,255,255,.9)}
+.msg-bubble .hw-photo-grid{margin-top:.4rem}
+.msg-foot{display:flex;align-items:center;gap:.15rem;margin:.15rem .1rem 0;flex-wrap:wrap}
+.msg-act{background:none;border:0;color:var(--blue);font-weight:700;font-size:.8rem;padding:.35rem .5rem;min-height:32px;border-radius:var(--r-sm)}
+.msg-act.danger{color:var(--err)}
+.msg-read{font-size:.8rem;font-weight:800;margin:0 .3rem 0 0}
+.msg-read.unread{color:var(--warn)}
+.msg-read.read{color:var(--muted)}
+/* タッチの端末：押している間だけ色を変える（押したあとに色が残らない） */
+.vq-choice:active:not(:disabled),.bubble:active:not(:disabled){background:var(--blue-soft);border-color:var(--blue)}

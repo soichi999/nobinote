@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="ノビノート">
 <link rel="apple-touch-icon" href="icon-180.png">
 </head>
-<body>
+<body data-tab="calendar">
 <header id="topbar" hidden>
   <h1><img src="icon-192.png" alt="" class="brand-icon">ノビノート</h1>
   <div class="who"><span id="whoami"></span><button id="logout" class="ghost">ログアウト</button></div>
@@ -47,9 +47,9 @@
 <!-- 本体 -->
 <main id="app-view" hidden>
   <div id="notif-bar" class="notice" hidden>
-    <span id="notif-text">新しい宿題や連絡を通知で受け取れます。</span>
-    <button id="notif-enable" class="small primary">通知をオンにする</button>
-    <button id="notif-dismiss" type="button" class="small text-btn">閉じる</button>
+    <span id="notif-text">宿題や連絡を通知で受け取る</span>
+    <button id="notif-enable" class="small primary">オンにする</button>
+    <button id="notif-dismiss" type="button" class="notice-x" aria-label="閉じる">×</button>
   </div>
   <div id="mock-banner" class="mock-banner" hidden></div>
   <div id="student-picker" class="row" hidden>
@@ -68,6 +68,7 @@
 
   <!-- カレンダー（宿題・指導記録・指導予定を統合） -->
   <section id="tab-calendar" class="tab">
+    <div class="section-head"><div><h2 class="section-title">カレンダー</h2></div></div>
     <!-- 「今日やること」と「宿題の達成度」はカレンダーに出さない（プログラムから参照するので、見えない入れ物にしまう） -->
     <div hidden>
       <div id="today-card" class="card today-card" hidden></div>
@@ -136,6 +137,7 @@
 
   <!-- 成績 -->
   <section id="tab-tests" class="tab" hidden>
+    <div class="section-head"><div><h2 class="section-title">成績</h2></div></div>
     <!-- 苦手まとめ（先生・保護者だけ）：英単語のまちがえた単語、数学の分野ごとの正答率など -->
     <div id="weak-card" class="card weak-card" hidden></div>
     <div class="card"><h3>得点率の推移</h3><div id="chart"></div><div id="chart-legend" class="chart-legend"></div></div>
@@ -160,6 +162,7 @@
 
   <!-- 月謝（生徒には非表示） -->
   <section id="tab-tuition" class="tab student-hide" hidden>
+    <div class="section-head"><div><h2 class="section-title">月謝</h2></div></div>
     <form id="tuition-form" class="card tutor-only" hidden>
       <h3>月謝を登録</h3>
       <label>対象日
@@ -182,6 +185,7 @@
 
   <!-- 連絡 -->
   <section id="tab-messages" class="tab" hidden>
+    <div class="section-head"><div><h2 class="section-title">連絡</h2></div></div>
     <div id="msg-list" class="list msgs"></div>
     <form id="msg-form" class="card">
       <div id="m-reply-preview" class="reply-preview" hidden>
@@ -202,6 +206,7 @@
 
   <!-- 設定 -->
   <section id="tab-settings" class="tab" hidden>
+    <div class="section-head"><div><h2 class="section-title">設定</h2></div></div>
     <div class="card account-card">
       <h3>このアプリについて</h3>
       <p class="hint left" id="account-who"></p>

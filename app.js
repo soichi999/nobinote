@@ -200,6 +200,7 @@ document.querySelectorAll(".tabs button").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b === btn));
     document.querySelectorAll(".tab").forEach(s => { s.hidden = s.id !== "tab-" + btn.dataset.tab; });
+    document.body.dataset.tab = btn.dataset.tab;
     btn.scrollIntoView({ block: "nearest", inline: "nearest" });
     if (btn.dataset.tab === "calendar") scrollTodayIntoView("calendar");
     if (btn.dataset.tab === "messages") { markMessagesRead(messages); }
@@ -450,7 +451,7 @@ function hwPhotoList(r) {
 const ICON_CLIP = `<svg viewBox="0 0 24 24" class="ic-inline" aria-hidden="true"><path d="M8 12.5l6.2-6.2a3 3 0 0 1 4.3 4.2l-7.8 7.8a5 5 0 0 1-7.1-7.1l7-7"/></svg>`;
 function homeworkItemHTML(r) {
   return `
-    <article class="item">
+    <article class="item" data-hw-card="${esc(r.id)}">
       <div class="meta meta-lg"><span class="date">期限 ${fmtDate(r.dueDate)}</span>${hwBadge(r)}</div>
       <h4>${subjectChip(r.subject)} ${esc(r.title)}</h4>
       ${r.detail ? `<p>${esc(r.detail)}</p>` : ""}
@@ -795,11 +796,19 @@ $("today-card")?.addEventListener("click", (e) => {
 });
 
 /* ---------- カレンダー下：日付別フィード（宿題・指導予定・指導記録・予定を統合、新しい日付が上） ---------- */
+// カレンダーの下の宿題：1行だけ。押すと宿題タブのその宿題へ
+function feedHwRowHTML(r) {
+  const pct = hwProgress(r), done = pct >= 100;
+  return `<button type="button" class="feed-hw${done ? " done" : ""}" data-goto-hw="${esc(r.id)}">
+    <span class="feed-hw-tag">${done ? "できた" : "宿題"}</span>${subjectChip(r.subject)}<span class="feed-hw-t">${esc(r.title)}</span><span class="feed-hw-p">${pct}%</span><span class="feed-hw-go" aria-hidden="true">›</span></button>`;
+}
 function renderCalendarFeed() {
   const monthPrefix = `${calState.main.getFullYear()}-${String(calState.main.getMonth() + 1).padStart(2, "0")}`;
   const dateMap = {};
   const ensure = (date) => (dateMap[date] ??= { hw: [], lesson: [], sched: [], plan: [], mock: [] });
-  homework.forEach(h => { if (h.dueDate?.startsWith(monthPrefix)) ensure(h.dueDate).hw.push(h); });
+  // 宿題は宿題タブにまとめる。ここには「今日・明日が期限」の分だけを1行で出す
+  const tmr = addDays(today(), 1), hwNear = (d) => d === today() || d === tmr;
+  homework.forEach(h => { if (hwNear(h.dueDate)) ensure(h.dueDate).hw.push(h); });
   lessons.forEach(l => { if (l.date?.startsWith(monthPrefix)) ensure(l.date).lesson.push(l); });
   schedule.forEach(s => { if (s.date?.startsWith(monthPrefix)) ensure(s.date).sched.push(s); });
   plans.forEach(p => { if (p.date?.startsWith(monthPrefix)) ensure(p.date).plan.push(p); });
@@ -807,7 +816,6 @@ function renderCalendarFeed() {
   // 今月を見ているときは、月をまたいだすぐ先（7日分）の予定も出す
   if (today().startsWith(monthPrefix)) {
     const lim = addDays(today(), 7), inNext = (d) => d && !d.startsWith(monthPrefix) && d > today() && d <= lim;
-    homework.forEach(h => { if (inNext(h.dueDate)) ensure(h.dueDate).hw.push(h); });
     schedule.forEach(x => { if (inNext(x.date)) ensure(x.date).sched.push(x); });
     plans.forEach(x => { if (inNext(x.date)) ensure(x.date).plan.push(x); });
     mocks.forEach(m => { if (inNext(m.dueDate)) ensure(m.dueDate).mock.push(m); });
@@ -822,7 +830,7 @@ function renderCalendarFeed() {
       ${mock.map(mockFeedItemHTML).join("")}
       ${sched.map(scheduleItemHTML).join("")}
       ${lesson.map(lessonItemHTML).join("")}
-      ${hw.map(homeworkItemHTML).join("")}
+      ${hw.map(feedHwRowHTML).join("")}
       ${plan.map(planItemHTML).join("")}
     </div>`;
   };
@@ -847,6 +855,17 @@ async function openDataUrlAsBlob(dataUrl) {
   }
 }
 async function handleHomeworkFeedClick(e) {
+  const gh = e.target.closest("[data-goto-hw]");
+  if (gh) {
+    $("day-modal").hidden = true;
+    document.querySelector('.tabs [data-tab="homework"]').click();
+    requestAnimationFrame(() => {
+      const card = document.querySelector(`#hw-list [data-hw-card="${CSS.escape(gh.dataset.gotoHw)}"]`) ?? $("hw-list");
+      card?.scrollIntoView({ block: "center", behavior: "smooth" });
+      card?.classList.add("flash"); setTimeout(() => card?.classList.remove("flash"), 1600);
+    });
+    return;
+  }
   const fm = e.target.closest("[data-feed-mock]");
   if (fm) {
     const r = mocks.find(m => m.id === fm.dataset.feedMock);
@@ -3788,21 +3807,22 @@ function renderMessages(rows) {
         const readLine = readers.length ? `既読：${readers.join("・")}` : "未読";
         const time = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) : "";
         const quoted = r.replyTo && byId[r.replyTo];
+        // チャットの形：自分の発言は右に青、相手の発言は左に白。操作は小さな文字のボタンにする
+        const me = r.authorRole === role, photos = r.photos ?? (r.photo ? [r.photo] : []);
         return `
-        <article class="item ${r.authorRole === role ? "me" : ""}">
-          <div class="meta">
-            <span class="date">${esc(ROLE_LABEL[r.authorRole] ?? r.authorRole)}</span>
-            <span>${time}</span>
+        <article class="msg ${me ? "me" : "them"}">
+          <p class="msg-who">${me ? "" : `<b>${esc(ROLE_LABEL[r.authorRole] ?? r.authorRole)}</b>`}<span>${time}</span></p>
+          <div class="msg-bubble">
+            ${quoted ? `<div class="reply-quote"><span class="label">${esc(ROLE_LABEL[quoted.authorRole])}への返信</span><p>${esc(quoted.text ?? "")}</p></div>` : ""}
+            ${r.text ? `<p class="msg-text">${esc(r.text)}</p>` : ""}
+            ${photos.length ? `<div class="hw-photo-grid">${photos.map(src => `<img class="hw-photo" src="${src}" alt="添付写真">`).join("")}</div>` : ""}
           </div>
-          ${quoted ? `<div class="reply-quote"><span class="label">${esc(ROLE_LABEL[quoted.authorRole])}への返信</span><p>${esc(quoted.text ?? "")}</p></div>` : ""}
-          <p>${esc(r.text)}</p>
-          ${(r.photos ?? (r.photo ? [r.photo] : [])).length ? `<div class="hw-photo-grid">${(r.photos ?? [r.photo]).map(src => `<img class="hw-photo" src="${src}" alt="添付写真">`).join("")}</div>` : ""}
-          <div class="actions">
-            <button class="small outline" data-msg-reply="${esc(r.id)}">返信する</button>
-            ${r.authorRole === role ? `<button class="small outline" data-msg-edit="${esc(r.id)}">編集</button>
-            <button class="small outline danger" data-msg-del="${esc(r.id)}">送信取り消し</button>` : ""}
+          <div class="msg-foot">
+            ${me ? `<span class="msg-read ${readers.length ? "read" : "unread"}">${readLine}</span>` : ""}
+            <button type="button" class="msg-act" data-msg-reply="${esc(r.id)}">返信</button>
+            ${me ? `<button type="button" class="msg-act" data-msg-edit="${esc(r.id)}">編集</button>
+            <button type="button" class="msg-act danger" data-msg-del="${esc(r.id)}">取り消し</button>` : ""}
           </div>
-          ${r.authorRole === role ? `<p class="hint left msg-read">${readLine}</p>` : ""}
         </article>`;
       }).join("")}
     </div>`).join("") : `<div class="empty">まだメッセージはありません。</div>`;
@@ -4050,7 +4070,7 @@ function updateNotifBar() {
     $("notif-text").textContent = "通知を使うには、共有ボタンから「ホーム画面に追加」してこのアプリを開いてください。";
     $("notif-enable").hidden = true;
   } else {
-    $("notif-text").textContent = "新しい宿題や連絡を通知で受け取れます。";
+    $("notif-text").textContent = "宿題や連絡を通知で受け取る";
     $("notif-enable").hidden = false;
   }
   bar.hidden = false;
