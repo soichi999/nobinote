@@ -2910,6 +2910,8 @@ function srWatch() {
     }));
   });
 }
+// 鍵（まだ解放していないシリーズ）
+const ICON_LOCK = `<svg viewBox="0 0 24 24" class="su-lock" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><circle cx="12" cy="15.3" r="1.3" class="dot"/></svg>`;
 // 先生：解放する・しまう（宿題タブ「毎日の学習」の一番上）
 function renderSeriesUnlock() {
   const box = $("series-unlock");
@@ -2918,7 +2920,7 @@ function renderSeriesUnlock() {
   box.hidden = false;
   const on = curStudent()?.unlocked ?? [];
   const group = (subj, label) => `<div class="su-row"><span class="su-subj ${subj}">${label}</span><div class="su-chips">${SERIES.filter(s => s.subj === subj).map(s =>
-    `<button type="button" class="su-chip${on.includes(s.key) ? " on" : ""}" data-unlock="${s.key}" aria-pressed="${on.includes(s.key)}">${on.includes(s.key) ? ICON_CHECK : `<i class="su-lock" aria-hidden="true"></i>`}${s.short}</button>`).join("")}</div></div>`;
+    `<button type="button" class="su-chip${on.includes(s.key) ? " on" : ""}" data-unlock="${s.key}" aria-pressed="${on.includes(s.key)}">${on.includes(s.key) ? ICON_CHECK : ICON_LOCK}${s.short}</button>`).join("")}</div></div>`;
   if (!("unlock" in cardMoreOpen)) cardMoreOpen.unlock = !on.length;
   box.innerHTML = `<details class="su-box" data-more="unlock"${cardMoreOpen.unlock ? " open" : ""}><summary><b>毎日シリーズを解放</b><span>${on.length ? `${on.length}個 解放中` : "英単語・数学ⅠAのほかに出す"}</span></summary>
     ${group("english", "英語")}${group("math", "数学")}
@@ -2967,8 +2969,8 @@ function seriesCardHTML(key) {
     ${cardHead(S.name, state, prog, g)}
     ${lvRow}
     ${btn}
-    ${moreDetails(key, `定着 ${cur.total ? Math.round(cur.mastered / cur.total * 100) : 0}%・${srStreak(key)}日連続`, `
     ${vocabProgressHTML(cur.learned, cur.mastered, cur.total, S.unit)}
+    ${moreDetails(key, `${srStreak(key)}日連続・この1週間 ${weekDone}/7日`, `
     <div class="vc-stats two"><div><b>${srStreak(key)}</b><span>日連続</span></div><div><b>${weekDone}<small> / 7日</small></b><span>この1週間</span></div></div>
     <p class="vc-label">この1週間</p>${weekRow}`)}
   </div>`;

@@ -1102,8 +1102,8 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 .su-chip{display:inline-flex;align-items:center;gap:.3rem;min-height:40px;padding:.35rem .8rem;border-radius:var(--r-pill);border:1.5px solid var(--line);background:#fff;color:var(--muted);font-weight:800;font-size:.9rem}
 .su-chip.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
 .su-chip .ic-check{width:1rem;height:1rem}
-.su-lock{width:.7rem;height:.8rem;border:2px solid currentColor;border-radius:2px;position:relative;margin-top:.25rem}
-.su-lock::before{content:"";position:absolute;left:50%;top:-.5rem;width:.45rem;height:.45rem;transform:translateX(-50%);border:2px solid currentColor;border-bottom:0;border-radius:.4rem .4rem 0 0}
+.su-lock{width:1rem;height:1rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.su-lock .dot{fill:currentColor;stroke:none}
 .su-note{margin:.6rem 0 0;font-size:.8rem;color:var(--muted)}
 #series-cards:empty{display:none}
 .vq-choice.ja{font-size:1rem;line-height:1.5}
