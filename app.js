@@ -13,6 +13,7 @@ import { MOCKS } from "./moshi/catalog.js";
 import { VOCAB as VOCAB_BASE } from "./moshi/vocab.js";
 import { SYN as SYN_BASE } from "./moshi/vocab_syn.js";
 import { MORE, EX as EX_BASE } from "./moshi/vocab_more.js";
+import { EN_GRAMMAR, EN_INTERP, EN_READING } from "./moshi/en_series.js";
 import { MATH_TYPES, MATH_BY_ID, MATH_FIELDS, MATH_LEVELS, MARK_OPTS, CIRC, makeProblem } from "./moshi/math_daily.js";
 // 英単語：レベル2＝vocab.js（英検2級の中心）、レベル1・3＝vocab_more.js（MORE）。ひとつの並びにまとめて使う
 // EX：英検の空所補充用（例文中の形 form と、まちがいの選択肢 d）
@@ -105,7 +106,7 @@ $("h-unit-select").addEventListener("change", () => {
   onSnapshot(cfgRef, s => { tutorPass = s.data()?.passcode ?? "0000"; });
   onSnapshot(query(collection(db, "students"), orderBy("name")), s => {
     students = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (role) refreshStudentUI();
+    if (role) { refreshStudentUI(); renderSeriesCards(); }
     renderStudentAdmin();
   });
 })();
@@ -219,6 +220,7 @@ function watchAll() {
   lessons = []; homework = []; tests = []; schedule = []; examMeta = {}; tuition = []; plans = []; mocks = [];
   vocab = { words: {}, days: {}, today: null }; renderVocabCard();
   math = { items: {}, days: {}, today: null }; renderMathCard();
+  Object.keys(sr).forEach(k => delete sr[k]); renderSeriesCards();
   Object.keys(photoCache).forEach(k => delete photoCache[k]);
   tuitionDates = []; renderTuitionChips();
   renderHomework(); renderCalendarFeed(); renderCalendars(); renderTests(); renderMocks();
@@ -227,6 +229,7 @@ function watchAll() {
   sub("lessons", "date", "desc", rows => { lessons = rows; renderCalendarFeed(); renderCalendars(); });
   sub("homework", "dueDate", "asc", rows => { homework = rows; renderHomework(); renderCalendarFeed(); renderCalendars(); renderVocabCard(); renderMathCard(); });
   sub("tests", "date", "asc", rows => { tests = rows; renderTests(); });
+  srWatch();
   sub("messages", "createdAt", "asc", renderMessages);
   unsubs.push(onSnapshot(doc(db, "students", currentSid, "vocab", "state"), snap => {
     const d = snap.exists() ? snap.data() : {};
@@ -2322,7 +2325,7 @@ function vocabStreak() {
   return n;
 }
 // 習得の円グラフ：全単語のうち 定着（3回つづけて正解）・学習中（出たがまだ定着していない）・未学習
-function vocabProgressHTML(learned, mastered, total = VOCAB_IDS.length) {
+function vocabProgressHTML(learned, mastered, total = VOCAB_IDS.length, unit = "語") {
   const doing = learned - mastered, rest = total - learned;
   const pct = Math.round(mastered / total * 100);
   const C = 2 * Math.PI * 40, seg = (n) => n / total * C;
@@ -2335,10 +2338,10 @@ function vocabProgressHTML(learned, mastered, total = VOCAB_IDS.length) {
         <text x="50" y="67" class="cap">定着</text>
       </svg>
       <div class="vc-legend">
-        <p><i class="m"></i>定着<b>${mastered}</b>語</p>
-        <p><i class="l"></i>学習中<b>${doing}</b>語</p>
-        <p><i class="u"></i>未出題<b>${rest}</b>語</p>
-        <p class="vc-total">全${total}語のうち <b>${Math.round(learned / total * 100)}%</b> が出題済み</p>
+        <p><i class="m"></i>定着<b>${mastered}</b>${unit}</p>
+        <p><i class="l"></i>学習中<b>${doing}</b>${unit}</p>
+        <p><i class="u"></i>未出題<b>${rest}</b>${unit}</p>
+        <p class="vc-total">全${total}${unit}のうち <b>${Math.round(learned / total * 100)}%</b> が出題済み</p>
       </div>
     </div>
 `;
@@ -2820,6 +2823,332 @@ function finishVocab() {
   td.phase = "done";
   const first = td.ids.filter(id => td.results[id]).length;
   vocab.days = { ...(vocab.days ?? {}), [td.date]: { done: true, first, total: td.ids.length, finishedAt: Date.now() } };
+}
+
+/* ---------- 毎日シリーズ（先生が解放）：英文法・英文解釈・英語長文（ここ）／数学ⅡB・ⅢC・難関大（数学の部分が作る） ----------
+   解放の記録は生徒のドキュメント students/{sid}.unlocked（配列）。英語3つの記録は students/{sid}/series/{key}。
+   流れは英単語と同じ：今日の分 → まちがえた問題は選択肢を並べかえて全部正解するまで → 完了。正解するたびに次の出題をあける */
+const SERIES = [
+  { key: "en-grammar", subj: "english", short: "英文法", name: "今日の英文法", unit: "問", n: 10 },
+  { key: "en-interp", subj: "english", short: "英文解釈", name: "今日の英文解釈", unit: "問", n: 5 },
+  { key: "en-reading", subj: "english", short: "英語長文", name: "今日の英語長文", unit: "題", n: 1 },
+  { key: "math-2b", subj: "math", short: "数学ⅡB", ext: true },
+  { key: "math-3c", subj: "math", short: "数学ⅢC", ext: true },
+  { key: "math-adv", subj: "math", short: "難関大数学", ext: true },
+];
+const SERIES_BY = Object.fromEntries(SERIES.map(s => [s.key, s]));
+const EN_DATA = { "en-grammar": EN_GRAMMAR, "en-interp": EN_INTERP, "en-reading": EN_READING };
+const EN_BY_ID = Object.fromEntries(Object.entries(EN_DATA).map(([k, list]) => [k, Object.fromEntries(list.map(x => [x.id, x]))]));
+const curStudent = () => students.find(s => s.id === currentSid);
+// 今の生徒でそのシリーズが解放されているか（数学の部分もこれを使う）
+const seriesOn = (key) => (curStudent()?.unlocked ?? []).includes(key);
+const sr = {};          // key → { items, days, today, level }
+let srOpen = null, srTrial = false, srReal = null;
+const srRef = (key) => doc(db, "students", currentSid, "series", key);
+const srState = (key) => sr[key] ?? (sr[key] = { items: {}, days: {}, today: null, level: null });
+const srLevel = (key) => srState(key).level ?? 1;
+// 長文は「題」で記録し、問題は「r01:0」のように題と設問の番号で出す
+const srRefsOf = (key, id) => key === "en-reading" ? EN_BY_ID[key][id].qs.map((_, i) => `${id}:${i}`) : [id];
+const srItemOf = (key, ref) => key === "en-reading" ? ref.split(":")[0] : ref;
+function srPick(key) {
+  const st = srState(key), data = EN_DATA[key], byId = EN_BY_ID[key], n = SERIES_BY[key].n, t = localToday();
+  const due = Object.entries(st.items).filter(([id, w]) => byId[id] && w.due <= t)
+    .sort((a, b) => a[1].due.localeCompare(b[1].due) || (a[1].box ?? 0) - (b[1].box ?? 0)).map(([id]) => id);
+  const lv = srLevel(key), order = [lv, ...[1, 2, 3].filter(x => x > lv), ...[1, 2, 3].filter(x => x < lv)];
+  const fresh = order.flatMap(x => data.filter(d => d.lv === x && !st.items[d.id]).map(d => d.id));
+  const reviewN = Math.min(due.length, fresh.length ? Math.max(n === 1 ? 0 : 1, Math.round(n * 0.4)) : n);
+  let ids = [...due.slice(0, reviewN), ...fresh.slice(0, n - reviewN)];
+  // 長文は1日1題：復習の時期が来た題があっても、新しい題を優先して日をずらす
+  if (key === "en-reading") ids = fresh.length ? [fresh[0]] : due.slice(0, 1);
+  if (ids.length < n) ids = [...ids, ...Object.keys(st.items).filter(id => byId[id] && !ids.includes(id)).sort((a, b) => (st.items[a].box ?? 0) - (st.items[b].box ?? 0))].slice(0, n);
+  return key === "en-reading" ? ids : shuffle(ids);
+}
+// 選択肢の並び（データは先頭が正解）。前に出したときと正解の位置を変える
+function srOrder(prevAt) {
+  let o = shuffle([0, 1, 2, 3]);
+  if (prevAt != null && o.indexOf(0) === prevAt) { const at = o.indexOf(0), j = (at + 1 + Math.floor(Math.random() * 3)) % 4; [o[at], o[j]] = [o[j], o[at]]; }
+  return o;
+}
+async function srSave(key) {
+  if (role !== "student" || srTrial) return;
+  try { await setDoc(srRef(key), sr[key]); } catch {}
+}
+function srStreak(key) {
+  const days = srState(key).days ?? {}; let n = 0, d = localToday();
+  if (!days[d]?.done) d = addDays(d, -1);
+  while (days[d]?.done) { n++; d = addDays(d, -1); }
+  return n;
+}
+function srWatch() {
+  SERIES.filter(s => !s.ext).forEach(s => {
+    unsubs.push(onSnapshot(srRef(s.key), snap => {
+      const d = snap.exists() ? snap.data() : {};
+      const data = { items: d.items ?? {}, days: d.days ?? {}, today: d.today ?? null, level: d.level ?? null };
+      if (srTrial && srOpen === s.key) { srReal = data; return; }
+      if (role === "student" && srOpen === s.key) return;   // 解いている最中は上書きしない
+      sr[s.key] = data;
+      renderSeriesCards();
+    }));
+  });
+}
+// 先生：解放する・しまう（宿題タブ「毎日の学習」の一番上）
+function renderSeriesUnlock() {
+  const box = $("series-unlock");
+  if (!box) return;
+  if (role !== "tutor" || !currentSid) { box.hidden = true; return; }
+  box.hidden = false;
+  const on = curStudent()?.unlocked ?? [];
+  const group = (subj, label) => `<div class="su-row"><span class="su-subj ${subj}">${label}</span><div class="su-chips">${SERIES.filter(s => s.subj === subj).map(s =>
+    `<button type="button" class="su-chip${on.includes(s.key) ? " on" : ""}" data-unlock="${s.key}" aria-pressed="${on.includes(s.key)}">${on.includes(s.key) ? ICON_CHECK : `<i class="su-lock" aria-hidden="true"></i>`}${s.short}</button>`).join("")}</div></div>`;
+  if (!("unlock" in cardMoreOpen)) cardMoreOpen.unlock = !on.length;
+  box.innerHTML = `<details class="su-box" data-more="unlock"${cardMoreOpen.unlock ? " open" : ""}><summary><b>毎日シリーズを解放</b><span>${on.length ? `${on.length}個 解放中` : "英単語・数学ⅠAのほかに出す"}</span></summary>
+    ${group("english", "英語")}${group("math", "数学")}
+    <p class="su-note">解放すると、生徒の「毎日の学習」にカードが出ます。</p></details>`;
+}
+$("series-unlock")?.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-unlock]");
+  if (!b || role !== "tutor" || !currentSid) return;
+  const key = b.dataset.unlock, on = (curStudent()?.unlocked ?? []).includes(key);
+  b.disabled = true;
+  try { await updateDoc(doc(db, "students", currentSid), { unlocked: on ? arrayRemove(key) : arrayUnion(key) }); }
+  catch { alert("保存できませんでした。通信を確かめてください。"); b.disabled = false; }
+});
+// 英語3つのカード（英単語カードと同じ形：見出しの横に今日のゲージ・レベル・ボタン・円グラフ・くわしく）
+function renderSeriesCards() {
+  renderSeriesUnlock();
+  const host = $("series-cards");
+  if (!host) return;
+  ["math-2b", "math-3c", "math-adv"].forEach(k => { const el = $(`${k}-card`); if (el && !seriesOn(k)) el.hidden = true; });
+  const keys = SERIES.filter(s => !s.ext && currentSid && seriesOn(s.key)).map(s => s.key);
+  host.innerHTML = keys.map(seriesCardHTML).join("");
+}
+function seriesCardHTML(key) {
+  const S = SERIES_BY[key], st = srState(key), data = EN_DATA[key], t = localToday();
+  const td = st.today?.date === t ? st.today : null, day = st.days?.[t], lv = srLevel(key);
+  const statOf = (x) => { const ids = data.filter(d => d.lv === x).map(d => d.id); return { total: ids.length, learned: ids.filter(id => st.items?.[id]).length, mastered: ids.filter(id => (st.items?.[id]?.box ?? 0) >= 3).length }; };
+  const cur = statOf(lv);
+  const lvRow = `<div class="mc-levels ${S.subj === "english" ? "vocab" : ""}" role="group" aria-label="レベル">${[1, 2, 3].map(l => { const s = statOf(l);
+    return `<button type="button" class="mc-lv${l === lv ? " on" : ""}" data-sr-level="${l}" aria-pressed="${l === lv}" ${role === "parent" ? "disabled" : ""}><b>レベル${l}</b><span>${s.total ? Math.round(s.mastered / s.total * 100) : 0}%</span></button>`; }).join("")}</div>`;
+  const n = td?.refs.length ?? (key === "en-reading" ? 3 : S.n);
+  let state, prog = 0, g;
+  if (day?.done) { state = "done"; prog = 100; g = "完了"; }
+  else if (td?.phase === "review") { state = "review"; prog = 100; g = `復習 あと${td.queue.length}`; }
+  else if (td && (td.idx > 0 || td.answered)) { const k = td.idx + (td.answered ? 1 : 0); state = "doing"; prog = Math.round(k / n * 100); g = `${k}/${n}`; }
+  else { state = "todo"; g = `0/${n}`; }
+  let btn = "";
+  if (role === "student") btn = day?.done ? `<button type="button" class="outline vc-btn" data-sr-open>見直す</button>`
+    : `<button type="button" class="primary vc-btn" data-sr-open>${state === "review" ? "復習を続ける" : state === "doing" ? "続きから" : "はじめる"}</button>`;
+  else if (role === "tutor") btn = `<button type="button" class="outline vc-btn" data-sr-trial>お試しで解く（記録されません）</button>`;
+  const week = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6)), wk = ["日", "月", "火", "水", "木", "金", "土"];
+  const weekDone = week.filter(d => st.days?.[d]?.done).length;
+  const weekRow = `<div class="vc-week">${week.map(d => { const [y, m, dd] = d.split("-").map(Number);
+    return `<span class="vc-day${st.days?.[d]?.done ? " done" : ""}${d === t ? " today" : ""}"><small>${wk[new Date(y, m - 1, dd).getDay()]}</small>${st.days?.[d]?.done ? ICON_CHECK : "・"}</span>`; }).join("")}</div>`;
+  if (!(key in cardMoreOpen)) cardMoreOpen[key] = false;
+  return `<div class="card vocab-card sr-card ${S.subj}" data-sr="${key}">
+    ${cardHead(S.name, state, prog, g)}
+    ${lvRow}
+    ${btn}
+    ${moreDetails(key, `定着 ${cur.total ? Math.round(cur.mastered / cur.total * 100) : 0}%・${srStreak(key)}日連続`, `
+    ${vocabProgressHTML(cur.learned, cur.mastered, cur.total, S.unit)}
+    <div class="vc-stats two"><div><b>${srStreak(key)}</b><span>日連続</span></div><div><b>${weekDone}<small> / 7日</small></b><span>この1週間</span></div></div>
+    <p class="vc-label">この1週間</p>${weekRow}`)}
+  </div>`;
+}
+$("series-cards")?.addEventListener("click", (e) => {
+  const card = e.target.closest("[data-sr]");
+  if (!card) return;
+  const key = card.dataset.sr;
+  if (e.target.closest("[data-sr-open]")) srOpenView(key);
+  if (e.target.closest("[data-sr-trial]")) srStartTrial(key);
+  const lvb = e.target.closest("[data-sr-level]");
+  if (lvb && role !== "parent") srSetLevel(key, Number(lvb.dataset.srLevel));
+});
+async function srSetLevel(key, lv) {
+  const st = srState(key);
+  if (lv === srLevel(key)) return;
+  st.level = lv;
+  const td = st.today;
+  if (td && td.date === localToday() && td.phase === "main" && td.idx === 0 && !td.answered) st.today = null;
+  renderSeriesCards();
+  if (role === "student") return srSave(key);
+  if (role === "tutor") { try { await setDoc(srRef(key), { level: lv, ...(st.today ? {} : { today: null }) }, { merge: true }); } catch {} }
+}
+const srNewToday = (key, ids) => ({ date: localToday(), ids, refs: ids.flatMap(id => srRefsOf(key, id)), idx: 0, results: {}, order: {}, phase: "main", queue: [], answered: null });
+function srOpenView(key) {
+  const st = srState(key);
+  if (st.today?.date !== localToday()) { st.today = srNewToday(key, srPick(key)); srSave(key); }
+  srOpen = key; srShow();
+}
+function srStartTrial(key) {
+  srReal = srState(key); srTrial = true;
+  const lv = srLevel(key), pool = EN_DATA[key].filter(d => d.lv === lv).map(d => d.id);
+  sr[key] = { level: lv, items: {}, days: {}, today: null };
+  sr[key].today = srNewToday(key, shuffle(pool).slice(0, SERIES_BY[key].n));
+  srOpen = key; srShow();
+}
+function srShow() { $("series-view").hidden = false; document.body.classList.add("exam-open"); renderSeriesView(); }
+function srClose() {
+  const key = srOpen;
+  if (srTrial) { sr[key] = srReal ?? { items: {}, days: {}, today: null }; srTrial = false; srReal = null; }
+  srOpen = null;
+  $("series-view").hidden = true;
+  document.body.classList.remove("exam-open");
+  renderSeriesCards();
+}
+$("series-close")?.addEventListener("click", srClose);
+// 1問分のデータ：{ ask, stem（問題の上に出すもの）, c（選択肢・先頭が正解）, exp, ja, en（選択肢が英語か） }
+function srQ(key, ref) {
+  const it = EN_BY_ID[key][srItemOf(key, ref)];
+  if (key === "en-grammar") return { ask: "次の英文の（　）に入れるのに最も適切なものを、1から4の中から一つ選びなさい。", tag: it.tag,
+    stem: `<p class="vq-stem">${esc(it.q).replace(/\(\s*\)/, `<span class="vq-blank">(　　　　)</span>`)}</p>`, c: it.c, exp: it.exp, ja: it.ja, en: true,
+    full: esc(it.q).replace(/\(\s*\)/, `<mark>${esc(it.c[0])}</mark>`) };
+  if (key === "en-interp") return { ask: "下線部の意味として最も適切なものを、1から4の中から一つ選びなさい。", tag: it.tag,
+    stem: `<p class="vq-stem">${esc(it.en).replace(/&lt;u&gt;/, `<u class="vq-ul">`).replace(/&lt;\/u&gt;/, "</u>")}</p>`, c: it.c, exp: it.exp, ja: it.ja, en: false,
+    full: esc(it.en).replace(/&lt;u&gt;/, "<mark>").replace(/&lt;\/u&gt;/, "</mark>") };
+  const qi = Number(ref.split(":")[1]), q = it.qs[qi];
+  return { ask: `本文の内容について、最も適切なものを1から4の中から一つ選びなさい。（${qi + 1} / ${it.qs.length}）`, tag: it.genre,
+    passage: it, c: q.c, exp: q.exp, en: true, q: q.q };
+}
+function srPassageHTML(it, open) {
+  return `<details class="sr-passage"${open ? " open" : ""}><summary><b>${esc(it.title)}</b><span>${String(it.p).split(/\s+/).length}語・本文${open ? "" : "を開く"}</span></summary>
+    <div class="sr-p-body">${String(it.p).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}</div></details>`;
+}
+function srQuestionHTML(key, ref, answered) {
+  const td = srState(key).today, q = srQ(key, ref);
+  if (!td.order[ref]) td.order[ref] = srOrder(srState(key).items?.[srItemOf(key, ref)]?.at?.[ref]);
+  const order = answered?.order ?? td.order[ref];
+  if (answered) return srAnswerHTML(key, ref, q, answered, order);
+  return `<div class="vq">
+    ${q.passage ? srPassageHTML(q.passage, true) : ""}
+    <p class="vq-ask">${q.ask}</p>
+    ${q.passage ? `<div class="vq-sentence"><p class="vq-stem sr-q">${esc(q.q)}</p></div>` : `<div class="vq-sentence">${q.stem}</div>`}
+    <div class="vq-choices">${order.map((ci, i) =>
+      `<button type="button" class="vq-choice${q.en ? " en" : " ja"}" data-sr-pick="${ci}"><span class="cnum">${i + 1}</span>${esc(q.c[ci])}</button>`).join("")}</div>
+  </div>`;
+}
+function srAnswerHTML(key, ref, q, a, order) {
+  const rightNo = order.indexOf(0) + 1;
+  return `<div class="vq vx-page">
+    <div class="vx-result ${a.ok ? "ok" : "ng"}">${a.ok ? ICON_CIRCLE : ICON_CROSS}<span>${a.ok ? "正解！" : "不正解"}</span>
+      ${a.ok ? "" : `<small>あなたの答え <s>${esc(q.c[a.pick])}</s>　→　正解は <b>${rightNo} ${esc(q.c[0])}</b></small>`}</div>
+    ${q.passage ? `${srPassageHTML(q.passage, false)}<section class="vx-sec"><div class="vx-h"><span>設問</span></div><p class="sr-qtext">${esc(q.q)}</p></section>`
+      : `<section class="vx-sec"><div class="vx-h"><span>${key === "en-grammar" ? "完成した文" : "英文"}</span>${q.tag ? `<span class="sr-tag">${esc(q.tag)}</span>` : ""}</div>
+      <p class="vq-ex">${q.full}</p>${q.ja ? `<p class="vq-exj">${esc(q.ja)}</p>` : ""}</section>`}
+    <section class="vx-sec tip"><div class="vx-h"><span>解説</span></div><p class="sr-exp">${esc(q.exp)}</p></section>
+    <section class="vx-sec plain"><div class="vx-h"><span>選択肢をふり返る</span></div>
+      <ul class="vx-choices sr-choices">${order.map((ci, i) => { const cls = ci === 0 ? "ok" : ci === a.pick ? "ng" : "";
+        return `<li class="${cls}"><span class="cnum">${i + 1}</span><b class="${q.en ? "en" : "ja"}">${esc(q.c[ci])}</b>${cls === "ok" ? ICON_CHECK : cls === "ng" ? ICON_CROSS : ""}</li>`; }).join("")}</ul></section>
+    ${q.passage && key === "en-reading" && srIsLastOf(key, ref) ? `<details class="sr-passage"><summary><b>全訳</b><span>開く</span></summary><div class="sr-p-body ja">${String(q.passage.ja).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}</div></details>` : ""}
+  </div>`;
+}
+const srIsLastOf = (key, ref) => { const [id, i] = ref.split(":"); return Number(i) === EN_BY_ID[key][id].qs.length - 1; };
+function srRows(key, td) {
+  return `<ul class="vx-rows">${td.refs.map(ref => { const ok = td.results[ref], q = srQ(key, ref);
+    const label = q.passage ? `${esc(q.passage.title)} 問${Number(ref.split(":")[1]) + 1}` : esc(q.tag ?? "");
+    const text = key === "en-grammar" ? q.full : key === "en-interp" ? esc(q.c[0]) : esc(q.q);
+    return `<li class="${ok ? "ok" : "ng"}">${ok ? ICON_CHECK : ICON_CROSS}<span class="vr-w sr-rw">${text}</span><span class="vr-j">${label}</span></li>`; }).join("")}</ul>`;
+}
+function renderSeriesView() {
+  const key = srOpen, S = SERIES_BY[key], st = srState(key), td = st.today, body = $("series-body");
+  if (!td) return;
+  $("series-title").textContent = srTrial ? `【お試し】${S.name}（記録されません）` : S.name;
+  const n = td.refs.length;
+  if (td.phase === "main" && td.idx < n) {
+    const ref = td.refs[td.idx], answered = td.answered?.ref === ref ? td.answered : null;
+    $("series-progress").textContent = `${td.idx + 1} / ${n}問`;
+    body.innerHTML = `<div class="pr-progress"><div style="width:${Math.round(td.idx / n * 100)}%"></div></div>
+      ${srQuestionHTML(key, ref, answered)}
+      ${answered ? `<div class="pr-nav"><button type="button" class="primary big-action" data-sr-next>${td.idx === n - 1 ? "結果を見る" : "次の問題へ →"}</button></div>` : ""}`;
+  } else if (td.phase === "main") {
+    const wrong = td.refs.filter(r => td.results[r] === false), ok = n - wrong.length;
+    $("series-progress").textContent = `${ok} / ${n}問 正解`;
+    body.innerHTML = `<div class="pr-done">
+      <p class="pr-done-title">${wrong.length ? `${n}問おわり！` : "全問正解！"}</p>
+      <p class="pr-done-score">${ok}<small> / ${n}問 正解</small></p>
+      ${wrong.length ? `<p class="mock-note">まちがえた ${wrong.length}問を、選択肢を並べかえて全部正解するまで復習します。</p>${srRows(key, td)}
+        <div class="pr-done-actions"><button type="button" class="primary big-action" data-sr-review>復習をはじめる</button></div>`
+      : `${srRows(key, td)}<div class="pr-done-actions"><button type="button" class="primary big-action" data-sr-finish>完了にする</button></div>`}</div>`;
+  } else if (td.phase === "review" && td.queue.length) {
+    const ref = td.queue[0], answered = td.answered?.ref === ref ? td.answered : null;
+    $("series-progress").textContent = `復習 のこり${td.queue.length}問`;
+    body.innerHTML = `<p class="vq-review-tag">まちがえた問題の復習（全部正解するまで続きます）</p>
+      ${srQuestionHTML(key, ref, answered)}
+      ${answered ? `<div class="pr-nav"><button type="button" class="primary big-action" data-sr-next>${answered.ok && td.queue.length === 1 ? "完了！" : "次へ →"}</button></div>` : ""}`;
+  } else {
+    const day = st.days?.[td.date];
+    $("series-progress").textContent = "完了";
+    body.innerHTML = `<div class="pr-done">
+      <p class="pr-done-title">${srTrial ? "お試し 完了！" : `${S.name} 完了！`}</p>
+      ${srTrial ? "" : `<p class="pr-done-score">${srStreak(key)}<small> 日連続</small></p>`}
+      <p class="mock-note">1回目で ${day?.first ?? td.refs.filter(r => td.results[r]).length}/${n} 問正解。また明日！</p>
+      ${srRows(key, td)}
+      <div class="pr-done-actions">${srTrial ? `<button type="button" class="primary" data-sr-again>もう一度</button>` : ""}<button type="button" class="outline" data-sr-close>閉じる</button></div></div>`;
+  }
+  $("series-view").scrollTop = 0; body.scrollTop = 0;
+}
+$("series-body")?.addEventListener("click", async (e) => {
+  const key = srOpen; if (!key) return;
+  const st = srState(key), td = st.today;
+  if (e.target.closest("[data-sr-close]")) return srClose();
+  if (e.target.closest("[data-sr-again]")) return srStartTrial(key);
+  if (!td || (role !== "student" && !srTrial)) return;
+  const pick = e.target.closest("[data-sr-pick]");
+  if (pick && !td.answered) {
+    const ref = td.phase === "main" ? td.refs[td.idx] : td.queue[0];
+    const ci = Number(pick.dataset.srPick), ok = ci === 0, order = td.order[ref];
+    td.answered = { ref, pick: ci, ok, order };
+    const id = srItemOf(key, ref);
+    const w = st.items[id] ?? { box: 0, ok: 0, ng: 0 };
+    w.at = { ...(w.at ?? {}), [ref]: order.indexOf(0) };   // 次は正解の位置を変える
+    if (td.phase === "main") {
+      td.results[ref] = ok;
+      w[ok ? "ok" : "ng"] = (w[ok ? "ok" : "ng"] ?? 0) + 1;
+      // 長文は1題の設問を全部答えたときに、全問正解なら間をあける
+      const refs = srRefsOf(key, id);
+      if (refs.every(r => r in td.results)) {
+        const all = refs.every(r => td.results[r]);
+        w.box = all ? Math.min((w.box ?? 0) + 1, BOX_DAYS.length - 1) : 0;
+        w.due = addDays(td.date, all ? BOX_DAYS[w.box] : 1);
+        w.last = td.date;
+      }
+    }
+    st.items[id] = w;
+    document.querySelectorAll("#series-body [data-sr-pick]").forEach(b => {
+      b.disabled = true;
+      const c = Number(b.dataset.srPick);
+      if (c === 0) b.classList.add("correct"); else if (b === pick) b.classList.add("wrong");
+    });
+    srSave(key);
+    await showMark(ok, "series-view");
+    renderSeriesView();
+    return;
+  }
+  if (e.target.closest("[data-sr-next]") && td.answered) {
+    if (td.phase === "main") td.idx++;
+    else {
+      const ref = td.queue.shift();
+      if (!td.answered.ok) { td.queue.push(ref); td.order[ref] = srOrder(td.answered.order.indexOf(0)); }
+      if (!td.queue.length) srFinish(key);
+    }
+    td.answered = null;
+    renderSeriesView(); srSave(key);
+    return;
+  }
+  if (e.target.closest("[data-sr-review]")) {
+    td.phase = "review";
+    td.queue = td.refs.filter(r => td.results[r] === false);
+    if (key !== "en-reading") td.queue = shuffle(td.queue);
+    td.queue.forEach(r => { td.order[r] = srOrder(td.order[r]?.indexOf(0)); });
+    td.answered = null;
+    renderSeriesView(); srSave(key);
+    return;
+  }
+  if (e.target.closest("[data-sr-finish]")) { srFinish(key); renderSeriesView(); srSave(key); }
+});
+function srFinish(key) {
+  const st = srState(key), td = st.today;
+  td.phase = "done";
+  st.days = { ...(st.days ?? {}), [td.date]: { done: true, first: td.refs.filter(r => td.results[r]).length, total: td.refs.length, finishedAt: Date.now() } };
 }
 
 /* ---------- 今日の数学ⅠA：1日5問 → 1問ずつマーク → 答え合わせ → 解答・解説 → まちがえた問題は数値を変えて全部正解するまで ---------- */

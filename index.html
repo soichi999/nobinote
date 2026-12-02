@@ -104,8 +104,13 @@
       <button type="button" class="primary tutor-only" hidden data-open-modal="hw-modal">宿題を出す</button>
     </div>
     <p class="hw-section-label">毎日の学習</p>
+    <div id="series-unlock" class="card series-unlock" hidden></div>
     <div id="vocab-card" class="card vocab-card" hidden></div>
     <div id="math-card" class="card vocab-card math-card" hidden></div>
+    <div id="series-cards"></div>
+    <div id="math-2b-card" class="card vocab-card math-card" hidden></div>
+    <div id="math-3c-card" class="card vocab-card math-card" hidden></div>
+    <div id="math-adv-card" class="card vocab-card math-card" hidden></div>
     <p class="hw-section-label">宿題</p>
     <div id="hw-summary" class="hw-summary"></div>
     <div class="hw-view" role="tablist" aria-label="並べ方">
@@ -468,6 +473,15 @@
     <div class="exam-title"><b id="vocab-title">今日の英単語</b><span id="vocab-progress"></span></div>
   </header>
   <div id="vocab-body" class="exam-body"></div>
+</div>
+
+<!-- 毎日シリーズ（英文法・英文解釈・英語長文） -->
+<div id="series-view" class="exam-view" hidden>
+  <header class="exam-head">
+    <button type="button" id="series-close" class="small ghost-dark">閉じる</button>
+    <div class="exam-title"><b id="series-title"></b><span id="series-progress"></span></div>
+  </header>
+  <div id="series-body" class="exam-body"></div>
 </div>
 
 <!-- 今日の数学ⅠA -->
