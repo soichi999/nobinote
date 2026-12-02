@@ -82,7 +82,7 @@
         <button type="button" class="small outline" data-cal="main" data-nav="1">›</button>
       </div>
       <div id="calendar" class="calendar"></div>
-      <p class="hint left cal-legend"><span class="pill lesson">指導日</span><span class="pill due">宿題期限</span><span class="pill tuition tutor-only" hidden>月謝</span><span class="pill plan">予定</span><span class="pill mock">模試</span><span class="legend-vocab">英単語 完了</span><span class="legend-math">数学 完了</span><span class="legend-both">両方 完了</span></p>
+      <p class="hint left cal-legend"><span class="pill lesson">指導日</span><span class="pill due">宿題期限</span><span class="pill tuition tutor-only" hidden>月謝</span><span class="pill plan">予定</span><span class="pill mock">模試</span><span class="legend-vocab">英語 完了</span><span class="legend-math">数学 完了</span><span class="legend-both">両方 完了</span></p>
     </div>
     <div class="calendar-action-grid">
       <button type="button" class="cal-action-btn tutor-only" hidden data-open-modal="hw-modal">宿題を出す</button>
@@ -291,23 +291,30 @@
       <button type="button" class="small outline" data-modal-close="hw-modal">閉じる</button>
     </div>
     <form id="hw-form">
-      <label>タイトル<input type="text" id="h-title" placeholder="ワーク p.12-15" required></label>
-      <div class="grid">
-        <label>教科<select id="h-subject"></select></label>
-        <label>形式
-          <select id="h-type">
+      <!-- 形式を先に選ぶ（毎日の○○を選ぶと、タイトル・教科・毎日の数が自動で入る） -->
+      <label>形式
+        <select id="h-type">
+          <optgroup label="ふつうの宿題">
             <option value="tf">完了・未完了</option>
-            <option value="count">単位ごとにチェック</option>
-            <option value="daily-vocab">毎日の英単語（期間中、毎日）</option>
-            <option value="daily-math">毎日の数学ⅠA（期間中、毎日）</option>
-            <option value="daily-en-grammar">毎日の英文法（期間中、毎日）</option>
-            <option value="daily-en-interp">毎日の英文解釈（期間中、毎日）</option>
-            <option value="daily-en-reading">毎日の英語長文（期間中、毎日）</option>
-            <option value="daily-math-2b">毎日の数学ⅡB（期間中、毎日）</option>
-            <option value="daily-math-3c">毎日の数学ⅢC（期間中、毎日）</option>
-            <option value="daily-math-adv">毎日の難関大数学（期間中、毎日）</option>
-          </select>
-        </label>
+            <option value="count">単位ごとにチェック（p.12〜15 など）</option>
+          </optgroup>
+          <optgroup label="毎日の英語（期間中、毎日）">
+            <option value="daily-vocab">毎日の英単語</option>
+            <option value="daily-en-grammar">毎日の英文法</option>
+            <option value="daily-en-interp">毎日の英文解釈</option>
+            <option value="daily-en-reading">毎日の英語長文</option>
+          </optgroup>
+          <optgroup label="毎日の数学（期間中、毎日）">
+            <option value="daily-math">毎日の数学ⅠA</option>
+            <option value="daily-math-2b">毎日の数学ⅡB</option>
+            <option value="daily-math-3c">毎日の数学ⅢC</option>
+            <option value="daily-math-adv">毎日の難関大数学</option>
+          </optgroup>
+        </select>
+      </label>
+      <div class="grid">
+        <label>タイトル<input type="text" id="h-title" placeholder="ワーク p.12-15" required></label>
+        <label>教科<select id="h-subject"></select></label>
       </div>
       <div class="grid" id="h-count-range" hidden>
         <label>単位
@@ -324,15 +331,20 @@
         <label>開始<input type="number" id="h-count-from" min="1" value="1"></label>
         <label>終了<input type="number" id="h-count-to" min="1" value="10"></label>
       </div>
-      <div class="grid" id="h-daily-range" hidden>
-        <label>開始日<input type="date" id="h-start"></label>
-        <label>毎日の数<span class="h-quota-wrap"><input type="number" id="h-quota" min="1" max="100" step="1" value="20"><span id="h-quota-unit">語</span></span></label>
-        <p class="hint left h-daily-note">開始日から提出期限まで毎日、決めた数をやり切った日を1日分として数え、全部の日にこなせたら自動で達成100%になります。期間中は、その日の問題数がこの数になります（提出期限を選ぶと、開始日はその6日前＝1週間に自動で入ります）</p>
+      <!-- 期間：毎日の宿題は開始日〜提出期限（期限を選ぶと開始日はその6日前に自動で入る） -->
+      <div class="grid h-period">
+        <label id="h-start-wrap" hidden>開始日<input type="date" id="h-start"></label>
+        <label>提出期限<input type="date" id="h-due" required></label>
       </div>
-      <label>詳細<textarea id="h-detail" rows="3"></textarea></label>
-      <label>提出期限<input type="date" id="h-due" required></label>
-      <label>PDF添付（任意・合計750KBまで、複数選択可）<input type="file" id="h-pdf" accept="application/pdf" multiple></label>
-      <p class="hint left" id="h-pdf-current" hidden>添付済み：<span id="h-pdf-current-list"></span>（選ぶと追加されます。差し替えではありません）</p>
+      <div id="h-daily-range" hidden>
+        <label>毎日の数<span class="h-quota-wrap"><input type="number" id="h-quota" min="1" max="100" step="1" value="20"><span id="h-quota-unit">語</span></span></label>
+        <p class="hint left h-daily-note">毎日この数をやり切った日を1日分と数え、全部の日にできたら達成100%</p>
+      </div>
+      <label>詳細<textarea id="h-detail" rows="2"></textarea></label>
+      <div id="h-pdf-wrap">
+        <label>PDF添付（任意・合計750KBまで、複数選択可）<input type="file" id="h-pdf" accept="application/pdf" multiple></label>
+        <p class="hint left" id="h-pdf-current" hidden>添付済み：<span id="h-pdf-current-list"></span>（選ぶと追加されます。差し替えではありません）</p>
+      </div>
       <button id="h-save-btn" type="submit" class="save-btn">追加</button>
     </form>
   </div>

@@ -86,6 +86,8 @@ $("h-type").addEventListener("change", () => {
   $("h-count-range").hidden = !isCount;
   $("h-count-numbers").hidden = !isCount;
   $("h-daily-range").hidden = !daily;
+  $("h-start-wrap").hidden = !daily;
+  $("h-pdf-wrap").hidden = !!daily;
   if (daily) {
     if (!$("h-start").value) hwSetWeek();
     $("h-subject").value = daily.subject;
@@ -669,6 +671,7 @@ $("hw-form").addEventListener("submit", async (e) => {
     return;
   }
   e.target.reset();
+  $("h-type").dispatchEvent(new Event("change"));
   $("h-pdf-current").hidden = true;
   $("h-count-range").hidden = true;
   $("h-count-numbers").hidden = true;
@@ -1148,8 +1151,10 @@ function buildCalendar(baseDate, marksByDate) {
     const nextMarks = weekday < 6 && d < daysInMonth ? (marksByDate[isoOf(d + 1)] ?? []) : null;
     // 今日の英単語を（直しまで）やり切った日は、マスを薄い黄色にする
     // 今日の数学ⅠAをやり切った日は、マスの下に線を引く（色だけに頼らず形でも分かるように）
-    const vdone = vocab.days?.[iso]?.done, mdone = math.days?.[iso]?.done;
-    const tip = [vdone ? "今日の英単語 完了" : "", mdone ? "今日の数学ⅠA 完了" : ""].filter(Boolean).join("・");
+    // 英語（英単語・英文法・英文解釈・英語長文）のどれかを終えた日は黄、数学（ⅠA・ⅡB・ⅢC・難関大）のどれかは青
+    const doneOn = (subj) => Object.values(DAILY_HW).filter(d => d.subject === subj && d.days?.()?.[iso]?.done).map(d => d.name);
+    const vList = doneOn("english"), mList = doneOn("math"), vdone = vList.length > 0, mdone = mList.length > 0;
+    const tip = [...vList, ...mList].map(x => `${x} 完了`).join("・");
     return `<div class="cal-cell${isToday ? " today" : ""}${vdone ? " vocab-done" : ""}${mdone ? " math-done" : ""}" data-date="${iso}"${tip ? ` title="${tip}"` : ""}>
       <span class="cal-day">${d}</span>
       <span class="cal-pills">${shown.map((k, i) => {
@@ -3027,6 +3032,7 @@ function srWatch() {
       sr[s.key] = data;
       renderSeriesCards();
       renderWeakCard();
+      renderCalendars();
     }));
   });
 }
@@ -3364,7 +3370,7 @@ let math = { items: {}, days: {}, today: null, level: 1 };
 const mathLevel = () => ([1, 2, 3].includes(math.level) ? math.level : 1);
 let mathViewLv = null;
 const mathIdsOf = (lv) => mc.IDS.filter(id => mc.BY_ID[id].lv === lv);
-let mathMarks = {};                       // いま解いている問題のマーク
+let mathMarks = {}, mqCur = null;         // いま解いている問題のマークと、いまマークする枠（ア・イ…）
 let mathTrial = false, mathReal = null;   // 先生のお試し（記録しない）
 const mathRef = () => doc(db, "students", currentSid, mc.path, "state");
 // ほかのコースの記録（ⅠA の記録は math のまま）と、先生が見ているレベル
@@ -3597,7 +3603,7 @@ function openMath(key = "math-1a") {
   showMathView();
 }
 function showMathView() {
-  mathMarks = {};
+  mathMarks = {}; mqCur = null;
   $("math-view").hidden = false;
   document.body.classList.add("exam-open");
   renderMath();
@@ -3618,27 +3624,52 @@ $("math-close").addEventListener("click", closeMath);
 const MQ_BLANK = /\[([^\]\s]{1,4})\]/g;
 // 枠に入れた値の見せ方：選ぶ問題の枠は ⓪①…、ほかは数字・符号のまま
 const mqShow = (p, l, v) => (v !== undefined && v !== "" && p.opts?.[l] ? CIRC[Number(v)] : v);
-function mathFormHTML(p, vals) {
+// 解答欄の数式だけ、枠を押して選べるよう \htmlClass（枠ごとの目じるし mqb-番号）を許して描く
+const mqTex = (t) => {
+  if (!window.katex) return esc(t);
+  try { return window.katex.renderToString(t, { throwOnError: false, strict: false, trust: (c) => c.command === "\\htmlClass", macros: { ...KATEX_MACROS } }); }
+  catch { return esc(t); }
+};
+// cur：問題を解いているとき、いまマークする枠（光らせる）。解答の画面では渡さない
+function mathFormHTML(p, vals, cur) {
   // 枠の大きさをそろえる：幅は全角1文字分で中身を中央に、高さは「ア」と数字の両方が入る分。中身は \smash で高さを0にして、
   // − のように上下の出っ張りがちがう文字でも枠が伸びないようにする（ア・3・− のどれでも同じ大きさ）
   const box = (x) => `\\boxed{\\vphantom{\\text{ア}0}\\kern0.55em\\mathclap{\\smash{${x}}}\\kern0.55em}`;
   const boxTeX = (l) => { const v = vals?.[l]; return box(v ? (v === "−" ? "{-}" : p.opts?.[l] ? `\\text{${mqShow(p, l, v)}}` : `\\mathbf{${v}}`) : `\\text{${l}}`); };
+  const pick = cur !== undefined;
+  const boxAt = (l) => (pick ? `\\htmlClass{mqb mqb-${p.labels.indexOf(l)}${l === cur ? " mq-cur" : ""}}{${boxTeX(l)}}` : boxTeX(l));
   return String(p.form).split("$").map((seg, i) => {
-    if (i % 2) return renderTex(seg.replace(MQ_BLANK, (m, l) => (p.labels.includes(l) ? boxTeX(l) : m)));
+    if (i % 2) { const t = seg.replace(MQ_BLANK, (m, l) => (p.labels.includes(l) ? boxAt(l) : m)); return pick ? mqTex(t) : renderTex(t); }
     // 答えが2つ以上あるときは「、」「。」で行を分け、式の途中で折り返さないようにする
-    return esc(seg).replace(/[、。]\s*/g, "<br>").replace(MQ_BLANK, (m, l) => (p.labels.includes(l) ? `<span class="blank${p.opts?.[l] ? " ch" : ""}">${esc(mqShow(p, l, vals?.[l]) || l)}</span>` : m));
+    return esc(seg).replace(/[、。]\s*/g, "<br>").replace(MQ_BLANK, (m, l) => (p.labels.includes(l) ? `<span class="blank${p.opts?.[l] ? " ch" : ""}${pick && l === cur ? " mq-cur" : ""}"${pick ? ` data-mq-slot="${esc(l)}"` : ""}>${esc(mqShow(p, l, vals?.[l]) || l)}</span>` : m));
   }).join("");
 }
 const mqHead = (p) => `<div class="mq-head"><span class="mq-field">${esc(p.field)}</span><span class="mq-lv">レベル${p.lv}</span><span class="mq-title">${esc(p.title)}</span></div>`;
-function mathMarkRows(p, vals, locked) {
-  return p.labels.map(l => `<div class="mark-row">
-      <span class="mark-label">${esc(l)}</span>
-      <div class="bubbles${p.opts?.[l] ? " ch" : ""}">${(p.opts?.[l] ?? MARK_OPTS).map(o => {
-        const cls = ["bubble", vals[l] === o ? "on" : "", locked && p.key[l] === o ? "correct" : "", locked && vals[l] === o && p.key[l] !== o ? "wrong" : ""].filter(Boolean).join(" ");
-        return `<button type="button" class="${cls}" ${locked ? "disabled" : ""} data-mq-label="${esc(l)}" data-mq-opt="${esc(o)}" aria-label="${esc(l)} に ${esc(mqShow(p, l, o))}">${esc(mqShow(p, l, o))}</button>`;
-      }).join("")}</div>
-    </div>`).join("");
+// マーク：数字のボタンは1組だけ。上の枠の列（ア・イ…）か解答欄の枠を押して、マークする枠を選ぶ。
+// マークすると次のまだの枠へ進む。いまの枠が ⓪①… から選ぶ枠なら、ボタンも ⓪〜 になる
+const mqCurOf = (p) => (p.labels.includes(mqCur) ? mqCur : (p.labels.find(l => !mathMarks[l]) ?? p.labels[0]));
+function mathPadHTML(p) {
+  const cur = mqCurOf(p), opts = p.opts?.[cur] ?? MARK_OPTS;
+  const slots = `<div class="mq-slots" role="group" aria-label="マークする枠">${p.labels.map(l => `<button type="button" class="mq-slot${l === cur ? " on" : ""}${mathMarks[l] ? " filled" : ""}" data-mq-slot="${esc(l)}" aria-pressed="${l === cur}"><span>${esc(l)}</span><b>${esc(mqShow(p, l, mathMarks[l]) || "")}</b></button>`).join("")}</div>`;
+  const keys = `<div class="mq-keys${p.opts?.[cur] ? " ch" : ""}" role="group" aria-label="${esc(cur)} にマーク">${opts.map(o =>
+    `<button type="button" class="bubble${mathMarks[cur] === o ? " on" : ""}" data-mq-key="${esc(o)}" aria-label="${esc(cur)} に ${esc(mqShow(p, cur, o))}">${esc(mqShow(p, cur, o))}</button>`).join("")}<button type="button" class="bubble mq-del" data-mq-key="" aria-label="${esc(cur)} のマークを消す" ${mathMarks[cur] ? "" : "disabled"}>消す</button></div>`;
+  return slots + keys;
 }
+// マークを変えたら、解答欄・ボタン・答え合わせのボタンを描き直す
+function mqRefresh(p) {
+  $("mq-form").innerHTML = mathFormHTML(p, mathMarks, mqCurOf(p));
+  $("mq-pad").innerHTML = mathPadHTML(p);
+  const n = mqMissing(p), ck = $("math-body").querySelector("[data-mq-check]");
+  ck.disabled = !!n; ck.textContent = mqCheckLabel(n);
+}
+// パソコン：数字キー・「-」でマーク、Backspace で消す
+document.addEventListener("keydown", (ev) => {
+  if ($("math-view").hidden || !$("mq-pad") || ev.metaKey || ev.ctrlKey || ev.altKey || ev.target.closest?.("input,textarea,select")) return;
+  const k = ev.key === "-" ? "−" : ev.key === "Backspace" ? "" : /^[0-9]$/.test(ev.key) ? ev.key : null;
+  if (k === null) return;
+  const b = [...$("mq-pad").querySelectorAll("[data-mq-key]")].find(x => x.dataset.mqKey === k);
+  if (b && !b.disabled) { ev.preventDefault(); b.click(); }
+});
 // 会話（太郎・花子）、図、⓪①… の選択肢。図と選択肢の図はアプリが作った SVG なのでそのまま入れる
 function mqBodyHTML(p, sm = false) {
   const talkHTML = p.talk?.length ? `<div class="mq-talk">${p.talk.map(([who, txt]) => `<p class="mq-say ${who === "太郎" ? "a" : "b"}"><b>${esc(who)}</b><span>${richText(txt)}</span></p>`).join("")}</div>` : "";
@@ -3660,8 +3691,8 @@ function mathQuestionHTML(p) {
       ${mqTimeHTML(p)}
       ${mqBodyHTML(p)}
       <p class="mq-label">解答欄</p>
-      <div class="exam-t mq-form" id="mq-form">${mathFormHTML(p, mathMarks)}</div>
-      <div class="marks mq-marks">${mathMarkRows(p, mathMarks, false)}</div>
+      <div class="exam-t mq-form pick" id="mq-form">${mathFormHTML(p, mathMarks, mqCurOf(p))}</div>
+      <div class="mq-pad" id="mq-pad">${mathPadHTML(p)}</div>
       <button type="button" class="primary big-action mq-check" data-mq-check ${n ? "disabled" : ""}>${mqCheckLabel(n)}</button>
       <button type="button" class="outline mq-pass" data-mq-pass>パスして解答・解説を見る</button>
     </div>`;
@@ -3748,15 +3779,22 @@ async function mathBodyClick(ev) {
   if (ev.target.closest("[data-mq-trial-again]")) return startMathTrial();
   if (ev.target.closest("[data-mq-close]")) return closeMath();
   if (!td || (role !== "student" && !mathTrial)) return;
-  const bt = ev.target.closest("[data-mq-opt]");
-  if (bt && !bt.disabled && !td.answered) {
-    const { mqLabel: l, mqOpt: o } = bt.dataset;
-    mathMarks[l] = mathMarks[l] === o ? "" : o;   // もう一度押すと取り消し
-    bt.parentElement.querySelectorAll(".bubble").forEach(x => x.classList.toggle("on", x.dataset.mqOpt === mathMarks[l]));
+  // マークする枠を選ぶ：枠の列のボタン、または解答欄の枠（mqb-番号）を押す
+  const slot = ev.target.closest("[data-mq-slot], .mqb");
+  if (slot && !slot.disabled && !td.answered) {
     const p = mathProb(mathEntry(td));
-    $("mq-form").innerHTML = mathFormHTML(p, mathMarks);
-    const n = mqMissing(p), ck = $("math-body").querySelector("[data-mq-check]");
-    ck.disabled = !!n; ck.textContent = mqCheckLabel(n);
+    const l = slot.dataset.mqSlot ?? p.labels[Number([...slot.classList].find(c => /^mqb-\d+$/.test(c))?.slice(4))];
+    if (l) { mqCur = l; mqRefresh(p); }
+    return;
+  }
+  // マーク：同じ値をもう一度押すか「消す」で取り消し。マークしたら次のまだの枠へ
+  const key = ev.target.closest("[data-mq-key]");
+  if (key && !key.disabled && !td.answered) {
+    const p = mathProb(mathEntry(td)), l = mqCurOf(p), o = key.dataset.mqKey;
+    mathMarks[l] = o === "" || mathMarks[l] === o ? "" : o;
+    if (mathMarks[l]) { const i = p.labels.indexOf(l); mqCur = [...p.labels.slice(i + 1), ...p.labels.slice(0, i)].find(x => !mathMarks[x]) ?? l; }
+    else mqCur = l;
+    mqRefresh(p);
     return;
   }
   // 答え合わせ、またはパス（わからないとき。不正解と同じ扱いで、翌日にまた出て、その日の復習にも入る）
@@ -3788,11 +3826,9 @@ async function mathBodyClick(ev) {
     // パスは○✕の演出なしで、すぐ解答・解説へ
     if (!pass) {
       navigator.vibrate?.(ok ? 30 : [60, 40, 60]);
-      $("math-body").querySelectorAll("[data-mq-opt]").forEach(b => {
-        b.disabled = true;
-        const { mqLabel: l, mqOpt: o } = b.dataset;
-        if (p.key[l] === o) b.classList.add("correct"); else if (marks[l] === o) b.classList.add("wrong");
-      });
+      // 枠の列に、合っていた枠・まちがえた枠を色で出す（○✕の演出の間）
+      $("math-body").querySelectorAll("[data-mq-key]").forEach(b => { b.disabled = true; });
+      $("math-body").querySelectorAll(".mq-slot").forEach(b => { const l = b.dataset.mqSlot; b.disabled = true; b.classList.remove("on"); b.classList.add(marks[l] === p.key[l] ? "correct" : "wrong"); });
       $("math-body").querySelectorAll("[data-mq-check],[data-mq-pass]").forEach(b => { b.disabled = true; });
       await showMark(ok, "math-view");
     }
@@ -3807,7 +3843,7 @@ async function mathBodyClick(ev) {
       if (!td.answered.ok) td.queue.push({ id: e.id, seed: freshSeed(e.id, [mathProb(e).sig]) });
       if (!td.queue.length) finishMath();
     }
-    td.answered = null; mathMarks = {};
+    td.answered = null; mathMarks = {}; mqCur = null;
     renderMath(); saveMath();
     return;
   }
@@ -3815,7 +3851,7 @@ async function mathBodyClick(ev) {
     td.phase = "review";
     // その日に出した問題とは別の数値で出す
     td.queue = shuffle(td.list.filter(e => td.results[e.id] === false)).map(e => ({ id: e.id, seed: freshSeed(e.id, [mathProb(e).sig]) }));
-    td.answered = null; mathMarks = {};
+    td.answered = null; mathMarks = {}; mqCur = null;
     renderMath(); saveMath();
     return;
   }
@@ -3844,6 +3880,7 @@ function watchExtMath() {
       MSTATE[k] = data;
       withCourse(k, renderMathCard);
       renderWeakCard();
+      renderCalendars();
       if (homework.some(r => r.type === `daily-${k}`)) { renderHomework(); renderCalendarFeed(); }
     }));
   });

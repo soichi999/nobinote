@@ -941,6 +941,24 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 /* パス：答え合わせの下に控えめに（押しまちがえにくいよう少し離す） */
 button.outline.mq-pass{display:block;width:100%;margin-top:.7rem;min-height:44px;font-size:.9rem;color:var(--muted);border-color:var(--line)}
 .vx-result.pass{background:var(--input-bg);border-color:var(--line);color:var(--muted)}
+/* マーク：数字のボタンは1組。上の枠の列（ア・イ…）で、いまマークする枠を選ぶ */
+.mq-pad{margin-top:.8rem}
+.mq-slots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.6rem}
+button.mq-slot{min-width:56px;height:44px;padding:0 .6rem;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1.5px solid var(--blue-line);border-radius:var(--r-md);background:var(--card);color:var(--muted);font-weight:800;font-size:.9rem}
+.mq-slot b{min-width:1.1em;font-size:1.05rem;color:var(--navy)}
+button.mq-slot.filled{border-color:var(--navy)}
+button.mq-slot.on{border-color:var(--c-math);background:var(--c-math-soft);color:var(--c-math);box-shadow:0 0 0 2px var(--c-math-soft)}
+button.mq-slot.correct{border-color:var(--ok);background:var(--ok-soft)}
+button.mq-slot.wrong{border-color:var(--err);background:var(--err-soft)}
+.mq-keys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.mq-keys.ch{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+.mq-keys .bubble{width:auto;height:44px;max-width:none;aspect-ratio:auto;min-width:0;border-radius:var(--r-md);font-size:1.1rem}
+.mq-keys .mq-del{font-size:.8rem;color:var(--muted)}
+/* 解答欄の枠：押して選べる。いまの枠は数学の色で光らせる */
+.mq-form.pick .mqb{cursor:pointer}
+.mq-form.pick .mq-cur .fbox{border-color:var(--c-math)!important;border-width:.12em!important}
+.mq-form.pick .mq-cur{color:var(--c-math)}
+.mq-form.pick .blank.mq-cur{border-color:var(--c-math);background:var(--c-math-soft)}
 .mq-card{border:1px solid var(--line);border-radius:var(--r-lg);padding:.8rem .9rem}
 .mq-miss{display:inline-flex;gap:.3rem;align-items:baseline;margin-right:.9rem;white-space:nowrap}
 .mq-miss s{color:var(--err)}.mq-miss b{color:var(--ok)}
@@ -1238,3 +1256,8 @@ header .who{min-width:0}
 .hw-goto{margin:.3rem 0 0}
 .text-link{background:none;border:0;padding:.3rem 0;min-height:0;color:var(--blue);font-weight:800;font-size:.9rem;cursor:pointer}
 .daily-rail{position:relative}
+/* 答えたあとの「次の問題へ」：解説が長くても画面の下に出たまま（スクロールしなくても押せる） */
+.exam-body .pr-nav{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:4;margin:1rem auto 0;
+  padding:1.2rem 0 .4rem;background:linear-gradient(to bottom,rgba(244,248,253,0),var(--bg) 40%)}
+.exam-body .pr-nav .big-action{box-shadow:0 6px 18px rgba(11,42,91,.22)}
+#hw-form .h-period{grid-template-columns:1fr 1fr;gap:.6rem}
