@@ -8,6 +8,7 @@ import {
   getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
   query, orderBy, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getDatabase, ref as rRef, onValue as rOnValue, set as rSet, serverTimestamp as rNow } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { SUBJECTS, SUBJECT_GROUPS, subjectLabel, subjectColor, subjectOptionsHTML, subjectPickerHTML } from "./subjects.js";
 import { MOCKS } from "./moshi/catalog.js";
 import { VOCAB as VOCAB_BASE } from "./moshi/vocab.js";
@@ -27,6 +28,8 @@ const LEVEL_OF = Object.fromEntries([...VOCAB_BASE.map(v => [`${v[0]}:${v[1]}`, 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+// ノビボードと同じ Realtime Database（徹底基礎の「やった」チェックを共有する）
+const rdb = getDatabase(app, "https://nobinote-58d0c-default-rtdb.asia-southeast1.firebasedatabase.app");
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
@@ -327,9 +330,10 @@ function watchAll() {
   renderHomework(); renderCalendarFeed(); renderCalendars(); renderTests(); renderMocks();
   renderTuition(); $("msg-list").innerHTML = "";
   if (!currentSid) return;
+  watchBoardHw(currentSid);
   sub("lessons", "date", "desc", rows => { lessons = rows; renderCalendarFeed(); renderCalendars(); });
   sub("homework", "dueDate", "asc", rows => {
-    homework = rows; renderHomework(); renderCalendarFeed(); renderCalendars(); renderVocabCard(); renderMathCard(); renderSeriesCards();
+    homework = rows; syncBoardHw(null); renderHomework(); renderCalendarFeed(); renderCalendars(); renderVocabCard(); renderMathCard(); renderSeriesCards();
     // 日の詳細を開いたまま宿題にチェックしたときも、表示を新しくする（開いていた「くわしく」はそのまま）
     if (!$("day-modal").hidden && dayModalIso) {
       // 開いていた欄は、並び順で覚えて開き直す（見出しの数字が変わっても）
@@ -470,6 +474,36 @@ $("h-tt-probs").addEventListener("click", (e) => {
   } else return;
   ttRenderProbs();
 });
+/* ノビボードの「やった」チェック（RTDB rooms/{sid}/hw/{tpl}/{問題ID}）と宿題の cleared を合わせる。
+   前回からふえた ID は cleared に足し、消えた ID は外す（最初の1回は足すだけ） */
+let boardHwPrev = null;
+function watchBoardHw(sid) {
+  boardHwPrev = null;
+  const stop = rOnValue(rRef(rdb, `rooms/${sid}/hw`), snap => {
+    if (sid !== currentSid) return;
+    const now = {};
+    Object.entries(snap.val() ?? {}).forEach(([tpl, v]) => { now[tpl] = new Set(Object.keys(v ?? {})); });
+    const prev = boardHwPrev; boardHwPrev = now;
+    syncBoardHw(prev);
+  }, () => {});
+  unsubs.push(stop);
+}
+// prev があるときだけ、ボードで外された ID を cleared から外す（宿題が読みこまれたときは足すだけ）
+function syncBoardHw(prev) {
+  const now = boardHwPrev;
+  if (!now || role === "parent") return;
+  homework.filter(r => r.type === "tettei").forEach(r => {
+    const cur = now[r.tpl] ?? new Set(), old = prev?.[r.tpl] ?? new Set(), probs = r.probs ?? [], cl = r.cleared ?? [];
+    const add = probs.filter(id => cur.has(id) && !cl.includes(id));
+    const rem = prev ? probs.filter(id => old.has(id) && !cur.has(id) && cl.includes(id)) : [];
+    if (add.length) updateDoc(hwRef(r.id), { cleared: arrayUnion(...add) }).catch(() => {});
+    if (rem.length) updateDoc(hwRef(r.id), { cleared: arrayRemove(...rem) }).catch(() => {});
+  });
+}
+function setBoardHw(r, id, on) {
+  if (!currentSid || !r?.tpl) return;
+  rSet(rRef(rdb, `rooms/${currentSid}/hw/${r.tpl}/${id}`), on ? { r: role === "tutor" ? "teacher" : "student", at: rNow() } : null).catch(() => {});
+}
 function ttBoardURL(r) {
   return `${BOARD_URL}?s=${encodeURIComponent(currentSid)}&role=${role === "tutor" ? "teacher" : "student"}&hw=${encodeURIComponent(`${r.tpl}:${(r.probs ?? []).join(",")}`)}`;
 }
@@ -1166,7 +1200,11 @@ async function handleHomeworkFeedClick(e) {
   else if (d && confirm("この宿題を削除しますか？")) await deleteDoc(hwRef(d.dataset.del));
   else if (p) document.querySelector(`[data-photo-input="${p.dataset.photo}"]`).click();
   else if (ttb) { const r = homework.find(h => h.id === ttb.dataset.ttBoard); if (r) openTab(ttBoardURL(r)); }
-  else if (ttt) await updateDoc(hwRef(ttt.dataset.ttToggle), { cleared: ttt.classList.contains("on") ? arrayRemove(ttt.dataset.prob) : arrayUnion(ttt.dataset.prob) });
+  else if (ttt) {
+    const on = !ttt.classList.contains("on");
+    setBoardHw(homework.find(h => h.id === ttt.dataset.ttToggle), ttt.dataset.prob, on);
+    await updateDoc(hwRef(ttt.dataset.ttToggle), { cleared: on ? arrayUnion(ttt.dataset.prob) : arrayRemove(ttt.dataset.prob) });
+  }
   else if (pg) {
     const count = Number(pg.dataset.count);
     const op = pg.classList.contains("on") ? arrayRemove(count) : arrayUnion(count);
