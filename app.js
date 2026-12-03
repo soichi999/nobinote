@@ -130,6 +130,13 @@ const bootCheck = () => { if (cfgLoaded && studentsLoaded) bootResolve(); };
 
 /* ---------- 入口 ---------- */
 $("go-family").addEventListener("click", () => enter("family"));
+// 更新で読み込み直したときは、直前の入口から自動で入り直す（保存したパスコードが合うときだけ）
+const RESUME_KEY = "tnote.resumeRole";
+{
+  let r = null;
+  try { r = sessionStorage.getItem(RESUME_KEY); sessionStorage.removeItem(RESUME_KEY); } catch {}
+  if (r === "tutor" || r === "family") enter(r);
+}
 $("go-tutor").addEventListener("click", () => enter("tutor"));
 
 async function enter(r) {
@@ -4590,6 +4597,10 @@ const standalone = window.matchMedia("(display-mode: standalone)").matches || na
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
 if (isIOS && !standalone) $("install-hint").hidden = false;
 
+// 通知用の Service Worker は、アプリ本体（sw.js）と別の場所に登録する。
+// 同じ場所（./）だと2つが入れかわり続け、そのたびに「更新」と見なされてページが読み込み直され、
+// ログインした直後に入口の画面へ戻されていた。
+const PUSH_SCOPE = "./firebase-cloud-messaging-push-scope";
 if ("serviceWorker" in navigator) {
   // clients.claim()は初回読み込み時にも発火しうるため、「既にこのタブがSWに制御されていた状態から
   // 切り替わった」場合（＝本当のバージョン更新）だけリロードする。
@@ -4598,7 +4609,7 @@ if ("serviceWorker" in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
-    navigator.serviceWorker.register("./firebase-messaging-sw.js").catch(() => {});
+    navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: PUSH_SCOPE }).catch(() => {});
   });
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController) return; // 初回制御開始（初訪問・初回インストール）ではリロードしない
@@ -4606,6 +4617,8 @@ if ("serviceWorker" in navigator) {
     try { alreadyReloaded = sessionStorage.getItem("tnote.swReloaded") === "1"; } catch {}
     if (alreadyReloaded) return;
     try { sessionStorage.setItem("tnote.swReloaded", "1"); } catch {}
+    // ログイン中なら、読み込み直したあと同じ入口から自動で入り直す（入口の画面に戻されないように）
+    if (role) { try { sessionStorage.setItem(RESUME_KEY, role === "tutor" ? "tutor" : "family"); } catch {} }
     location.reload();
   });
 }
@@ -4641,7 +4654,7 @@ async function registerPushToken() {
   if (!currentSid || !(await isSupported())) return;
   if (Notification.permission !== "granted") return;
   const messaging = getMessaging(app);
-  const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+  const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: PUSH_SCOPE });
   const tokenVal = await getToken(messaging, { vapidKey, serviceWorkerRegistration: reg });
   if (!tokenVal) return;
   await setDoc(doc(db, "students", currentSid, "tokens", tokenVal), { role, updatedAt: serverTimestamp() });
