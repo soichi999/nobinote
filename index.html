@@ -98,6 +98,8 @@
 
   <!-- やること：今日やること → これからの宿題 → 毎日の学習 → 毎週テスト -->
   <section id="tab-homework" class="tab" hidden>
+    <!-- 連続日数（山登り）と月の記録。1/1 から -->
+    <div id="streak-card" class="card streak-card" hidden></div>
     <div class="section-head todo-head">
       <div><h2 class="section-title">今日やること</h2><span id="todo-count" class="todo-count"></span></div>
       <button type="button" class="primary tutor-only" hidden data-open-modal="hw-modal">宿題を出す</button>
@@ -135,6 +137,8 @@
       <button type="button" class="primary tutor-only" hidden id="mock-add-btn" data-open-modal="mock-modal">模試を出す</button>
     </div>
     <div id="mock-trial" class="card trial-card" hidden></div>
+    <!-- 月一模試（各月の最後の週。1人で受けられる） -->
+    <div id="monthly-card" class="card weekly-card" hidden></div>
     <div id="mock-list" class="list"></div>
   </section>
 
@@ -548,6 +552,7 @@
   <header class="exam-head">
     <button type="button" id="weekly-close" class="small ghost-dark">閉じる</button>
     <div class="exam-title"><b id="weekly-title">毎週テスト</b><span id="weekly-progress"></span></div>
+    <span id="weekly-timer" class="exam-timer" aria-live="off"></span>
   </header>
   <div id="weekly-body" class="exam-body"></div>
 </div>

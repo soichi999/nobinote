@@ -14,6 +14,8 @@ import { MOCKS } from "./moshi/catalog.js";
 import { VOCAB as VOCAB_BASE } from "./moshi/vocab.js";
 import { SYN as SYN_BASE } from "./moshi/vocab_syn.js";
 import { MORE, EX as EX_BASE } from "./moshi/vocab_more.js";
+import { DIFF } from "./moshi/difficulty.js";
+import { heroHTML } from "./climb.js";
 import { MATH_TYPES, MATH_BY_ID, MATH_FIELDS, MATH_LEVELS, MARK_OPTS, CIRC, makeProblem } from "./moshi/math_daily.js";
 import { COURSE as MATH_2B } from "./moshi/math_2b.js";
 import { COURSE as MATH_3C } from "./moshi/math_3c.js";
@@ -352,7 +354,7 @@ function watchAll() {
   });
   sub("tests", "date", "asc", rows => { tests = rows; renderTests(); });
   srWatch();
-  sub("weekly", "week", "desc", rows => { weekly = rows; loadedDocs.add("weekly"); renderWeekly(); renderTodayCard(); renderCalendars(); });
+  sub("weekly", "week", "desc", rows => { weekly = rows; loadedDocs.add("weekly"); renderWeekly(); renderTodayCard(); renderCalendars(); wtGradeOver(); });
   sub("messages", "createdAt", "asc", renderMessages);
   unsubs.push(onSnapshot(doc(db, "students", currentSid, "vocab", "state"), snap => {
     const d = snap.exists() ? snap.data() : {};
@@ -664,9 +666,45 @@ function hwRowBodyHTML(r) {
       <input type="file" accept="image/*" multiple class="hidden-file" data-photo-input="${esc(r.id)}">`}
     ${role === "parent" && !r.detail && !pdfs.length && !photos.length && !DAILY_HW[r.type] && r.type !== "tettei" && r.type !== "count" ? `<p class="todo-hint">くわしい説明はありません</p>` : ""}`;
 }
+/* 連続日数（日々トレと同じ形）：2027/1/1 から数える。毎日の学習をどれか1つ終えた日か、毎週テスト・月一模試を提出した日を1日とする。
+   今日まだなら、昨日までの連続を出す。100日で山頂に1人立ち、連続が切れても山頂の人は残る。
+   記録は毎日の学習の days とテストの finishedAt から計算する（別に保存しない） */
+const STREAK_START = "2027-01-01";
+let streakKey = "", streakOpen = false;
+const streakDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+// 日付 → その日に終えたものの数
+function streakDays() {
+  const by = {}, add = (d) => { if (d >= STREAK_START) by[d] = (by[d] ?? 0) + 1; };
+  Object.values(DAILY_HW).forEach(x => Object.entries(x.days?.() ?? {}).forEach(([d, v]) => { if (v?.done) add(d); }));
+  weekly.forEach(w => { if (w.phase === "done" && w.finishedAt) add(streakDay(w.finishedAt)); });
+  return by;
+}
+function streakOf(by) {
+  const t = today(); let run = 0, top = 0, best = 0;
+  for (let d = STREAK_START; d <= t; d = addDays(d, 1)) {
+    if (by[d]) { run++; best = Math.max(best, run); } else if (d !== t) { top += Math.floor(run / 100); run = 0; }
+  }
+  return { run, best, climb: top * 100 + run };
+}
+function renderStreak() {
+  const box = $("streak-card"), t = today(), before = t < STREAK_START;
+  box.hidden = !currentSid || (before && role !== "tutor");
+  if (box.hidden) { box.innerHTML = ""; streakKey = ""; return; }
+  const by = streakDays(), { run, best, climb } = streakOf(by), [y, m] = (before ? STREAK_START : t).split("-").map(Number), ym = `${y}-${String(m).padStart(2, "0")}`;
+  const size = new Date(y, m, 0).getDate(), days = Array.from({ length: size }, (_, i) => `${ym}-${String(i + 1).padStart(2, "0")}`), got = days.filter(d => by[d]).length, hour = new Date().getHours();
+  const note = before ? "1/1 から数えます" : by[t] ? "今日は達成" : "今日はまだ";
+  const cells = Array.from({ length: new Date(y, m - 1, 1).getDay() }, () => "<span></span>").join("") + days.map((d, i) => `<span class="st-d${by[d] ? ` on l${Math.min(by[d], 4)}` : ""}${d === t ? " today" : ""}" aria-label="${m}月${i + 1}日${by[d] ? ` ${by[d]}つ` : ""}">${i + 1}</span>`).join("");
+  const html = `${heroHTML({ streak: run, climb, hour, month: Number(t.slice(5, 7)) })}
+    <details class="st-rec"${streakOpen ? " open" : ""}><summary><span>${note}</span><b>${m}月の記録 ${got}日</b></summary>
+      <div class="st-w">${["日", "月", "火", "水", "木", "金", "土"].map(w => `<span>${w}</span>`).join("")}</div><div class="st-w st-c">${cells}</div>
+      <p class="st-leg"><span>いちばん長い連続 <b>${best}</b>日</span><span class="st-k">1つ<i class="st-d on l1"></i><i class="st-d on l2"></i><i class="st-d on l3"></i><i class="st-d on l4"></i>4つ以上</span></p></details>`;
+  if (html !== streakKey) { streakKey = html; box.innerHTML = html; }   // 変わったときだけ描き直す（絵の動きが止まらないように）
+}
+$("streak-card").addEventListener("toggle", (e) => { if (e.target.isConnected && e.target.matches(".st-rec")) { streakOpen = e.target.open; streakKey = ""; } }, true);
 function renderHwTab() {
   const box = $("hw-list");
   if (!box) return;
+  renderStreak();
   if (!currentSid) { box.innerHTML = ""; $("todo-count").textContent = ""; $("hw-badge").hidden = true; $("hw-subject-filter").hidden = true; return; }
   const t = today(), tmr = addDays(t, 1), old = addDays(t, -14), student = role === "student";
   const open = homework.filter(r => !hwOver(r)), lateOld = open.filter(r => hwLate(r) && r.dueDate < old);
@@ -688,7 +726,7 @@ function renderHwTab() {
   now.concat(doneToday).filter(on).forEach(r => { const d = dailyOk(r); items.push({ o: hwLate(r) ? 0 : DAILY_HW[r.type] ? 3 : r.dueDate === t ? 2 : 6, k: r.dueDate, done: d, html: hwRowHTML(r) }); });
   if (all) schedule.filter(s => s.date === t).forEach(s => items.push({ o: 1, k: s.time ?? "", lesson: true, html: todoRowHTML({ kind: "lesson", title: `今日の指導 ${s.time || ""}`, sub: esc(s.memo || ""), side: `${s.zoomUrl ? `<a class="zoom-btn" href="${esc(s.zoomUrl)}" target="_blank" rel="noopener">ZOOM</a>` : ""}${boardBtnHTML("ボード", "共有")}` }) }));
   // 毎週テスト：しめきりの前の日から（終わったら日曜まで）「今日やること」に、それまでは「これからの宿題」に出す
-  const wts = wtTodo(), wtOn = wts.filter(w => all || w.group === hwSubject), wtNow = (w) => w.done || w.due <= tmr;
+  const wts = wtTodo(), wtOn = wts.filter(w => all || w.group === hwSubject), wtNow = (w) => w.done || w.running || w.due <= tmr;
   wtOn.filter(wtNow).forEach((w, i) => items.push({ o: w.due === t ? 2 : 4, k: w.due + i, done: w.done, html: todoRowHTML(w) }));
   const mockTodo = mocks.filter(m => mockDef(m.mockId) && (m.status === "started" || ((m.status ?? "assigned") === "assigned" && m.dueDate && m.dueDate <= addDays(t, 2))));
   if (all) mockTodo.forEach(m => { const late = (m.status ?? "assigned") === "assigned" && m.dueDate < t;
@@ -1389,7 +1427,8 @@ function renderCalendars() {
   const raw = {};
   const add = (date, kind, text) => { if (!date) return; (raw[date] ??= []).push({ kind, text }); };
   homework.forEach(h => add(h.dueDate, "due", "期限"));
-  if (currentSid) wtTodo().forEach(w => { if (!w.done) add(w.due, "due", "期限"); });
+  if (currentSid) wtTodo().forEach(w => { if (!w.done && !w.mock) add(w.due, "due", "期限"); });
+  const mw = wtMockWeek(); if (currentSid && wtSubjs("mock").some(s => wtFind(mw, s, "mock")?.phase !== "done")) add(wtDue(mw), "mock", "模試");
   lessons.forEach(l => add(l.date, "lesson", "指導日"));
   schedule.forEach(s => add(s.date, "lesson", s.time || "指導日"));
   plans.forEach(p => add(p.date, "plan", p.title || "予定"));
@@ -1427,7 +1466,10 @@ function openDayModal(iso) {
   const dayTuition = tuition.filter(t => (t.dates ?? []).includes(iso));
   const sections = [];
   const dayWt = currentSid ? wtTodo().filter(w => w.due === iso) : [];
-  if (dayWt.length) sections.push(`<div class="modal-section"><h4 class="modal-sub">毎週テストのしめきり</h4><div class="todo-list">${dayWt.map(w => todoRowHTML(w)).join("")}</div></div>`);
+  if (dayWt.length) sections.push(`<div class="modal-section"><h4 class="modal-sub">テストのしめきり</h4><div class="todo-list">${dayWt.map(w => todoRowHTML(w)).join("")}</div></div>`);
+
+  // まだ始まっていない月一模試は、期間だけ知らせる
+  if (currentSid && !dayWt.length && iso === wtDue(wtMockWeek()) && wtSubjs("mock").length) sections.push(`<div class="modal-section"><h4 class="modal-sub">月一模試のしめきり</h4><p class="mock-note">期間 ${wtMockSpan(wtMockWeek())}。模試タブから受けられます。</p></div>`);
 
   // 毎日の学習：その日に終えたもの（カレンダーの黄・青の色の中身）
   const doneDaily = Object.values(DAILY_HW).map(d => ({ d, day: d.days?.()?.[iso] })).filter(x => x.day?.done);
@@ -1871,7 +1913,7 @@ function renderMocks() {
   $("mock-list").innerHTML = list.length
     ? `${todo.length ? todo.map(mockCardHTML).join("") : `<div class="empty">今受けられる模試はありません。</div>`}
        ${done.length ? `<h3 class="mock-zone">解き終えた模試</h3>${done.map(mockCardHTML).join("")}` : ""}`
-    : `<div class="empty">${role === "tutor" ? "右上の「模試を出す」から、生徒に実力テストを出せます。" : "まだ模試は出ていません。"}</div>`;
+    : `<div class="empty">${role === "tutor" ? "右上の「模試を出す」から、生徒に実力テストを出せます。" : "先生から出された模試は、まだありません。"}</div>`;
   clearInterval(mockTimer);
   const running = mocks.some(m => m.status === "started");
   if (running) { tickMockTimers(); mockTimer = setInterval(tickMockTimers, 1000); }
@@ -2388,7 +2430,7 @@ function renderPractice(r, def) {
     ${sec.passage ? `<details class="pr-passage" open><summary>本文</summary><div class="exam-passage">${sec.passage.map(pp => `<p>${richText(pp)}</p>`).join("")}</div></details>` : ""}
     ${itemHTML(it, metaById)}
     ${checked ? `<div class="exp-box ${checked.ok ? "ok" : "ng"}">
-        <p class="exp-result">${checked.ok ? "正解！" : "不正解"}</p>
+        <p class="exp-result">${checked.ok ? "正解" : "不正解"}</p>
         <p class="exp-label">解説</p>
         <div class="exp-text">${exp ? richText(exp) : "この問題の解説は、解答・解説PDFを見てください。"}</div>
       </div>
@@ -2645,7 +2687,7 @@ const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; 
 // 今日の問題：復習の時期が来た単語 → まだ出していない単語 の順
 function pickDaily(n = vocabN()) {
   const t = localToday();
-  const due = Object.entries(vocab.words).filter(([id, w]) => VOCAB_BY_ID[id] && w.due <= t)
+  const due = Object.entries(vocab.words).filter(([id, w]) => LEVEL_OF[id] && w.due <= t)
     .sort((a, b) => a[1].due.localeCompare(b[1].due) || (a[1].box ?? 0) - (b[1].box ?? 0)).map(([id]) => id);
   // 新しい単語は選んだレベルから（使い切ったら次のレベル→ほかのレベル）。復習は全レベルから
   const lv = vocabLevel(), order = [lv, ...[1, 2, 3].filter(x => x > lv), ...[1, 2, 3].filter(x => x < lv)];
@@ -2653,7 +2695,7 @@ function pickDaily(n = vocabN()) {
   const reviewN = Math.min(due.length, fresh.length ? Math.round(n * 0.6) : n);
   let ids = [...due.slice(0, reviewN), ...fresh.slice(0, n - reviewN)];
   if (ids.length < n) {
-    const extra = Object.entries(vocab.words).filter(([id]) => VOCAB_BY_ID[id] && !ids.includes(id))
+    const extra = Object.entries(vocab.words).filter(([id]) => LEVEL_OF[id] && !ids.includes(id))
       .sort((a, b) => (a[1].box ?? 0) - (b[1].box ?? 0)).map(([id]) => id);
     ids = [...ids, ...extra].slice(0, n);
   }
@@ -2661,22 +2703,23 @@ function pickDaily(n = vocabN()) {
 }
 // 選択肢（英検形式）：下線の語に最も意味が近い語＋同じ品詞の別の語3つ（英語）。
 // まぎらわしい語（同じグループ・意味が重なる語・同じつづり）は入れない。各選択肢には解説用に日本語の意味をつける
-const VOCAB_CANDS = VOCAB.flatMap(c => {
+const candsOf = (list) => list.flatMap(c => {
   const id = `${c[0]}:${c[1]}`, s = SYN[id];
   return [{ t: c[0], ja: c[2], pos: c[1], grp: c[5], src: id }, ...(s ? [{ t: s[0], ja: s[1], pos: c[1], grp: c[5], src: id }] : [])];
 });
+const VOCAB_CANDS = candsOf(VOCAB), HB_CANDS = [];   // HB_CANDS：日々トレの難しい語を出すときの候補（難しい語どうしで選ばせる）
 const synOf = (id) => { const s = SYN[id]; return s ? { t: s[0], ja: s[1] } : { t: VOCAB_BY_ID[id][0], ja: VOCAB_BY_ID[id][2] }; };
 // prev：前に出したときの選択肢（{ ch: まちがいの3語, pos: 正解の位置 }）。
 // まちがえた単語をもう一度出すときに同じ問題にならないよう、まちがいの語をすべて入れかえ、正解の位置も変える
 function makeChoices(id, prev) {
-  const v = VOCAB_BY_ID[id], right = synOf(id);
+  const v = VOCAB_BY_ID[id], right = synOf(id), cands = HB_D[id] ? HB_CANDS : VOCAB_CANDS;
   const mine = new Set([...senses(v[2]), ...senses(right.ja)]);
   const bad = new Set([v[0], right.t].map(x => x.toLowerCase()));
   // 正解と同じ語・この単語を類義語にもつ単語は、その単語ごと（見出し語も類義語も）外す
-  const near = new Set(VOCAB_CANDS.filter(c => bad.has(c.t.toLowerCase())).map(c => c.src));
+  const near = new Set(cands.filter(c => bad.has(c.t.toLowerCase())).map(c => c.src));
   const ok = (c) => c.src !== id && !near.has(c.src) && !bad.has(c.t.toLowerCase()) && !(v[5] && c.grp === v[5]) && !senses(c.ja).some(s => mine.has(s));
-  let pool = shuffle(VOCAB_CANDS.filter(c => c.pos === v[1] && ok(c)));
-  if (pool.length < 3) pool = pool.concat(shuffle(VOCAB_CANDS.filter(c => c.pos !== v[1] && ok(c))));
+  let pool = shuffle(cands.filter(c => c.pos === v[1] && ok(c)));
+  if (pool.length < 3) pool = pool.concat(shuffle(cands.filter(c => c.pos !== v[1] && ok(c))));
   const used = new Set(prev?.ch ?? []);
   pool = [...pool.filter(c => !used.has(c.t)), ...pool.filter(c => used.has(c.t))];
   const picked = [];
@@ -2725,7 +2768,7 @@ function vocabProgressHTML(learned, mastered, total = VOCAB_IDS.length, unit = "
 // 苦手まとめ（成績タブの一番上。先生・保護者だけ）：指導で何を教えるかすぐ決められるように
 // 英単語：レベル別の定着・1回目の正答率・何回もまちがえた単語。数学：mathWeakHTML()（数学の部分が作る）
 function vocabWeakHTML() {
-  const ws = Object.entries(vocab.words ?? {}).filter(([id]) => VOCAB_BY_ID[id]);
+  const ws = Object.entries(vocab.words ?? {}).filter(([id]) => LEVEL_OF[id]);
   if (!ws.length) return "";
   const ok = ws.reduce((a, [, w]) => a + (w.ok ?? 0), 0), ng = ws.reduce((a, [, w]) => a + (w.ng ?? 0), 0);
   const lvPct = [1, 2, 3].map(l => { const ids = idsOfLevel(l); return ids.length ? Math.round(ids.filter(id => (vocab.words?.[id]?.box ?? 0) >= 3).length / ids.length * 100) : 0; });
@@ -3020,35 +3063,25 @@ function vocabQuestionHTML(id, answered) {
 }
 // 解答・解説の画面（問題とは別の画面）
 // 上から「結果 → 覚える1枚（単語 ≒ 類義語・意味）→ 例文 → 選択肢のふり返り → 覚え方」の順
+/* 解説の画面（毎日の学習・毎週テスト・月一模試で共通）。参考書のように、文字だけを上から順に並べる：
+   ○× → 語・英文（数学は問題）→ 選択肢（数学は答え）→ 解説。色つきの箱・左の線・札・丸番号は使わず、同じ内容を2回出さない */
+const exMark = (ok, label, side = "") => `<p class="ex-mark ${ok ? "ok" : "ng"}">${ok ? ICON_CIRCLE : ICON_CROSS}${label ?? (ok ? "正解" : "不正解")}${side}</p>`;
+const exSec = (name, html, side = "") => `<section class="ex-sec"><h4>${name}${side}</h4>${html}</section>`;
+const exText = (t) => `<p class="ex-t">${esc(t)}</p>`;
+const exWord = (w, ja, note = "", side = "") => `<p class="ex-w">${note ? `<small>${note}</small>` : ""}<b>${esc(w)}</b>${side}<span class="ex-wj${side ? " row" : ""}">${esc(ja)}</span></p>`;
+const exLine = (html, ja) => `<p class="vq-ex">${html}</p>${ja ? `<p class="vq-exj">${esc(ja)}</p>` : ""}`;
+// 選択肢：list＝[{ t, ja }]、right＝正解の番号、pick＝選んだ番号（0から。答えていなければ -1）。cls "ja" は選択肢が日本語のとき
+const exChoices = (list, right, pick, cls = "") => exSec("選択肢", `<ol class="ex-ch ${cls}">${list.map((c, i) => `<li>${i === right ? ICON_CIRCLE : i === pick ? ICON_CROSS : "<i></i>"}<span>${i + 1}</span><b>${esc(c.t)}</b>${c.ja ? `<small>${esc(c.ja)}</small>` : ""}</li>`).join("")}</ol>`,
+  pick >= 0 && pick !== right ? "<small>× があなたの答え</small>" : "");
 function vocabAnswerHTML(v, answered, list) {
-  const right = rightOf(`${v[0]}:${v[1]}`, answered.fmt ?? "syn");
-  const rightNo = list.findIndex(c => c.t === right.t) + 1;
-  return `<div class="vq vx-page">
-      ${player || canSpeak ? `<button type="button" class="vx-auto${autoSpeakOn() ? " on" : ""}" data-auto-speak aria-pressed="${autoSpeakOn()}">${ICON_SPEAK}<span>自動読み上げ ${autoSpeakOn() ? "オン" : "オフ"}</span></button>` : ""}
-      <div class="vx-result ${answered.ok ? "ok" : "ng"}">${answered.ok ? ICON_CIRCLE : ICON_CROSS}<span>${answered.ok ? "正解！" : "不正解"}</span>
-        ${answered.ok ? "" : `<small>あなたの答え <s>${esc(answered.pick)}</s>　→　正解は <b>${rightNo} ${esc(right.t)}</b></small>`}</div>
-      <div class="vx-card">
-        <p class="vx-label">この組み合わせで覚えよう</p>
-        <div class="vx-pair">
-          <div><p class="vx-w">${esc(v[0])}</p><p class="vx-wj">${esc(v[2])}</p></div>
-          <span class="vx-eq">≒</span>
-          <div><p class="vx-w syn">${esc(synOf(`${v[0]}:${v[1]}`).t)}</p><p class="vx-wj">${esc(synOf(`${v[0]}:${v[1]}`).ja)}</p></div>
-        </div>
-        <div class="vx-card-foot"><span class="vx-pos">${esc(POS_NAME[v[1]] ?? v[1])}</span>${speakBtn(v[0], "発音")}</div>
-      </div>
-      <section class="vx-sec">
-        <div class="vx-h"><span>例文</span>${speakBtn(v[3], "例文を聞く")}</div>
-        <p class="vq-ex">${markForm(v[3], formOf(`${v[0]}:${v[1]}`), (b) => `<mark>${b}</mark>`)}</p>
-        <p class="vq-exj">${esc(v[4])}</p>
-      </section>
-      <section class="vx-sec plain">
-        <div class="vx-h"><span>選択肢をふり返る</span></div>
-        <ul class="vx-choices">${list.map((c, i) => {
-          const cls = c.t === right.t ? "ok" : c.t === answered.pick ? "ng" : "";
-          return `<li class="${cls}"><span class="cnum">${i + 1}</span><b>${esc(c.t)}</b><span class="vx-cj">${esc(c.ja)}</span>${cls === "ok" ? ICON_CHECK : cls === "ng" ? ICON_CROSS : ""}</li>`;
-        }).join("")}</ul>
-      </section>
-      ${v[6] ? `<section class="vx-sec tip"><div class="vx-h"><span>覚え方のポイント</span></div><ul class="vx-tips">${tipList(v[6])}</ul></section>` : ""}
+  const id = `${v[0]}:${v[1]}`, right = rightOf(id, answered.fmt ?? "syn"), syn = synOf(id), pick = list.findIndex(c => c.t === answered.pick);
+  return `<div class="vq ex">
+      ${exMark(answered.ok, pick < 0 ? "未回答" : undefined, player || canSpeak ? `<button type="button" class="vx-auto${autoSpeakOn() ? " on" : ""}" data-auto-speak aria-pressed="${autoSpeakOn()}">${ICON_SPEAK}<span>自動読み上げ ${autoSpeakOn() ? "オン" : "オフ"}</span></button>` : "")}
+      ${exWord(v[0], `${v[2]}（${POS_NAME[v[1]] ?? v[1]}）`, "", speakBtn(v[0], "発音"))}
+      ${syn.t === v[0] ? "" : exWord(syn.t, syn.ja, "近い意味の語")}
+      ${exSec("例文", exLine(markForm(v[3], formOf(id), (b) => `<mark>${b}</mark>`), v[4]), speakBtn(v[3], "聞く"))}
+      ${exChoices(list, list.findIndex(c => c.t === right.t), pick)}
+      ${v[6] ? exSec("覚え方", exText(v[6])) : ""}
       <p class="vx-credit">音声：Kokoro（英語）／VOICEVOX:冥鳴ひまり（日本語）</p>
     </div>`;
 }
@@ -3262,7 +3295,7 @@ const srRefsOf = (key, id) => isRead(key) ? EN_BY_ID[key][id].qs.map((_, i) => `
 const srItemOf = (key, ref) => isRead(key) ? ref.split(":")[0] : ref;
 function srPick(key) {
   const st = srState(key), data = EN_DATA[key], byId = EN_BY_ID[key], n = srN(key), t = localToday();
-  const due = Object.entries(st.items).filter(([id, w]) => byId[id] && w.due <= t)
+  const due = Object.entries(st.items).filter(([id, w]) => byId[id] && !byId[id].x && w.due <= t)
     .sort((a, b) => a[1].due.localeCompare(b[1].due) || (a[1].box ?? 0) - (b[1].box ?? 0)).map(([id]) => id);
   const lv = srLevel(key), order = [lv, ...[1, 2, 3].filter(x => x > lv), ...[1, 2, 3].filter(x => x < lv)];
   const fresh = order.flatMap(x => data.filter(d => d.lv === x && !st.items[d.id]).map(d => d.id));
@@ -3270,7 +3303,7 @@ function srPick(key) {
   let ids = [...due.slice(0, reviewN), ...fresh.slice(0, n - reviewN)];
   // 長文：復習の時期が来た題があっても、新しい題を優先する
   if (isRead(key)) ids = [...fresh, ...due].slice(0, n);
-  if (ids.length < n) ids = [...ids, ...Object.keys(st.items).filter(id => byId[id] && !ids.includes(id)).sort((a, b) => (st.items[a].box ?? 0) - (st.items[b].box ?? 0))].slice(0, n);
+  if (ids.length < n) ids = [...ids, ...Object.keys(st.items).filter(id => byId[id] && !byId[id].x && !ids.includes(id)).sort((a, b) => (st.items[a].box ?? 0) - (st.items[b].box ?? 0))].slice(0, n);
   return isRead(key) ? ids : shuffle(ids);
 }
 // 選択肢の並び（データは先頭が正解）。前に出したときと正解の位置を変える
@@ -3454,11 +3487,11 @@ function srQ(key, ref) {
     full: esc(it.en).replace(/&lt;u&gt;/, "<mark>").replace(/&lt;\/u&gt;/, "</mark>") };
   const qi = Number(ref.split(":")[1]), q = it.qs[qi];
   return { ask: `本文の内容について、最も適切なものを1から4の中から一つ選びなさい。（${qi + 1} / ${it.qs.length}）`, tag: it.genre,
-    passage: it, c: q.c, exp: q.exp, en: true, q: q.q };
+    passage: it, c: q.c, exp: q.exp, en: q.en ?? true, q: q.q };
 }
 function srPassageHTML(it, open) {
   return `<details class="sr-passage"${open ? " open" : ""}><summary><b>${esc(it.title)}</b><span>${String(it.p).split(/\s+/).length}語・本文${open ? "" : "を開く"}</span></summary>
-    <div class="sr-p-body">${String(it.p).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}</div></details>`;
+    <div class="sr-p-body">${String(it.p).split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}</div></details>`;
 }
 function srQuestionHTML(key, ref, answered) {
   const td = srState(key).today, q = srQ(key, ref);
@@ -3474,19 +3507,14 @@ function srQuestionHTML(key, ref, answered) {
   </div>`;
 }
 function srAnswerHTML(key, ref, q, a, order) {
-  const rightNo = order.indexOf(0) + 1;
-  return `<div class="vq vx-page">
-    <div class="vx-result ${a.ok ? "ok" : "ng"}">${a.ok ? ICON_CIRCLE : ICON_CROSS}<span>${a.ok ? "正解！" : "不正解"}</span>
-      ${a.ok ? "" : `<small>あなたの答え <s>${esc(q.c[a.pick])}</s>　→　正解は <b>${rightNo} ${esc(q.c[0])}</b></small>`}</div>
-    ${q.passage ? `${srPassageHTML(q.passage, false)}<section class="vx-sec"><div class="vx-h"><span>設問</span></div><p class="sr-qtext">${esc(q.q)}</p></section>`
-      : `${q.mean ? `<div class="vx-card sr-word"><p class="vx-w">${esc(q.tag)}</p><p class="vx-wj">${esc(q.mean)}</p></div>` : key === "en-idiom" ? `<div class="vx-card sr-word"><p class="vx-w">${esc(q.tag)}</p><p class="vx-wj">${esc(q.c[0])}</p></div>` : ""}
-      <section class="vx-sec"><div class="vx-h"><span>${key === "en-grammar" ? "完成した文" : "例文"}</span>${q.tag && !q.mean && key !== "en-idiom" ? `<span class="sr-tag">${esc(q.tag)}</span>` : ""}</div>
-      <p class="vq-ex">${q.full}</p>${q.ja ? `<p class="vq-exj">${esc(q.ja)}</p>` : ""}</section>`}
-    <section class="vx-sec tip"><div class="vx-h"><span>解説</span></div><p class="sr-exp">${esc(q.exp)}</p></section>
-    <section class="vx-sec plain"><div class="vx-h"><span>選択肢をふり返る</span></div>
-      <ul class="vx-choices sr-choices">${order.map((ci, i) => { const cls = ci === 0 ? "ok" : ci === a.pick ? "ng" : "";
-        return `<li class="${cls}"><span class="cnum">${i + 1}</span><b class="${q.en ? "en" : "ja"}">${esc(q.c[ci])}</b>${cls === "ok" ? ICON_CHECK : cls === "ng" ? ICON_CROSS : ""}</li>`; }).join("")}</ul></section>
-    ${q.passage && isRead(key) && srIsLastOf(key, ref) ? `<details class="sr-passage"><summary><b>全訳</b><span>開く</span></summary><div class="sr-p-body ja">${String(q.passage.ja).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("")}</div></details>` : ""}
+  const word = q.mean ? exWord(q.tag, q.mean) : key === "en-idiom" ? exWord(q.tag, q.c[0]) : "";
+  const all = q.passage?.ja && (key === "en-short" || (isRead(key) && srIsLastOf(key, ref)));   // 全訳は、その長文の最後の設問で出す
+  return `<div class="vq ex">
+    ${exMark(a.ok, a.pick === -1 ? "未回答" : undefined)}
+    ${q.passage ? `${srPassageHTML(q.passage, false)}<p class="sr-qtext">${esc(q.q)}</p>` : `${word}${exSec(key === "en-grammar" ? "正しい文" : word ? "例文" : "英文", exLine(q.full, q.ja === q.c[0] ? "" : q.ja))}`}
+    ${exChoices(order.map(ci => ({ t: q.c[ci] })), order.indexOf(0), order.indexOf(a.pick), q.en ? "" : "ja")}
+    ${exSec("解説", exText(q.exp), q.tag && !word && !q.passage ? `<small>${esc(q.tag)}</small>` : "")}
+    ${all ? `<details class="sr-passage"><summary><b>全訳</b><span>開く</span></summary><div class="sr-p-body ja">${String(q.passage.ja).split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}</div></details>` : ""}
   </div>`;
 }
 const srIsLastOf = (key, ref) => { const [id, i] = ref.split(":"); return Number(i) === EN_BY_ID[key][id].qs.length - 1; };
@@ -3597,7 +3625,7 @@ $("series-body")?.addEventListener("click", async (e) => {
 function srWeakHTML() {
   return SERIES.filter(S => !S.ext && !S.builtin).map(S => {
     const st = sr[S.key]; if (!st) return "";
-    const ws = Object.entries(st.items ?? {}).filter(([id]) => EN_BY_ID[S.key][id]);
+    const ws = Object.entries(st.items ?? {}).filter(([id]) => EN_BY_ID[S.key][id] && !EN_BY_ID[S.key][id].x);
     if (!ws.length) return "";
     const ok = ws.reduce((a, [, w]) => a + (w.ok ?? 0), 0), ng = ws.reduce((a, [, w]) => a + (w.ng ?? 0), 0);
     const tagOf = (id) => isRead(S.key) ? EN_BY_ID[S.key][id].genre : S.key === "en-hard" || S.key === "en-idiom" ? `レベル${EN_BY_ID[S.key][id].lv}` : EN_BY_ID[S.key][id].tag;
@@ -3649,7 +3677,7 @@ const orderIds = (types) => {
 const MC = {
   "math-1a": { key: "math-1a", title: "今日の数学ⅠA", short: "数学ⅠA", path: "math", card: "math-card", more: "math", n: 5, target: { 1: 90, 2: 150, 3: 240 }, TYPES: MATH_TYPES, BY_ID: MATH_BY_ID, FIELDS: MATH_FIELDS, makeProblem },
   "math-2b": { ...MATH_2B, title: "今日の数学ⅡB", path: "math2b", card: "math-2b-card", more: "math-2b", n: 5, target: { 1: 90, 2: 150, 3: 240 } },
-  "math-3c": { ...MATH_3C, title: "今日の数学ⅢC", path: "math3c", card: "math-3c-card", more: "math-3c", n: 5, target: { 1: 120, 2: 180, 3: 300 } },
+  "math-3c": { ...MATH_3C, FIELDS: { func: "関数", ...MATH_3C.FIELDS }, title: "今日の数学ⅢC", path: "math3c", card: "math-3c-card", more: "math-3c", n: 5, target: { 1: 120, 2: 180, 3: 300 } },
   "math-adv": { ...MATH_ADV, title: "今日の難関大数学", path: "mathadv", card: "math-adv-card", more: "math-adv", n: 3, target: { 1: 180, 2: 300, 3: 420 } },
 };
 Object.values(MC).forEach(c => { c.IDS = orderIds(c.TYPES); });
@@ -3952,7 +3980,8 @@ function mathFormHTML(p, vals, cur) {
     return esc(seg).replace(/[、。]\s*/g, "<br>").replace(MQ_BLANK, (m, l) => (p.labels.includes(l) ? `<span class="blank${p.opts?.[l] ? " ch" : ""}${pick && l === cur ? " mq-cur" : ""}"${pick ? ` data-mq-slot="${esc(l)}"` : ""}>${esc(mqShow(p, l, vals?.[l]) || l)}</span>` : m));
   }).join("");
 }
-const mqHead = (p) => `<div class="mq-head"><span class="mq-field">${esc(p.field)}</span><span class="mq-lv">レベル${p.lv}</span><span class="mq-title">${esc(p.title)}</span></div>`;
+// d＝テストのときの難易度（1〜10）。毎日の学習はレベル1〜3
+const mqHead = (p, d) => `<div class="mq-head"><span class="mq-field">${esc(p.field)}</span>${d ? wtLvChip(d) : `<span class="qlv"><b>レベル${p.lv}</b>${lvBars(p.lv, 3)}</span>`}<span class="mq-title">${esc(p.title)}</span></div>`;
 // マーク：数字のボタンは1組だけ。上の枠の列（ア・イ…）か解答欄の枠を押して、マークする枠を選ぶ。
 // マークすると次のまだの枠へ進む。いまの枠が ⓪①… から選ぶ枠なら、ボタンも ⓪〜 になる
 const mqCurOf = (p) => (p.labels.includes(mqCur) ? mqCur : (p.labels.find(l => !mathMarks[l]) ?? p.labels[0]));
@@ -4006,27 +4035,16 @@ function mathQuestionHTML(p) {
     </div>`;
 }
 // 解答・解説の画面（問題とは別の画面）：結果 → 正しい答え（とあなたの答え）→ 解き方 → ポイント
-function mathAnswerHTML(p, a) {
-  const wrong = p.labels.filter(l => a.marks[l] !== p.key[l]);
-  // パスした問題：結果は「パス」、まちがえた枠・あなたの答え・時間は出さない（記録は不正解と同じ）
-  const head = a.pass ? `<div class="vx-result ng pass">${ICON_CROSS}<span>パス</span><small>解き方を読んで、次は自分で解いてみよう。この問題は数値を変えてまた出ます</small></div>`
-    : `<div class="vx-result ${a.ok ? "ok" : "ng"}">${a.ok ? ICON_CIRCLE : ICON_CROSS}<span>${a.ok ? "正解！" : "不正解"}</span>
-        ${a.ok ? "" : `<small>まちがえた枠：${wrong.map(l => `<span class="mq-miss">${esc(l)}　<s>${esc(mqShow(p, l, a.marks[l]) ?? "")}</s> → <b>${esc(mqShow(p, l, p.key[l]))}</b></span>`).join("")}</small>`}</div>`;
-  return `<div class="vq vx-page mq-ans">
-      ${head}
-      ${a.sec != null && !a.pass ? (() => { const tg = mathTargetOf(p.id), over = a.sec > tg; return `<p class="mq-took ${over ? "over" : "ok"}">かかった時間 <b>${fmtSec(a.sec)}</b>／目安 ${fmtSec(tg)}${over ? "<small>目安より長め。解き方の流れを見直して、次は速く解こう</small>" : ""}</p>`; })() : ""}
-      <section class="mq-card">
-        ${mqHead(p)}
-        ${mqBodyHTML(p, true)}
-        <p class="mq-label ok">正しい答え</p>
-        <div class="exam-t mq-form key">${mathFormHTML(p, p.key)}</div>
-        ${a.ok || a.pass ? "" : `<p class="mq-label ng">あなたの答え</p><div class="exam-t mq-form mine">${mathFormHTML(p, a.marks)}</div>`}
-      </section>
-      <section class="vx-sec">
-        <div class="vx-h"><span>解き方（式の流れ）</span></div>
-        <ol class="mq-steps">${p.steps.map(s => `<li><div>${richText(s)}</div></li>`).join("")}</ol>
-      </section>
-      <section class="vx-sec tip"><div class="vx-h"><span>ポイント</span></div><p class="mq-point">${richText(p.point)}</p></section>
+// inList＝テストの結果の一覧の中（題名はもう出ている）
+function mathAnswerHTML(p, a, inList) {
+  const wrong = a.ok || a.pass ? [] : p.labels.filter(l => a.marks[l] !== p.key[l]);
+  return `<div class="vq ex mq-ans">
+      ${exMark(a.ok, a.pass ? (inList ? "未回答" : "パス") : undefined, a.sec != null && !a.pass ? `<small>${fmtSec(a.sec)}（目安 ${fmtSec(mathTargetOf(p.id))}）</small>` : "")}
+      ${inList ? "" : `<p class="ex-ttl">${esc(p.field)}　${esc(p.title)}</p>`}
+      ${mqBodyHTML(p, true)}
+      ${exSec("答え", `<div class="exam-t mq-form">${mathFormHTML(p, p.key)}</div>${wrong.length ? `<p class="ex-mine">あなたの答え　${wrong.map(l => `<span>${esc(l)}：${esc(mqShow(p, l, a.marks[l]) || "なし")}</span>`).join("")}</p>` : ""}`)}
+      ${exSec("考え方", `<div class="ex-t">${richText(p.point)}</div>`)}
+      ${exSec("解き方", p.steps.map(x => `<div class="ex-step">${richText(x)}</div>`).join(""))}
     </div>`;
 }
 // 結果画面の一覧（分野・型）
@@ -4201,39 +4219,83 @@ function extMathWeakHTML() {
 /* ---------- 毎週テスト（1週間に1回、日曜しめきり。英語50問・数学50問を別々に受ける） ----------
    宿題と同じ並びに出す：土日は「今日やること」、平日は「これからの宿題」。月曜から日曜の夜まで、いつでも進められる
    英語：単語10（英→日5・日→英5）／英単語10（毎日の形式）／文法・解釈10／短い長文10／苦手10（苦手なジャンルほど多く）
-   数学：先生が選んだ科目（Ⅰ・A・Ⅱ・B・Ⅲ・C）の全分野から同じくらいずつ
+   数学：先生が選んだ単元から同じくらいずつ
+   月一模試（kind: "mock"）も同じ仕組みで動かす。月の最後の日が入る週（月〜日）に1回。英語50問60分・数学30問70分で、
+   まちがえた問題にかたよらせず、いまの実力の前後の難易度をまんべんなく出す。記録は weekly/{土曜の日付}-mock-{en|math}
    どの枠も、前にまちがえた問題（形・選択肢・数値・問題を変えて）を先に入れ、残りを新しい問題と復習でうめる。
    記録は students/{sid}/weekly/{その週の土曜の日付}-{en|math}。提出するまで正解は出さない。提出したら毎日の学習の記録（次に出す日）にも入れる */
 const WT_N = 50, WT_BLOCK = 10;
 const WT_START = "2027-01-02";   // 最初の回（土曜）。この日までは生徒・保護者に出さない（先生のお試しはできる）
 const wtBegun = () => localToday() >= WT_START;
+const MOCK_START = "2027-01";     // 月一模試の最初の月
+const MOCK_SET = { en: { n: 50, min: 60 }, math: { n: 30, min: 70 } };
 const WT_NAME = { en: "英語", math: "数学" };
 const WT_SEC = [["word", "単語の意味"], ["vocab", "英単語"], ["gram", "文法・解釈"], ["read", "長文"], ["weak", "苦手"]];
 const WT_EN = ["vocab", "en-grammar", "en-interp", "en-short", "en-idiom", "en-hard"];
 // 数学の6科目 → [科目, 名前, コース, 分野]
 const WT_SUB = [["1", "数学Ⅰ", "math-1a", ["num", "quad", "trig", "data"]], ["A", "数学A", "math-1a", ["prob", "geo", "int"]],
   ["2", "数学Ⅱ", "math-2b", ["eq", "geo", "trig", "exp", "calc"]], ["B", "数学B", "math-2b", ["seq", "stat"]],
-  ["3", "数学Ⅲ", "math-3c", ["lim", "diff", "int"]], ["C", "数学C", "math-3c", ["vec", "curve", "cplx"]]];
-const wtSecName = (s) => WT_SEC.find(x => x[0] === s)?.[1] ?? WT_SUB.find(x => x[0] === s)?.[1] ?? "";
+  ["3", "数学Ⅲ", "math-3c", ["func", "lim", "diff", "int"]], ["C", "数学C", "math-3c", ["vec", "curve", "cplx"]]];
+const WT_MSEC = [["vocab", "英単語"], ["grammar", "文法"], ["interp", "解釈"], ["long", "長文"]];   // 月一模試の英語
+const wtSecName = (s) => WT_SEC.find(x => x[0] === s)?.[1] ?? WT_MSEC.find(x => x[0] === s)?.[1] ?? WT_SUB.find(x => x[0] === s)?.[1] ?? "";
 let wt = null, wtTrial = false, wtLast = null, wtSel = null, wtMode = "pt", wtTried = false;   // いま開いているテスト／先生のお試し／「前と次」を押した位置／推移で選んだ回／推移に出すもの（pt スコア・pct 正解率）
+let wtKind = "week", wtTick = null;                  // 推移に出すテスト（week 毎週・mock 月一）／月一模試の残り時間
+const wtRangeOpen = { week: false, mock: false };    // 先生の「数学の出題範囲」を開いているか
 const wtDow = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
 // その日が入る回（月曜〜日曜。土曜の日付で呼ぶ）と、しめきり（日曜）
 const wtWeek = (iso = localToday()) => { const w = wtDow(iso); return w === 0 ? addDays(iso, -1) : addDays(iso, 6 - w); };
 // 前の形（英語10問・数学5問を1回で）の記録には subj がない
-const wtId = (w) => w.subj ? `${w.week}-${w.subj}` : w.week;
+const wtId = (w) => w.kind === "mock" ? `${w.week}-mock-${w.subj}` : w.subj ? `${w.week}-${w.subj}` : w.week;
+const wtKindOf = (w) => w.kind ?? "week";
 const wtRef = (w) => doc(db, "students", currentSid, "weekly", wtId(w));
-const wtFind = (week, subj) => weekly.find(w => w.week === week && w.subj === subj) ?? weekly.find(w => w.week === week && !w.subj);
+const wtFind = (week, subj, kind = "week") => weekly.find(w => w.week === week && w.subj === subj && wtKindOf(w) === kind) ?? (kind === "week" ? weekly.find(w => w.week === week && !w.subj) : undefined);
+// 月一模試の週か：その週の月曜と次の月曜で月が変わる＝月の最後の日が入っている。入っていればその月（"2027-01"）を返す
+const wtMockMonth = (week) => { const m = addDays(week, -5).slice(0, 7); return m >= MOCK_START && m !== addDays(week, 2).slice(0, 7) ? m : null; };
+const wtMockWeek = () => { let w = wtWeek(); while (!wtMockMonth(w)) w = addDays(w, 7); return w; };   // 今週か、次に来る模試の週
+const wtMonthName = (week) => `${Number(addDays(week, -5).slice(5, 7))}月`;
+const wtMockSpan = (week) => `${fmtMD(addDays(week, -5))}（月）〜${fmtMD(wtDue(week))}（日）`;
 const wtDue = (week = wtWeek()) => addDays(week, 1);
-// 数学の範囲：先生が決めた科目。決めていなければ、解放中のコースの科目
-const wtMathSubs = () => { const s = curStudent()?.weeklyMath; return WT_SUB.filter(x => Array.isArray(s) ? s.includes(x[0]) : seriesOn(x[2])).map(x => x[0]); };
-const wtSubjs = () => [...(WT_EN.some(k => SERIES_BY[k] && seriesOn(k)) ? ["en"] : []), ...(wtMathSubs().length ? ["math"] : [])];
+// 数学の範囲：単元ごと（"math-1a:num" の形）。毎週テストと月一模試で別々に決められる。
+// 決めていなければ、月一模試は毎週テストと同じ。毎週テストは、前に選んだ科目か、解放中のコースの全単元
+const WT_UNITS = WT_SUB.flatMap(([sub, , key, fs]) => fs.map(f => ({ sub, key, f, id: `${key}:${f}` })));
+function wtUnits(kind = "week") {
+  const st = curStudent() ?? {}, set = kind === "mock" ? st.mockUnits ?? st.weeklyUnits : st.weeklyUnits;
+  return WT_UNITS.filter(u => Array.isArray(set) ? set.includes(u.id) : Array.isArray(st.weeklyMath) ? st.weeklyMath.includes(u.sub) : seriesOn(u.key));
+}
+const wtUnitName = (u) => MC[u.key].FIELDS[u.f];
+// 「数学Ⅰ、数学B（数列）」：全部選んだ科目は名前だけ、一部なら単元も書く
+const wtRangeText = (kind) => { const on = wtUnits(kind); return WT_SUB.map(([sub, name, , fs]) => { const x = on.filter(u => u.sub === sub); return !x.length ? "" : x.length === fs.length ? name : `${name}（${x.map(wtUnitName).join("・")}）`; }).filter(Boolean).join("、"); };
+const wtSubjs = (kind = "week") => [...(WT_EN.some(k => SERIES_BY[k] && seriesOn(k)) ? ["en"] : []), ...(wtUnits(kind).length ? ["math"] : [])];
+
+/* 日々トレの問題（毎週テスト・月一模試だけで使う。毎日の学習には出さない）。テストを開くときに読む。
+   数学 moshi/hibi_math.js（219型）、英語 moshi/hibi_en.js（英単語・文法・解釈・長文）。どちらも tools/hibi/sync.mjs で日々トレから取りこむ。
+   HB[コース・シリーズ] に一覧、HB_D に英単語の難易度。ほかの問題は、それ自体に難易度 d が付いている */
+const HB = {}, HB_D = {};
+let hbMath = null, hbEn = null;
+const loadHbMath = () => hbMath ??= import("./moshi/hibi_math.js").then(m => {
+  Object.entries(m.HIBI).forEach(([key, ts]) => {
+    const c = MC[key], by = Object.fromEntries(ts.map(t => [t.id, t])), base = c.makeProblem;
+    HB[key] = ts; c.HB_BY = by;
+    c.makeProblem = (id, seed) => by[id] ? m.makeHibi(key, by[id], c.FIELDS[by[id].f], seed) : base(id, seed);
+  });
+}).catch(() => { hbMath = null; });
+const loadHbEn = () => hbEn ??= loadEn().then(() => import("./moshi/hibi_en.js")).then(m => {
+  m.HIBI_WORDS.forEach(o => { const id = `${o.w}:${o.pos}`; if (VOCAB_BY_ID[id]) return;
+    VOCAB_BY_ID[id] = [o.w, o.pos, o.ja, o.ex, o.exj, o.grp, o.tip]; SYN[id] = [o.syn, o.synj]; EX[id] = { form: o.form, d: o.d }; HB_D[id] = o.d9; });
+  HB.vocab = Object.keys(HB_D).map(id => ({ id, lv: 4, x: 1 }));
+  HB_CANDS.push(...candsOf(Object.keys(HB_D).map(id => VOCAB_BY_ID[id])), ...VOCAB_CANDS.filter(c => wtDiffOf("vocab", c.src) >= 5));
+  [["en-grammar", m.HIBI_GRAMMAR], ["en-interp", m.HIBI_INTERP], ["en-reading", m.HIBI_READING]].forEach(([k, list]) => { HB[k] = list; list.forEach(d => { EN_BY_ID[k][d.id] = d; }); });
+}).catch(() => { hbEn = null; });
+// 数学の型（ノビノートの型か、日々トレの型）
+const wtType = (key, id) => MC[key]?.BY_ID[id] ?? MC[key]?.HB_BY?.[id];
 
 // 短い長文のデータ（テストを開くときだけ読む）
 let EN_SHORT = [], SHORT_BY = {}, shortLoading = null;
 const loadShort = () => shortLoading ??= import("./moshi/en_short.js").then(m => { EN_SHORT = m.EN_SHORT; SHORT_BY = Object.fromEntries(EN_SHORT.map(x => [x.id, x])); }).catch(() => { shortLoading = null; });
-async function wtLoad() {
-  await Promise.all([loadEn(), loadShort()]);
-  if (EN_DATA["en-grammar"].length && EN_SHORT.length) return true;
+async function wtLoad(subjs) {
+  const en = subjs.includes("en"), ma = subjs.includes("math");
+  await Promise.all([...(en ? [loadHbEn(), loadShort()] : []), ...(ma ? [loadHbMath()] : [])]);
+  if ((!en || (HB.vocab && EN_SHORT.length)) && (!ma || HB["math-1a"])) return true;
   alert("問題を読み込めませんでした。通信を確かめて、もう一度押してください。"); return false;
 }
 // 短い長文の記録は、これまでの毎週テストの結果からまとめる
@@ -4261,41 +4323,71 @@ function wtWeakUnits(items, unitOf) {
   Object.entries(items ?? {}).forEach(([id, w]) => { const u = unitOf(id); if (!u) return; const b = (by[u] ??= { ok: 0, n: 0 }); b.ok += w.ok ?? 0; b.n += (w.ok ?? 0) + (w.ng ?? 0); });
   return Object.entries(by).filter(([, b]) => b.n >= 2 && b.ok / b.n < .8).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([u]) => u);
 }
-/* 難易度の自動調整：ジャンル・科目ごとに「いまの難しさ」L（1〜3）を持ち、レベル1〜3の問題を混ぜる割合を決める。
-   毎回の正答率が8割以上なら上げ（9割以上は大きく）、5割未満なら下げ（3割5分未満は大きく）、その間は同じ。最初は、生徒がいま選んでいるレベル。
-   使った L はテストに aim として残す。半分以上が未回答の枠は、実力とみなさず動かさない */
+/* 難易度（1〜10）は問題1つずつに付けてある（moshi/difficulty.js）。英語も数学も同じ物さし。
+   単発の英単語は、文の中で答える形よりやさしいので1つ下げる。データにない問題は、レベル1〜3から見積もる */
+// 基礎：公式や単語をそのまま使う（教科書の例題・英検準2級の入口まで）／基本：2〜3つ組み合わせる（教科書の章末・準2級）／標準：場合分けや誘導がある（共通テスト・2級）
+// 応用：単元をまたぐ、誘導が少ない（MARCH・地方国公立・準1級の入口）／発展：方針を自分で立てる（旧帝大・早慶・準1級以上）
+const WT_LV = ["基礎", "基本", "標準", "応用", "発展"];
+const wtStage = (d) => Math.max(1, Math.min(5, Math.ceil(Math.round(d) / 2)));   // 難易度1〜10 → 5つの名前（2段ずつ）
+const lvBars = (n, of) => `<i aria-hidden="true">${Array.from({ length: of }, (_, i) => `<s${i < n ? ` class="on"` : ""}></s>`).join("")}</i>`;
+const wtLvChip = (d) => `<span class="qlv"><b>難易度${Number.isInteger(d) ? d : d.toFixed(1)}</b>${lvBars(wtStage(d), 5)}<span>${WT_LV[wtStage(d) - 1]}</span></span>`;
+const wtDiffMap = {};
+function wtDiffOf(key, id) {
+  if (!wtDiffMap[key]) {
+    const d = DIFF[key], data = key === "en-short" ? EN_SHORT : EN_DATA[key];
+    if (key === "vocab") wtDiffMap.vocab = Object.fromEntries(Object.entries(d).flatMap(([n, ids]) => ids.split("|").map(x => [x, Number(n)])));
+    else if (typeof d === "object") wtDiffMap[key] = d;
+    else if (d && data?.length) wtDiffMap[key] = Object.fromEntries(data.map((x, i) => [x.id, Number(d[i]) || (d[i] === "0" ? 10 : null)]));
+  }
+  const x = key === "vocab" ? HB_D[id] : MC[key] ? MC[key].HB_BY?.[id]?.d : EN_BY_ID[key]?.[id]?.x && EN_BY_ID[key][id].d;
+  if (x) return x;
+  const lv = key === "vocab" ? LEVEL_OF[id] : MC[key] ? MC[key].BY_ID[id]?.lv : key === "en-short" ? SHORT_BY[id]?.lv : EN_BY_ID[key]?.[id]?.lv;
+  return wtDiffMap[key]?.[id] ?? (key === "en-reading" ? [4, 6, 8] : key === "math-adv" ? [8, 9, 10] : [3, 5, 8])[(lv || 1) - 1];
+}
+// 作ったときの難易度を問題に残してある（d）。ない回は、いまのデータから求める
+const wtDiff = (it) => it.d ?? Math.max(1, wtDiffOf(it.key, it.id) - (it.k === "w" ? 1 : 0));
+/* 難易度の自動調整：ジャンル・科目ごとに、ねらう難易度（1〜10）を持つ。毎週テストの正答率が8割以上なら上げ（9割以上は大きく）、
+   5割未満なら下げ（3割5分未満は大きく）、その間は同じ。最初は、生徒がいま選んでいるレベルの平均。
+   使った値は aim、その枠で出せる範囲は rng としてテストに残す。半分以上が未回答の枠は、実力とみなさず動かさない */
 function wtStep(w, sec) {
   let ok = 0, n = 0, blank = 0;
   w.items.forEach((it, i) => { if (it.sec !== sec) return; n++; if (w.res?.[i]) ok++; if (w.ans?.[i] == null) blank++; });
   if (n < 4 || blank * 2 >= n) return 0;
   const p = ok / n;
-  return p >= .9 ? .4 : p >= .8 ? .25 : p < .35 ? -.4 : p < .5 ? -.25 : 0;
+  return p >= .9 ? 1.2 : p >= .8 ? .7 : p < .35 ? -1.2 : p < .5 ? -.7 : 0;
 }
-const wtClampL = (x) => Math.round(Math.max(1, Math.min(3, x)) * 100) / 100;
-function wtLevel(subj, sec, start) {
-  return [...weekly].filter(w => w.phase === "done" && w.subj === subj && w.items.some(it => it.sec === sec)).sort((a, b) => a.week.localeCompare(b.week))
-    .reduce((l, w) => wtClampL((w.aim?.[sec] ?? l) + wtStep(w, sec)), start);
-}
-// L に近いレベルほど多く、となりのレベルも少し混ぜて n 問を割りふる
-function wtQuota(L, n) {
-  const q = { 1: 0, 2: 0, 3: 0 }, w = [1, 2, 3].map(v => { const d = Math.abs(v - L); return [v, d <= 1 ? 1 - d + .15 : 0]; });
-  for (let i = 0; i < n; i++) q[w.slice().sort((a, b) => b[1] / (q[b[0]] + 1) - a[1] / (q[a[0]] + 1))[0][0]]++;
-  return q;
+const wtClamp = (x, [lo, hi] = [1, 10]) => Math.round(Math.max(lo, Math.min(hi, x)) * 100) / 100;
+const wtMean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 5;
+// その枠で出せる難易度の範囲（両はしの1割は、数が少ないので除く）
+const wtRange = (ds) => { const a = ds.slice().sort((x, y) => x - y); return a.length ? [a[Math.floor((a.length - 1) * .1)], a[Math.ceil((a.length - 1) * .9)]] : [1, 10]; };
+function wtLevel(subj, sec, start, rng) {
+  return [...weekly].filter(w => w.phase === "done" && w.subj === subj && wtKindOf(w) === "week" && w.items.some(it => it.sec === sec)).sort((a, b) => a.week.localeCompare(b.week))
+    .reduce((l, w) => wtClamp((w.aim?.[sec] ?? l) + wtStep(w, sec), rng), wtClamp(start, rng));
 }
 // steps の順に n 個選ぶ。steps＝[候補の id, 理由, その段で入れる最大数, 入れかえ（なくてもよい）]。used に入っているものは出さない。
-// はじめにレベルの割りふりを守って選び、足りない分だけ、L に近いレベルから割りふりなしで足す
-function wtPick(used, key, n, steps, L, lvOf) {
-  const out = [], q = wtQuota(L, n);
-  for (const strict of [true, false]) for (const [ids0, why, max, swap] of steps) {
+// はじめは L から離れすぎない問題だけで選び、足りない分を、近い順に足す。新しい問題は、平均が L になるように選ぶ。
+// spread（月一模試）があるときは、L からのずれをその順に変えて、やさしい問題から難しい問題まで混ぜる
+function wtPick(used, key, n, steps, L, spread) {
+  const out = [], dOf = (id) => wtDiffOf(key, id), free = (id) => !used.has(`${key}|${id}`); let sum = 0;
+  const add = (id, why) => { used.add(`${key}|${id}`); sum += dOf(id); out.push({ id, why }); };
+  for (const near of [spread ? 3.5 : 2.5, 99]) for (const [ids, why, max, swap] of steps) {
     let c = out.filter(x => x.why === why).length;
-    const ids = strict ? ids0 : ids0.slice().sort((a, b) => Math.abs(lvOf(a) - L) - Math.abs(lvOf(b) - L));
-    for (const id0 of ids) {
+    if (why === "new" || spread) {
+      const pool = ids.filter(id => free(id) && Math.abs(dOf(id) - L) <= near);
+      while (pool.length && out.length < n && c < max) {
+        const T = spread ? L + spread[out.length % spread.length] : Math.max(L - 2, Math.min(L + 2, L + (L * out.length - sum) * .5));
+        let at = 0, best = Infinity;
+        pool.forEach((id, i) => { const v = Math.abs(dOf(id) - T) + Math.random() * 1.2; if (v < best) { best = v; at = i; } });
+        add(pool.splice(at, 1)[0], why); c++;
+      }
+      continue;
+    }
+    const list = near < 99 ? ids : ids.slice().sort((a, b) => Math.abs(dOf(a) - L) - Math.abs(dOf(b) - L));
+    for (const id0 of list) {
       if (out.length >= n || c >= max) break;
-      const id = swap ? swap(id0) : id0, u = `${key}|${id}`;
-      if (used.has(u)) continue;
-      // まちがえた問題は、難しさが離れすぎていなければ割りふりより優先する
-      if (strict && !(q[lvOf(id)] > 0) && !(why === "miss" && Math.abs(lvOf(id) - L) <= 1)) continue;
-      used.add(u); q[lvOf(id)]--; out.push({ id, why }); c++;
+      const id = swap ? swap(id0) : id0;
+      if (!free(id) || Math.abs(dOf(id) - L) > near) continue;
+      add(id, why); c++;
     }
   }
   return out;
@@ -4308,21 +4400,24 @@ const wtMeanOf = (it) => it.mean || it.c[0];
 function wtReverseChoices(key, id) {
   const it = EN_BY_ID[key][id], mean = wtMeanOf(it);
   const pool = shuffle(EN_DATA[key].filter(d => d.id !== id && d.tag !== it.tag && !wtNear(wtMeanOf(d), mean)));
-  const same = pool.filter(d => d.lv === it.lv), ds = [...same, ...pool.filter(d => d.lv !== it.lv)].slice(0, 3);
+  // 意味の終わりの形（〜する・〜な）と難しさが近いものを先に。形だけで答えが分からないようにする
+  const pos = (d) => { const m = senses(wtMeanOf(d))[0] ?? ""; return /[うくぐすつぬぶむる]$/.test(m) ? "動" : /[いなのた]$/.test(m) ? "形" : "名"; };
+  const rank = (d) => (pos(d) === pos(it) ? 0 : 20) + Math.abs(wtDiffOf(key, d.id) - wtDiffOf(key, id)), ds = pool.sort((a, b) => rank(a) - rank(b)).slice(0, 3);
   return shuffle([it.tag, ...ds.map(d => d.tag)]);
 }
 // 単発の英単語：同じ品詞で意味の重ならない3語を混ぜる。list は英語と日本語の組で、英→日・日→英のどちらにも使う
-function wtWordChoices(id) {
-  const v = VOCAB_BY_ID[id], mine = new Set(senses(v[2])), syn = synOf(id).t.toLowerCase(), lv = LEVEL_OF[id];
+function wtWordChoices(key, id) {
+  if (key !== "vocab") return wtReverseChoices(key, id).map(t => ({ t, ja: wtMeanOf(EN_DATA[key].find(d => d.tag === t)) }));
+  const v = VOCAB_BY_ID[id], mine = new Set(senses(v[2])), syn = synOf(id).t.toLowerCase(), lv = wtDiffOf("vocab", id);
   const ok = (c) => c[0] !== v[0] && c[0].toLowerCase() !== syn && synOf(`${c[0]}:${c[1]}`).t.toLowerCase() !== v[0].toLowerCase() && !(v[5] && c[5] === v[5]) && !senses(c[2]).some(s => mine.has(s)) && !wtNear(c[2], v[2]);
-  const pool = shuffle(VOCAB.filter(ok)), rank = (c) => (c[1] === v[1] ? 0 : 2) + (LEVEL_OF[`${c[0]}:${c[1]}`] === lv ? 0 : 1);
+  const pool = shuffle([...VOCAB, ...Object.keys(HB_D).map(x => VOCAB_BY_ID[x])].filter(ok)), rank = (c) => (c[1] === v[1] ? 0 : 20) + Math.abs(wtDiffOf("vocab", `${c[0]}:${c[1]}`) - lv);
   const out = [];
   for (const c of pool.sort((a, b) => rank(a) - rank(b))) { if (out.length === 3) break; if (!out.some(o => o[0] === c[0] || wtNear(o[2], c[2]))) out.push(c); }
   return shuffle([v, ...out]).map(c => ({ t: c[0], ja: c[2] }));
 }
-// 英語1問：k＝"w"（単発の英単語） | "v"（英単語・毎日の形式） | "s"（シリーズ） | "r"（日本語から選ぶ） | "p"（短い長文）
+// 英語1問：k＝"w"（単発の英単語） | "v"（英単語・毎日の形式） | "s"（シリーズ） | "r"（日本語から選ぶ） | "p"（短い長文） | "l"（長文の設問）
 function wtMakeEn(key, { id, why }, sec) {
-  const base = { key, id, why, sec };
+  const base = { key, id, why, sec, d: wtDiffOf(key, id) };
   if (key === "vocab") {
     const w = vocab.words?.[id];
     // 前とちがう形式にする（空所補充 ⇔ 近い意味）。選択肢も前とちがうものにする
@@ -4333,37 +4428,51 @@ function wtMakeEn(key, { id, why }, sec) {
   if (why === "miss" && (key === "en-idiom" || key === "en-hard")) return { k: "r", ...base, list: wtReverseChoices(key, id) };
   return { k: "s", ...base, order: srOrder(srState(key).items?.[id]?.at?.[id]) };
 }
-function wtBuildEn() {
+const MOCK_SPREAD = [-2, 0, 2, -1, 1, 0];   // 月一模試：ねらう難易度からのずれ
+function wtBuildEn(mock) {
   const used = new Set(), short = wtShortItems(), t = localToday();
   const itemsOf = (k) => k === "vocab" ? vocab.words ?? {} : k === "en-short" ? short : srState(k).items;
-  const listOf = (k) => k === "vocab" ? VOCAB_IDS.map(id => ({ id, lv: LEVEL_OF[id] })) : k === "en-short" ? EN_SHORT : EN_DATA[k];
+  const listOf = (k) => [...(k === "vocab" ? VOCAB_IDS.map(id => ({ id, lv: LEVEL_OF[id] })) : k === "en-short" ? EN_SHORT : EN_DATA[k]), ...(HB[k] ?? [])];
   const has = (k) => (id) => k === "vocab" ? !!VOCAB_BY_ID[id] : k === "en-short" ? !!SHORT_BY[id] : !!EN_BY_ID[k][id];
-  // 枠ごとの難しさ。熟語・難単語は枠がないので、選んでいるレベルのまま
-  const aim = { word: wtLevel("en", "word", vocabLevel()), vocab: wtLevel("en", "vocab", vocabLevel()), gram: wtLevel("en", "gram", srLevel("en-grammar")), read: wtLevel("en", "read", vocabLevel()) };
-  const aimOf = (k) => k === "vocab" ? aim.vocab : k === "en-short" ? aim.read : k === "en-grammar" || k === "en-interp" ? aim.gram : srLevel(k);
-  const idLv = (k) => (id) => k === "vocab" ? LEVEL_OF[id] ?? 2 : (k === "en-short" ? SHORT_BY : EN_BY_ID[k])[id]?.lv ?? 1;
-  // 文法・解釈でまちがえた問題は、同じ単元の別の問題に入れかえる（まだ出ていないもの→定着していないもの。なければ同じ問題を並べかえて）
-  const swapOf = (k) => k !== "en-grammar" && k !== "en-interp" ? null : (id) => {
+  // 枠ごとのねらう難易度と、出せる範囲。英単語の難しいほうは、難単語シリーズの語で足す
+  const dOf = (k) => listOf(k).map(d => wtDiffOf(k, d.id)), lvD = (k, lv) => wtMean(listOf(k).filter(d => d.lv === lv && !d.x).map(d => wtDiffOf(k, d.id)));
+  const words = [...dOf("vocab"), ...dOf("en-hard")], rng = { word: wtRange(words.map(d => Math.max(1, d - 1))), vocab: wtRange(words), gram: wtRange([...dOf("en-grammar"), ...dOf("en-interp")]), read: wtRange(dOf("en-short")) };
+  const start = { word: lvD("vocab", vocabLevel()) - 1, vocab: lvD("vocab", vocabLevel()), gram: wtMean([lvD("en-grammar", srLevel("en-grammar")), lvD("en-interp", srLevel("en-grammar"))]), read: lvD("en-short", vocabLevel()) };
+  const aim = Object.fromEntries(Object.keys(rng).map(k => [k, wtLevel("en", k, start[k], rng[k])]));
+  const aimOf = (k) => k === "vocab" || k === "en-idiom" ? aim.vocab : k === "en-short" || k === "en-reading" ? aim.read : k === "en-hard" ? Math.max(7, aim.vocab) : aim.gram;
+  // 文法・解釈でまちがえた問題は、同じ単元で難易度の近い別の問題に入れかえる（まだ出ていないもの→定着していないもの。なければ同じ問題を並べかえて）
+  const swapOf = (k, L) => k !== "en-grammar" && k !== "en-interp" ? null : (id) => {
     const it = EN_BY_ID[k][id], st = srState(k).items;
-    const c = shuffle(EN_DATA[k].filter(d => d.tag === it.tag && d.id !== id && !used.has(`${k}|${d.id}`)));
-    return (c.filter(d => !st[d.id]).sort((a, b) => Math.abs(a.lv - it.lv) - Math.abs(b.lv - it.lv))[0] ?? c.find(d => wtIsMiss(st[d.id])))?.id ?? id;
+    const c = shuffle(listOf(k).filter(d => d.tag === it.tag && d.id !== id && !used.has(`${k}|${d.id}`)));
+    return (c.filter(d => !st[d.id]).sort((a, b) => Math.abs(wtDiffOf(k, a.id) - L) - Math.abs(wtDiffOf(k, b.id) - L))[0] ?? c.find(d => wtIsMiss(st[d.id])))?.id ?? id;
   };
   // 1つのジャンルから n 問：まちがえた問題（6割まで）→ 苦手な単元 → 復習 → 新しい問題。part は、英単語のまちがいを2つの枠に分けるとき
   const pick = (k, n, part, L = aimOf(k)) => {
-    const items = itemsOf(k), miss = wtMissed(items, has(k)), rev = wtReview(items, has(k)), l = Math.round(L), swap = swapOf(k);
-    const fresh = [l, ...[1, 2, 3].filter(x => x !== l)].flatMap(x => shuffle(listOf(k).filter(d => d.lv === x && !items[d.id])).map(d => d.id));
-    const weak = swap ? wtWeakUnits(items, id => EN_BY_ID[k][id]?.tag).flatMap(u => shuffle(EN_DATA[k].filter(d => d.tag === u && !items[d.id] && d.lv <= Math.max(2, l))).slice(0, 2).map(d => d.id)) : [];
+    const items = itemsOf(k), miss = wtMissed(items, has(k)), rev = wtReview(items, has(k)), swap = swapOf(k, L);
+    const fresh = listOf(k).filter(d => !items[d.id]).map(d => d.id);
+    if (mock) return wtPick(used, k, n, [[fresh, "new", n], [rev, "rev", n], [miss, "miss", n]], L, MOCK_SPREAD);
+    const weak = swap ? wtWeakUnits(items, id => EN_BY_ID[k][id]?.tag).flatMap(u => shuffle(listOf(k).filter(d => d.tag === u && !items[d.id] && wtDiffOf(k, d.id) <= L + 1.5)).slice(0, 2).map(d => d.id)) : [];
     const cap = Math.ceil(n * .6);
     return wtPick(used, k, n, [[part == null ? miss : miss.filter((_, j) => j % 2 === part), "miss", cap, swap], [weak, "weak", Math.ceil(n * .2)],
-      [rev.filter(id => (items[id].due ?? "") <= t && k !== "en-short"), "rev", Math.floor(n * .2)], [fresh, "new", n], [miss, "miss", n], [rev, "rev", n]], L, idLv(k));
+      [rev.filter(id => (items[id].due ?? "") <= t && k !== "en-short"), "rev", Math.floor(n * .2)], [fresh, "new", n], [miss, "miss", n], [rev, "rev", n]], L);
   };
-  const word = pick("vocab", 10, 0, aim.word).map((x, i) => ({ k: "w", key: "vocab", ...x, sec: "word", dir: i % 2 ? "je" : "ej", list: wtWordChoices(x.id) })).sort((a, b) => a.dir.localeCompare(b.dir));
+  // 英単語 n 問。難易度6.5を超えたら、超えた分だけ難単語シリーズの語を混ぜる（8.5で半分）
+  const pickWords = (n, part, L) => { const h = Math.round(n * Math.max(0, Math.min(.5, (L - 6.5) / 4)));
+    return [...pick("vocab", n - h, part, L).map(x => ["vocab", x]), ...pick("en-hard", h, null, L).map(x => ["en-hard", x])]; };
+  if (mock) {
+    // 長文：まだ読んでいないものを先に、やさしい・ふつう・ふつう・難しい の4題。1題につき設問3つ
+    const seen = new Set([...Object.keys(srState("en-reading").items), ...weekly.flatMap(w => w.items.filter(it => it.k === "l").map(it => it.id))]), all = shuffle(listOf("en-reading").filter(d => d.qs.length >= 3)), got = [];
+    [-2, 0, 0, 2].forEach(o => { const d = all.filter(x => !got.includes(x)).sort((a, b) => (seen.has(a.id) - seen.has(b.id)) * 20 + Math.abs(wtDiffOf("en-reading", a.id) - aim.read - o) - Math.abs(wtDiffOf("en-reading", b.id) - aim.read - o))[0]; if (d) got.push(d); });
+    return { items: [...pickWords(16, null, aim.vocab).map(([k, x]) => wtMakeEn(k, x, "vocab")), ...pick("en-grammar", 11).map(x => wtMakeEn("en-grammar", x, "grammar")), ...pick("en-interp", 11).map(x => wtMakeEn("en-interp", x, "interp")),
+      ...got.sort((a, b) => wtDiffOf("en-reading", a.id) - wtDiffOf("en-reading", b.id)).flatMap(d => [0, 1, 2].map(qi => ({ k: "l", key: "en-reading", id: d.id, qi, why: seen.has(d.id) ? "rev" : "new", sec: "long", d: wtDiffOf("en-reading", d.id), order: srOrder(null) })))] };
+  }
+  const word = pickWords(10, 0, aim.word + 1).map(([key, x], i) => ({ k: "w", key, ...x, sec: "word", d: Math.max(1, wtDiffOf(key, x.id) - 1), dir: i % 2 ? "je" : "ej", list: wtWordChoices(key, x.id) })).sort((a, b) => a.dir.localeCompare(b.dir));
   const out = [...word,
-    ...pick("vocab", 10, 1).map(x => wtMakeEn("vocab", x, "vocab")),
+    ...pickWords(10, 1, aim.vocab).map(([k, x]) => wtMakeEn(k, x, "vocab")),
     ...["en-grammar", "en-interp"].flatMap(k => pick(k, 5).map(x => wtMakeEn(k, x, "gram"))),
     ...pick("en-short", 10).map(x => wtMakeEn("en-short", x, "read"))];
   // 苦手10問：正答率の低いジャンルほど多く。記録の少ないジャンルは、ほかのジャンルの平均と同じとみなす。長文は時間がかかるので4問まで
-  const g = WT_EN.filter(k => (k !== "en-idiom" && k !== "en-hard") || seriesOn(k) || Object.keys(itemsOf(k)).length).map(k => {
+  const g = WT_EN.filter(k => k === "en-hard" ? aim.vocab >= 6 || seriesOn(k) : k !== "en-idiom" || seriesOn(k) || Object.keys(itemsOf(k)).length).map(k => {
     const x = Object.values(itemsOf(k)).reduce((a, w) => ({ ok: a.ok + (w.ok ?? 0), n: a.n + (w.ok ?? 0) + (w.ng ?? 0) }), { ok: 0, n: 0 });
     return { k, rate: x.n < 5 ? null : x.ok / x.n, got: 0, max: k === "en-short" ? 4 : 10 };
   });
@@ -4372,72 +4481,117 @@ function wtBuildEn() {
   for (let i = 0; i < 10; i++) g.filter(x => x.got < x.max).sort((a, b) => b.w / (b.got + 1) - a.w / (a.got + 1))[0].got++;
   g.forEach(x => { if (x.got) out.push(...pick(x.k, x.got).map(y => wtMakeEn(x.k, y, "weak"))); });
   if (out.length < WT_N) out.push(...pick("vocab", WT_N - out.length).map(x => wtMakeEn("vocab", x, "weak")));
-  return { items: out, aim };
+  return { items: out, aim, rng };
 }
-// 数学：選んだ科目の分野を同じ数ずつ。分野の中では、まちがえた型（6割まで）→ 復習の日が来た型 → いまの難しさに合う新しい型 の順
-function wtBuildMath() {
-  const subs = wtMathSubs(), cells = WT_SUB.filter(x => subs.includes(x[0])).flatMap(([sec, , key, fs]) => fs.map(f => ({ sec, key, f, n: 0 })));
-  if (!cells.length) return { items: [], aim: {} };
-  const turn = shuffle(cells); for (let i = 0; i < WT_N; i++) turn[i % turn.length].n++;
-  const t = localToday(), used = new Set();
-  const aim = Object.fromEntries(cells.map(c => [c.sec, wtLevel("math", c.sec, withCourse(c.key, mathLevel))]));
-  const items = cells.flatMap(({ sec, key, f, n }) => withCourse(key, () => {
-    const has = (id) => mc.BY_ID[id]?.f === f, items = math.items ?? {}, L = aim[sec], l = Math.round(L);
-    const miss = wtMissed(items, has), rev = wtReview(items, has), lvs = [l, ...[1, 2, 3].filter(x => x < l).reverse(), ...[1, 2, 3].filter(x => x > l)];
-    const fresh = lvs.flatMap(x => shuffle(mathIdsOf(x).filter(id => has(id) && !items[id])));
-    const got = wtPick(used, key, n, [[miss, "miss", Math.ceil(n * .6)], [rev.filter(id => (items[id].due ?? "") <= t), "rev", Math.ceil(n * .3)], [fresh, "new", n], [miss, "miss", n], [rev, "rev", n]], L, id => mc.BY_ID[id].lv);
-    // 型が足りないとき（1科目だけ選んだときなど）は、同じ型を別の数値で出す
-    const base = got.slice(); for (let i = 0; got.length < n; i++) got.push(base[i % base.length]);
+// 数学：選んだ単元を同じ数ずつ。単元の中では、まちがえた型（6割まで）→ 復習の日が来た型 → いまの難易度に合う新しい型 の順（月一模試は、難易度をちらして全部の型から）
+function wtBuildMath(mock) {
+  const cells = wtUnits(mock ? "mock" : "week").map(u => ({ ...u, n: 0 })), N = mock ? MOCK_SET.math.n : WT_N;
+  if (!cells.length) return { items: [] };
+  const turn = shuffle(cells); for (let i = 0; i < N; i++) turn[i % turn.length].n++;
+  const t = localToday(), used = new Set(), aim = {}, rng = {};
+  WT_SUB.filter(x => cells.some(c => c.sub === x[0])).forEach(([sub, , key]) => withCourse(key, () => {
+    // 範囲は、選んだ単元で出せる問題から決める。最初の難易度は、生徒がいま選んでいるレベルの問題（ノビノートの型）の平均
+    const fs = cells.filter(c => c.sub === sub).map(c => c.f), ts = [...mc.TYPES, ...(HB[key] ?? [])].filter(x => fs.includes(x.f)), now = ts.filter(x => !x.x && x.lv === mathLevel());
+    rng[sub] = wtRange(ts.map(x => wtDiffOf(key, x.id)));
+    aim[sub] = wtLevel("math", sub, wtMean((now.length ? now : ts.filter(x => x.lv === mathLevel())).map(x => wtDiffOf(key, x.id))), rng[sub]);
+  }));
+  const items = cells.flatMap(({ sub, key, f, n }, ci) => !n ? [] : withCourse(key, () => {
+    const all = [...mc.TYPES, ...(HB[key] ?? [])].filter(x => x.f === f).map(x => x.id), has = (id) => all.includes(id), items = math.items ?? {}, L = aim[sub];
+    const miss = wtMissed(items, has), rev = wtReview(items, has), fresh = all.filter(id => !items[id]);
+    const got = mock ? wtPick(used, key, n, [[all, "new", n]], L, MOCK_SPREAD.map((_, i) => MOCK_SPREAD[(i + ci) % MOCK_SPREAD.length]))
+      : wtPick(used, key, n, [[miss, "miss", Math.ceil(n * .6)], [rev.filter(id => (items[id].due ?? "") <= t), "rev", Math.ceil(n * .3)], [fresh, "new", n], [miss, "miss", n], [rev, "rev", n]], L);
+    // 型が足りないとき（単元を少しだけ選んだときなど）は、難易度の近い型から順に、別の数値で出す
+    const base = got.slice().sort((a, b) => Math.abs(wtDiffOf(key, a.id) - L) - Math.abs(wtDiffOf(key, b.id) - L)); for (let i = 0; got.length < n; i++) got.push(base[i % base.length]);
     const sigs = {};
     return got.map(({ id, why }) => {
       const seen = (sigs[id] ??= [items[id]?.sig].filter(Boolean)), seed = freshSeed(id, seen);   // 数値はいつも、前に出したものと変える
       seen.push(mc.makeProblem(id, seed).sig);
-      return { k: "m", key, id, why, sec, seed };
-    }).sort((a, b) => mc.BY_ID[a.id].lv - mc.BY_ID[b.id].lv);
+      return { k: "m", key, id, why: mock ? (!items[id] ? "new" : wtIsMiss(items[id]) ? "miss" : "rev") : why, sec: sub, seed, d: wtDiffOf(key, id) };
+    }).sort((a, b) => a.d - b.d);
   }));
-  return { items, aim };
+  return mock ? { items } : { items, aim, rng };
 }
-const wtBuild = (subj) => ({ week: wtWeek(), subj, phase: "main", idx: 0, ans: {}, ...(subj === "en" ? wtBuildEn() : wtBuildMath()), startedAt: Date.now() });
+function wtBuild(subj, kind = "week") {
+  const mock = kind === "mock";
+  return { week: mock ? wtMockWeek() : wtWeek(), subj, ...(mock ? { kind, minutes: MOCK_SET[subj].min } : {}), phase: "main", idx: 0, ans: {}, ...(subj === "en" ? wtBuildEn(mock) : wtBuildMath(mock)), startedAt: Date.now() };
+}
 
 /* 解く */
 const wtSubj = (it) => (it.k === "m" ? "math" : "en");
+const wtSubjsOf = (w) => [...new Set(w.items.map(wtSubj))];
 // 問題データを直したあとでも、前の回を開けるように確かめる
-const wtHas = (it) => it.k === "m" ? !!MC[it.key]?.BY_ID[it.id] : it.k === "p" ? !!SHORT_BY[it.id] : it.key === "vocab" ? !!VOCAB_BY_ID[it.id] : !!EN_BY_ID[it.key]?.[it.id];
+const wtHas = (it) => it.k === "m" ? !!wtType(it.key, it.id) : it.k === "p" ? !!SHORT_BY[it.id] : it.key === "vocab" ? !!VOCAB_BY_ID[it.id] : !!EN_BY_ID[it.key]?.[it.id];
 const wtAnswered = (i) => { const it = wt.items[i], a = wt.ans[i]; if (a == null) return false;
   return it.k === "m" ? withCourse(it.key, () => mathProb(it).labels.every(l => a[l])) : true; };
-const wtRight = (it) => it.k === "w" ? VOCAB_BY_ID[it.id][0] : it.k === "v" ? rightOf(it.id, it.fmt).t : it.k === "r" ? EN_BY_ID[it.key][it.id].tag : 0;
+// 単発の英単語（英単語・難単語シリーズの両方）
+const wtWord = (it) => { if (it.key === "vocab") { const v = VOCAB_BY_ID[it.id]; return { w: v[0], ja: v[2], pos: POS_NAME[v[1]] ?? v[1] }; } const d = EN_BY_ID[it.key][it.id]; return { w: d.tag, ja: wtMeanOf(d), pos: "" }; };
+const wtSrQ = (it) => srQ(it.key, it.k === "l" ? `${it.id}:${it.qi}` : it.id);
+const wtRight = (it) => it.k === "w" ? wtWord(it).w : it.k === "v" ? rightOf(it.id, it.fmt).t : it.k === "r" ? EN_BY_ID[it.key][it.id].tag : 0;
 const wtOk = (it, a) => { if (a == null || !wtHas(it)) return false;
   return it.k === "m" ? withCourse(it.key, () => { const p = mathProb(it); return p.labels.every(l => a[l] === p.key[l]); }) : a === wtRight(it); };
 async function wtSave() {
   if (role !== "student" || wtTrial || !wt) return;
   try { await setDoc(wtRef(wt), wt); } catch { alert("テストを保存できませんでした。通信を確かめてください。"); }
 }
-async function wtStart(subj, trial = false) {
-  const need = ["weekly", ...(subj === "en" ? ["vocab", "en-grammar", "en-interp", "en-idiom", "en-hard"] : WT_SUB.filter(x => wtMathSubs().includes(x[0])).map(x => x[2]))];
+// what＝"en" "math"（毎週テスト）、"mock-en" "mock-math"（月一模試）
+async function wtStart(what, trial = false) {
+  const mock = what.startsWith("mock-"), subj = mock ? what.slice(5) : what, kind = mock ? "mock" : "week";
+  const need = ["weekly", ...(subj === "en" ? ["vocab", "en-grammar", "en-interp", "en-idiom", "en-hard", "en-reading"] : wtUnits(kind).map(u => u.key))];
   const wait = need.find(k => !loadedDocs.has(k));
   if (wait) { waitLoaded(wait); return; }
-  if (!trial && !wtBegun()) return;
-  const saved = trial ? null : wtFind(wtWeek(), subj);
-  if ((subj === "en" || saved?.items.some(it => it.k !== "m")) && !(await wtLoad())) return;
+  if (!trial && (mock ? !wtMockMonth(wtWeek()) : !wtBegun())) return;
+  const saved = trial ? null : wtFind(wtWeek(), subj, kind);
+  if (mock && !saved && !trial && !confirm(`月一模試 ${WT_NAME[subj]}\n${MOCK_SET[subj].n}問・${MOCK_SET[subj].min}分。始めると時間は止まりません。時間になると自動で提出されます。\n始めますか？`)) return;
+  if (!(await wtLoad(saved ? wtSubjsOf(saved) : [subj]))) return;
   wtTrial = trial;
-  wt = saved ? structuredClone(saved) : wtBuild(subj);
+  wt = saved ? structuredClone(saved) : wtBuild(subj, kind);
   if (!wt.items.length) { wt = null; wtTrial = false; alert("出せる問題がありません。先生に出題範囲を選んでもらってください。"); return; }
   if (!saved) wtSave();
   wtShow();
+  wtTime();
 }
 // 終わった回を見る（先生・保護者・生徒）
 async function wtView(id) {
   const w = weekly.find(x => wtId(x) === id);
   if (!w || w.phase !== "done") return;
-  if (w.items.some(it => it.k !== "m") && !(await wtLoad())) return;
+  if (!(await wtLoad(wtSubjsOf(w)))) return;
   wtTrial = false; wt = structuredClone(w); wtShow();
+}
+// 月一模試の残り時間。始めた時刻から数えるので、閉じても止まらない。時間になったら提出する
+const wtLeft = (w) => w.startedAt + w.minutes * 60000 - Date.now();
+function wtTime() {
+  clearInterval(wtTick); wtTick = null; $("weekly-timer").textContent = "";
+  if (!wt?.minutes || wt.phase !== "main") return;
+  const tick = () => {
+    if (!wt?.minutes || wt.phase !== "main") return wtTime();
+    const left = wtLeft(wt);
+    if (left <= 0) { wtSubmit(); wtTime(); alert("時間になったので提出しました。"); return; }
+    $("weekly-timer").textContent = `残り ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`;
+    $("weekly-timer").classList.toggle("soon", left < 300000);
+  };
+  wtTick = setInterval(tick, 1000); tick();
+}
+// 途中で閉じたまま時間が過ぎた模試は、生徒がアプリを開いたときに、そこまでの答えで採点する
+let wtGrading = false;
+async function wtGradeOver() {
+  const w = weekly.find(x => x.kind === "mock" && x.phase === "main" && wtLeft(x) <= 0);
+  if (!w || role !== "student" || wt || wtGrading) return;
+  const need = w.subj === "en" ? ["vocab", "en-grammar", "en-interp", "en-hard"] : [...new Set(w.items.map(it => it.key))];
+  wtGrading = true;
+  try {
+    for (let i = 0; i < 20 && need.some(k => !loadedDocs.has(k)); i++) await new Promise(ok => setTimeout(ok, 500));
+    if (need.some(k => !loadedDocs.has(k)) || !(await wtLoad([w.subj])) || wt || !weekly.includes(w)) return;
+    wt = structuredClone(w); wtTrial = false; wtGrade();
+    weekly = weekly.map(x => x === w ? wt : x); wt = null;
+    renderWeekly(); renderTodayCard();
+  } finally { wtGrading = false; }
 }
 function wtShow() { mathMarks = {}; mqCur = null; wtLast = null; $("weekly-view").hidden = false; document.body.classList.add("exam-open"); renderWeeklyView(); }
 function wtClose() {
   if (wt?.phase === "main") wtSave();
   // 閉じたあと、届くのを待たずにカードへ反映する
   if (!wtTrial && wt && role === "student") weekly = [wt, ...weekly.filter(w => wtId(w) !== wtId(wt))].sort((a, b) => b.week.localeCompare(a.week));
-  wt = null; wtTrial = false; mathMarks = {}; mqCur = null;
+  wt = null; wtTrial = false; mathMarks = {}; mqCur = null; wtTime();
   $("weekly-view").hidden = true; $("weekly-body").innerHTML = "";
   document.body.classList.remove("exam-open");
   renderWeekly(); renderTodayCard();
@@ -4448,35 +4602,38 @@ function wtQuestionHTML(it, a) {
   if (!wtHas(it)) return `<div class="vq"><p class="vq-ask">この問題は、今は表示できません。</p></div>`;
   const choice = (val, label, i, cls) => `<button type="button" class="vq-choice ${cls}${a === val ? " sel" : ""}" data-wt-pick="${i}" aria-pressed="${a === val}"><span class="cnum">${i + 1}</span>${esc(label)}</button>`;
   if (it.k === "m") return withCourse(it.key, () => { const p = mathProb(it);
-    return `<div class="vq mq">${mqHead(p)}${mqBodyHTML(p)}<p class="mq-label">解答欄</p>
+    return `<div class="vq mq">${mqHead(p, wtDiff(it))}${mqBodyHTML(p)}<p class="mq-label">解答欄</p>
       <div class="exam-t mq-form pick" id="mq-form">${mathFormHTML(p, mathMarks, mqCurOf(p))}</div><div class="mq-pad" id="mq-pad">${mathPadHTML(p)}</div></div>`; });
-  if (it.k === "w") { const v = VOCAB_BY_ID[it.id], ej = it.dir === "ej";
-    return `<div class="vq"><p class="vq-ask">${ej ? "この単語の意味は？" : "この意味の単語は？"}</p>
-      <div class="vq-sentence wt-word"><p class="${ej ? "en" : "ja"}">${esc(ej ? v[0] : v[2])}</p><small>${esc(POS_NAME[v[1]] ?? v[1])}</small></div>
+  const lv = `<div class="mq-head">${wtLvChip(wtDiff(it))}</div>`;
+  if (it.k === "w") { const v = wtWord(it), ej = it.dir === "ej";
+    return `<div class="vq">${lv}<p class="vq-ask">${ej ? "この単語の意味は？" : "この意味の単語は？"}</p>
+      <div class="vq-sentence wt-word"><p class="${ej ? "en" : "ja"}">${esc(ej ? v.w : v.ja)}</p>${v.pos ? `<small>${esc(v.pos)}</small>` : ""}</div>
       <div class="vq-choices">${it.list.map((c, i) => choice(c.t, ej ? c.ja : c.t, i, ej ? "ja" : "en")).join("")}</div></div>`; }
   if (it.k === "v") { const v = VOCAB_BY_ID[it.id], blank = it.fmt === "blank";
-    return `<div class="vq"><p class="vq-ask">${blank ? "次の英文の（　　）に入れるのに最も適切なもの" : "次の英文の下線部の語に最も意味が近いもの"}を、1から4の中から一つ選びなさい。</p>
+    return `<div class="vq">${lv}<p class="vq-ask">${blank ? "次の英文の（　　）に入れるのに最も適切なもの" : "次の英文の下線部の語に最も意味が近いもの"}を、1から4の中から一つ選びなさい。</p>
       <div class="vq-sentence"><p class="vq-stem">${markForm(v[3], formOf(it.id), b => blank ? `<span class="vq-blank">(　　　　)</span>` : `<u class="vq-ul">${b}</u>`)}</p></div>
       <div class="vq-choices">${it.list.map((c, i) => choice(c.t, c.t, i, "en")).join("")}</div></div>`; }
   if (it.k === "r") { const d = EN_BY_ID[it.key][it.id];
-    return `<div class="vq"><p class="vq-ask">次の意味を表す${it.key === "en-idiom" ? "熟語" : "語"}として最も適切なものを、1から4の中から一つ選びなさい。</p>
+    return `<div class="vq">${lv}<p class="vq-ask">次の意味を表す${it.key === "en-idiom" ? "熟語" : "語"}として最も適切なものを、1から4の中から一つ選びなさい。</p>
       <div class="vq-sentence"><p class="wt-mean">${esc(wtMeanOf(d))}</p>${d.ja ? `<p class="vq-exj">例：${esc(d.ja)}</p>` : ""}</div>
       <div class="vq-choices">${it.list.map((t, i) => choice(t, t, i, "en")).join("")}</div></div>`; }
-  const q = it.k === "p" ? wtShortQ(it) : srQ(it.key, it.id);
-  return `<div class="vq"><p class="vq-ask">${q.ask}</p>${q.passage ? `${wtPassageHTML(q.passage)}<div class="vq-sentence"><p class="vq-stem sr-q">${esc(q.q)}</p></div>` : `<div class="vq-sentence">${q.stem}</div>`}
+  const q = it.k === "p" ? wtShortQ(it) : wtSrQ(it);
+  return `<div class="vq">${lv}<p class="vq-ask">${q.ask}</p>${q.passage ? `${wtPassageHTML(q.passage)}<div class="vq-sentence"><p class="vq-stem sr-q">${esc(q.q)}</p></div>` : `<div class="vq-sentence">${q.stem}</div>`}
       <div class="vq-choices">${it.order.map((ci, i) => choice(ci, q.c[ci], i, q.en ? "en" : "ja")).join("")}</div></div>`;
 }
 const wtPassageHTML = (d) => `<div class="wt-passage"><b>${esc(d.title)}</b><p>${esc(d.p).replace(/\n/g, "<br>")}</p></div>`;
-// 番号は10問ずつ。英語は枠の名前、数学は「1–10」で切りかえる
-const wtBlocks = () => { const out = []; for (let s = 0; s < wt.items.length; s += WT_BLOCK) { const x = wt.items.slice(s, s + WT_BLOCK).map((_, i) => s + i), sec = wt.items[s].sec;
-  out.push({ s, x, name: wt.subj === "en" && x.every(i => wt.items[i].sec === sec) ? wtSecName(sec) : `${s + 1}–${s + x.length}` }); } return out; };
+// 番号のまとまり。英語は枠ごと、数学は10問ずつ（「1–10」）
+const wtBlocks = () => { const out = [];
+  wt.items.forEach((it, i) => { const b = out.at(-1), same = b && (wt.subj === "en" ? wt.items[b.s].sec === it.sec : b.x.length < WT_BLOCK); if (same) b.x.push(i); else out.push({ s: i, x: [i] }); });
+  out.forEach(b => { b.name = wt.subj === "en" ? wtSecName(wt.items[b.s].sec) : `${b.s + 1}–${b.s + b.x.length}`; }); return out; };
+const wtBlockOf = (bs) => bs.find(b => b.x.includes(wt.idx));
 const wtNumHTML = (i) => { const f = wtAnswered(i), on = i === wt.idx; return `<button type="button" class="wt-num${f ? " fill" : ""}${on ? " on" : ""}" data-wt-go="${i}" aria-label="問${i + 1}${f ? " 解答ずみ" : ""}"${on ? ` aria-current="true"` : ""}>${i + 1}</button>`; };
-const wtSecsHTML = (bs, b) => bs.length < 2 ? "" : `<div class="wt-secs" role="group" aria-label="問題のまとまり">${bs.map(x => { const f = x.x.filter(wtAnswered).length;
+const wtSecsHTML = (bs, b) => bs.length < 2 ? "" : `<div class="wt-secs" style="grid-template-columns:repeat(${bs.length},minmax(0,1fr))" role="group" aria-label="問題のまとまり">${bs.map(x => { const f = x.x.filter(wtAnswered).length;
   return `<button type="button" class="wt-sec${x === b ? " on" : ""}" data-wt-go="${x.x.find(i => !wtAnswered(i)) ?? x.s}"${x === b ? ` aria-current="true"` : ""}><span>${x.name}</span><small>${f}/${x.x.length}</small></button>`; }).join("")}</div>`;
 function renderWeeklyView() {
   if (!wt) return;
-  const body = $("weekly-body"), n = wt.items.length, name = `毎週テスト${wt.subj ? " " + WT_NAME[wt.subj] : ""}`;
-  $("weekly-title").textContent = wtTrial ? `【お試し】${name}（記録されません）` : `${name} ${fmtMD(wt.week)}`;
+  const body = $("weekly-body"), n = wt.items.length, mock = wt.kind === "mock", name = `${mock ? "月一模試" : "毎週テスト"}${wt.subj ? " " + WT_NAME[wt.subj] : ""}`;
+  $("weekly-title").textContent = wtTrial ? `【お試し】${name}（記録されません）` : `${name} ${mock ? wtMonthName(wt.week) : fmtMD(wt.week)}`;
   if (wt.phase === "done") { $("weekly-progress").textContent = "結果"; body.innerHTML = wtResultHTML(wt); body.scrollTop = 0; return; }
   const bs = wtBlocks();
   if (wt.idx >= n) {
@@ -4488,7 +4645,7 @@ function renderWeeklyView() {
       <div class="pr-done-actions"><button type="button" class="primary big-action" data-wt-submit>提出して答え合わせ</button></div></div>`;
     body.scrollTop = 0; return;
   }
-  const it = wt.items[wt.idx], b = bs[Math.floor(wt.idx / WT_BLOCK)];
+  const it = wt.items[wt.idx], b = wtBlockOf(bs);
   mathMarks = it.k === "m" ? { ...(wt.ans[wt.idx] ?? {}) } : {};
   if (wtLast !== wt.idx) { mqCur = null; wtLast = wt.idx; }
   $("weekly-progress").textContent = `${it.k === "m" ? wtSecName(it.sec) : ""}　${wt.idx + 1} / ${n}問`.trim();
@@ -4498,7 +4655,7 @@ function renderWeeklyView() {
 }
 // 答えたら、番号とまとまりの数だけ描き直す（問題はそのまま）
 function wtMarkDone() {
-  const b = $("weekly-body"), bs = wtBlocks(), x = bs[Math.floor(wt.idx / WT_BLOCK)];
+  const b = $("weekly-body"), bs = wtBlocks(), x = wtBlockOf(bs);
   b.querySelector(".wt-num.on")?.classList.toggle("fill", wtAnswered(wt.idx));
   const s = b.querySelector(".wt-sec.on small"); if (s) s.textContent = `${x.x.filter(wtAnswered).length}/${x.x.length}`;
 }
@@ -4513,7 +4670,7 @@ $("weekly-body").addEventListener("click", (e) => {
   const sp = e.target.closest("[data-speak]");
   if (sp) return speak(sp.dataset.speak);
   if (e.target.closest("[data-wt-close]")) return wtClose();
-  if (e.target.closest("[data-wt-again]")) return wtStart(wt.subj, true);
+  if (e.target.closest("[data-wt-again]")) return wtStart(`${wt.kind === "mock" ? "mock-" : ""}${wt.subj}`, true);
   if (!wt || wt.phase === "done" || (role !== "student" && !wtTrial)) return;
   const go = e.target.closest("[data-wt-go]");
   if (go && !go.disabled) { wt.idx = Math.max(0, Math.min(wt.items.length, Number(go.dataset.wtGo))); renderWeeklyView(); wtSave(); return; }
@@ -4548,13 +4705,16 @@ function wtSubmit() {
   // 別の端末で先に提出していたら、そちらを正とする
   const other = !wtTrial && weekly.find(w => wtId(w) === wtId(wt) && w.phase === "done");
   if (other) { wt = structuredClone(other); return renderWeeklyView(); }
+  wtGrade();
+  renderWeeklyView();
+}
+function wtGrade() {
   wt.res = Object.fromEntries(wt.items.map((it, i) => [i, wtOk(it, wt.ans[i])]));
   const sum = (s) => { const x = wt.items.map((it, i) => [it, i]).filter(([it]) => wtSubj(it) === s); return { ok: x.filter(([, i]) => wt.res[i]).length, n: x.length }; };
   wt.score = { en: sum("en"), math: sum("math") };
   wt.point = Object.fromEntries(["en", "math"].map(s => [s, wtPoint(wt, s)]).filter(([, x]) => x));
   wt.phase = "done"; wt.finishedAt = Date.now();
   if (role === "student" && !wtTrial) { wtRecord(); wtSave(); }
-  renderWeeklyView();
 }
 // 毎日の学習の記録に入れる：まちがいは翌日にまた出す。正解は、復習の日が来ていたものだけ間をあける
 function wtRecord() {
@@ -4568,7 +4728,7 @@ function wtRecord() {
   };
   const blank = () => ({ box: 0, ok: 0, ng: 0 });
   wt.items.forEach((it, i) => {
-    if (!wtHas(it) || it.k === "p") return;   // 短い長文は、テストの結果そのものを記録として使う
+    if (!wtHas(it) || it.k === "p" || it.k === "l") return;   // 長文は、テストの結果そのものを記録として使う
     const ok = wt.res[i];
     if (it.k === "m") { withCourse(it.key, () => { math.items[it.id] = { ...mark(math.items[it.id] ?? blank(), ok), sig: mathProb(it).sig }; }); mKeys.add(it.key); return; }
     if (it.key === "vocab") {
@@ -4592,10 +4752,11 @@ function wtRecord() {
 
 /* 結果 */
 const WT_WHY = { miss: "前にまちがえた問題のアレンジ", weak: "苦手な単元", rev: "復習", new: "新しい問題" };
-const wtArea = (it) => !wtHas(it) ? "その他" : it.k === "m" ? `${wtSecName(it.sec) || MC[it.key].short} ${MC[it.key].FIELDS[MC[it.key].BY_ID[it.id].f]}` : it.k === "p" ? `長文 ${SHORT_BY[it.id].genre}` : it.key === "en-grammar" || it.key === "en-interp" ? `${SERIES_BY[it.key].short} ${EN_BY_ID[it.key][it.id].tag}` : SERIES_BY[it.key].short;
+const wtArea = (it) => !wtHas(it) ? "その他" : it.k === "m" ? `${wtSecName(it.sec) || MC[it.key].short} ${MC[it.key].FIELDS[wtType(it.key, it.id).f]}` : it.k === "p" ? `長文 ${SHORT_BY[it.id].genre}` : it.k === "l" ? `長文 ${EN_BY_ID[it.key][it.id].genre}` : it.key === "en-grammar" || it.key === "en-interp" ? `${SERIES_BY[it.key].short} ${EN_BY_ID[it.key][it.id].tag}` : SERIES_BY[it.key].short;
 const wtLabel = (it) => { if (!wtHas(it)) return "この問題は、今は表示できません";
-  if (it.k === "m") return MC[it.key].BY_ID[it.id].title;
+  if (it.k === "m") return wtType(it.key, it.id).title;
   if (it.k === "p") return SHORT_BY[it.id].title;
+  if (it.k === "l") return `${EN_BY_ID[it.key][it.id].title} 問${it.qi + 1}`;
   if (it.key === "vocab") return `${VOCAB_BY_ID[it.id][0]} ＝ ${VOCAB_BY_ID[it.id][2]}`;
   const d = EN_BY_ID[it.key][it.id];
   return it.key === "en-idiom" || it.key === "en-hard" ? `${d.tag} ＝ ${wtMeanOf(d)}` : it.key === "en-interp" ? d.c[0] : d.q.replace(/\(\s*\)/, d.c[0]); };
@@ -4605,16 +4766,13 @@ function wtSecs(w) {
   w.items.forEach((it, i) => { if (!it.sec) return; const b = (by[it.sec] ??= { ok: 0, n: 0 }); b.n++; if (w.res?.[i]) b.ok++; });
   return by;
 }
-/* スコア：難易度（1〜10。出た問題の平均）× 正答率 × 250/3。同じ6割でも、難易度3なら150、難易度10なら500になる。
-   問題の難易度は、種類とレベル（1 基本／2 標準／3 発展）で決める */
-const WT_DIFF = { w: [2, 4, 6], v: [3, 5, 7], "en-idiom": [3, 5, 7], "en-grammar": [3, 5, 8], "en-interp": [4, 6, 9], "en-short": [3, 6, 9], "en-hard": [6, 8, 10], "math-1a": [2, 5, 8], "math-2b": [3, 6, 9], "math-3c": [4, 7, 10], "math-adv": [8, 9, 10] };
-const wtDiff = (it) => { const lv = it.k === "m" ? MC[it.key].BY_ID[it.id].lv : it.k === "p" ? SHORT_BY[it.id].lv : it.key === "vocab" ? LEVEL_OF[it.id] : EN_BY_ID[it.key][it.id].lv; return WT_DIFF[it.key === "vocab" ? it.k : it.key][(lv || 1) - 1]; };
+/* スコア：難易度（1〜10。出た問題の平均）× 正答率 × 250/3。同じ6割でも、難易度3なら150、難易度10なら500になる */
 // 提出したときに残した値を使う（あとで問題データを直しても変わらない）。残っていない回は問題から計算し、できなければ null
 function wtPoint(w, s) {
   if (w.point?.[s]) return w.point[s];
   const x = w.score?.[s], its = w.items.filter(it => wtSubj(it) === s);
-  if (!x?.n || !its.every(wtHas)) return null;
-  const lv = Math.round(its.reduce((a, it) => a + wtDiff(it), 0) / its.length * 10) / 10;
+  if (!x?.n || !its.every(it => it.d || wtHas(it))) return null;
+  const lv = Math.round(wtMean(its.map(wtDiff)) * 10) / 10;
   return { lv, pt: Math.round(lv * x.ok / x.n * 250 / 3) };
 }
 const wtPct = (x) => Math.round(x.ok / x.n * 100);
@@ -4622,59 +4780,54 @@ const wtBarLi = (name, b) => `<li class="${b.ok / b.n < .6 ? "low" : ""}"><span 
 // 次の回の難易度がどう変わるか
 function wtNextHTML(w) {
   if (!w.aim || wtTrial) return "";
-  const x = Object.keys(w.aim).map(s => [s, wtClampL(w.aim[s] + wtStep(w, s)) - w.aim[s]]), names = (f) => x.filter(([, d]) => f(d)).map(([s]) => wtSecName(s)).join("、");
+  const x = Object.keys(w.aim).map(s => [s, wtClamp(w.aim[s] + wtStep(w, s), w.rng?.[s]) - w.aim[s]]), names = (f) => x.filter(([, d]) => f(d)).map(([s]) => wtSecName(s)).join("、");
   const up = names(d => d > 0), down = names(d => d < 0);
   return `<div class="wt-next"><b>次の回の難しさ</b>${up ? `<span>上げる：${up}</span>` : ""}${down ? `<span>下げる：${down}</span>` : ""}${up || down ? "" : "<span>今回と同じ</span>"}</div>`;
 }
 function wtResultHTML(w) {
   const { en, math: ma } = w.score, tot = en.ok + ma.ok, all = en.n + ma.n, secs = Object.entries(wtSecs(w));
-  const prev = !wtTrial && w.subj && weekly.filter(x => x.phase === "done" && x.subj === w.subj && x.week < w.week).sort((a, b) => b.week.localeCompare(a.week))[0];
+  const prev = !wtTrial && w.subj && weekly.filter(x => x.phase === "done" && x.subj === w.subj && wtKindOf(x) === wtKindOf(w) && x.week < w.week).sort((a, b) => b.week.localeCompare(a.week))[0];
   const by = {};
   w.items.forEach((it, i) => { const b = (by[wtArea(it)] ??= { ok: 0, n: 0 }); b.n++; if (w.res[i]) b.ok++; });
   const areas = Object.entries(by).filter(([, b]) => b.ok < b.n).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n || b[1].n - a[1].n).slice(0, 8);
   const xs = w.items.map((it, i) => [it, i]), miss = xs.filter(([it]) => it.why === "miss"), fixed = miss.filter(([, i]) => w.res[i]).length;
-  const row = ([it, i]) => `<details class="wt-q ${w.res[i] ? "ok" : "ng"}" data-wt-q="${i}"><summary>${w.res[i] ? ICON_CIRCLE : ICON_CROSS}<span class="wt-q-no">${i + 1}</span><span class="wt-q-t">${esc(wtLabel(it))}<small>${esc(wtArea(it))}・${WT_WHY[it.why] ?? ""}${w.ans[i] == null ? "・未回答" : ""}</small></span></summary><div class="wt-q-b"></div></details>`;
+  const row = ([it, i]) => `<details class="wt-q ${w.res[i] ? "ok" : "ng"}" data-wt-q="${i}"><summary>${w.res[i] ? ICON_CIRCLE : ICON_CROSS}<span class="wt-q-no">${i + 1}</span><span class="wt-q-t">${esc(wtLabel(it))}<small>${esc(wtArea(it))}・難易度${wtDiff(it)}・${WT_WHY[it.why] ?? ""}${w.ans[i] == null ? "・未回答" : ""}</small></span></summary><div class="wt-q-b"></div></details>`;
   const ng = xs.filter(([, i]) => !w.res[i]), good = xs.filter(([, i]) => w.res[i]);
   return `<div class="wt-res">
     ${["en", "math"].filter(s => w.score[s].n).map(s => { const x = w.score[s], q = wtPoint(w, s), pq = prev ? wtPoint(prev, s) : null, d = q && pq ? q.pt - pq.pt : null;
       return `<div class="wt-score"><p><small>${w.subj ? "" : WT_NAME[s]}スコア</small>${q ? q.pt : "—"}</p>
-      <div>${q ? `<span>難易度 <b>${q.lv.toFixed(1)}</b></span>` : ""}<span>正解 <b>${x.ok}</b> / ${x.n}（${wtPct(x)}%）</span>${d == null ? "" : `<span>前回 ${pq.pt} から <b>${d > 0 ? `＋${d}` : d < 0 ? `−${-d}` : "±0"}</b></span>`}</div></div>`; }).join("")}
-    <p class="mock-note">スコアは「難易度×正答率」で決まります。同じ正答率でも、問題が難しいほど高くなります。</p>
+      <div>${q ? wtLvChip(q.lv) : ""}<span>正解 <b>${x.ok}</b> / ${x.n}（${wtPct(x)}%）</span>${d == null ? "" : `<span>前回 ${pq.pt} から <b>${d > 0 ? `＋${d}` : d < 0 ? `−${-d}` : "±0"}</b></span>`}</div></div>`; }).join("")}
+    ${w.minutes ? `<p class="mock-note">解答時間 ${Math.min(w.minutes, Math.max(1, Math.round((w.finishedAt - w.startedAt) / 60000)))}分（制限 ${w.minutes}分）</p>` : ""}
+    <p class="mock-note">スコア＝難易度×正答率</p>
     ${miss.length ? `<p class="wt-fixed">前にまちがえた${miss.length}問のうち、<b>${fixed}問</b>が解けるようになりました。</p>` : ""}
     ${secs.length ? `<p class="wk-sub">${w.subj === "math" ? "科目" : "ジャンル"}ごとの正解</p><ul class="mw-list wt-areas">${secs.map(([s, b]) => wtBarLi(wtSecName(s), b)).join("")}</ul>` : ""}
     ${wtNextHTML(w)}
     ${areas.length ? `<p class="wk-sub">まちがいのあった単元（正解の割合が低い順）</p><ul class="mw-list wt-areas">${areas.map(([a, b]) => wtBarLi(a, b)).join("")}</ul>` : ""}
-    <p class="mock-note">問題を押すと、答えと解説が開きます。${role === "student" && ng.length ? "まちがえた問題は、明日からの毎日の学習にも出ます。" : ""}</p>
-    ${ng.length ? `<p class="wk-sub">まちがえた問題（${ng.length}問）</p>${ng.map(row).join("")}` : ""}
+    ${ng.length ? `<p class="wk-sub">まちがえた問題（${ng.length}問）<small>押すと解説が開きます</small></p>${ng.map(row).join("")}` : ""}
     ${good.length ? `<details class="wt-good"><summary>正解した問題（${good.length}問）</summary>${good.map(row).join("")}</details>` : ""}
     <div class="pr-done-actions">${wtTrial ? `<button type="button" class="primary" data-wt-again>もう一度（問題を選び直す）</button>` : ""}<button type="button" class="outline" data-wt-close>閉じる</button></div></div>`;
 }
 // 解説は開いたときに作る（毎日の学習と同じ解説の画面を使う）
 function wtExplainHTML(it, a, ok) {
   if (!wtHas(it)) return "";
-  if (it.k === "m") return withCourse(it.key, () => { const p = mathProb(it); return mathAnswerHTML(p, { marks: a ?? {}, ok, ...(a == null ? { pass: true } : {}) }); });
+  if (it.k === "m") return withCourse(it.key, () => { const p = mathProb(it); return mathAnswerHTML(p, { marks: a ?? {}, ok, ...(a == null ? { pass: true } : {}) }, true); });
   if (it.k === "v") return vocabAnswerHTML(VOCAB_BY_ID[it.id], { ok, pick: a ?? "未回答", fmt: it.fmt }, it.list);
-  const head = (pick, no, right) => `<div class="vx-result ${ok ? "ok" : "ng"}">${ok ? ICON_CIRCLE : ICON_CROSS}<span>${ok ? "正解！" : "不正解"}</span>${ok ? "" : `<small>あなたの答え <s>${esc(pick ?? "未回答")}</s>　→　正解は <b>${no} ${esc(right)}</b></small>`}</div>`;
-  const back = (list, r) => `<section class="vx-sec plain"><div class="vx-h"><span>選択肢をふり返る</span></div><ul class="vx-choices">${list.map((x, i) => { const c = x.t === r ? "ok" : x.t === a ? "ng" : ""; return `<li class="${c}"><span class="cnum">${i + 1}</span><b>${esc(x.t)}</b><span class="vx-cj">${esc(x.ja)}</span>${c === "ok" ? ICON_CHECK : c === "ng" ? ICON_CROSS : ""}</li>`; }).join("")}</ul></section>`;
+  const at = (list, t) => list.findIndex(c => c.t === t), label = a == null ? "未回答" : undefined;
   if (it.k === "w") {
-    const v = VOCAB_BY_ID[it.id], show = (t) => { const x = it.list.find(c => c.t === t); return x && (it.dir === "ej" ? x.ja : x.t); };
-    return `<div class="vq vx-page${it.dir === "ej" ? " wt-ja" : ""}">${head(show(a), it.list.findIndex(c => c.t === v[0]) + 1, show(v[0]))}
-      <div class="vx-card sr-word"><p class="vx-w">${esc(v[0])}</p><p class="vx-wj">${esc(v[2])}</p><div class="vx-card-foot"><span class="vx-pos">${esc(POS_NAME[v[1]] ?? v[1])}</span>${speakBtn(v[0], "発音")}</div></div>
-      <section class="vx-sec"><div class="vx-h"><span>例文</span>${speakBtn(v[3], "例文を聞く")}</div><p class="vq-ex">${markForm(v[3], formOf(it.id), (b) => `<mark>${b}</mark>`)}</p><p class="vq-exj">${esc(v[4])}</p></section>
-      ${back(it.list, v[0])}</div>`;
+    const v = wtWord(it), d = it.key === "vocab" ? VOCAB_BY_ID[it.id] : null, q = d ? null : srQ(it.key, it.id);
+    return `<div class="vq ex">${exMark(ok, label)}
+      ${exWord(v.w, v.pos ? `${v.ja}（${v.pos}）` : v.ja, "", speakBtn(v.w, "発音"))}
+      ${d ? exSec("例文", exLine(markForm(d[3], formOf(it.id), (b) => `<mark>${b}</mark>`), d[4]), speakBtn(d[3], "聞く")) : exSec("例文", exLine(q.full, q.ja))}
+      ${exChoices(it.list, at(it.list, v.w), at(it.list, a))}
+      ${d ? "" : exSec("解説", exText(q.exp))}</div>`;
   }
-  const none = (q) => a == null ? { ...q, c: Object.assign([...q.c], { [-1]: "未回答" }) } : q;
-  if (it.k === "p") { const q = wtShortQ(it);
-    return `${srAnswerHTML("en-short", it.id, none(q), { ok, pick: a ?? -1 }, it.order)}<div class="vq"><details class="sr-passage"><summary><b>全訳</b><span>開く</span></summary><div class="sr-p-body ja"><p>${esc(q.passage.ja).replace(/\n/g, "<br>")}</p></div></details></div>`; }
-  const q = srQ(it.key, it.id);
+  if (it.k === "p") return srAnswerHTML("en-short", it.id, wtShortQ(it), { ok, pick: a ?? -1 }, it.order);
+  const q = wtSrQ(it);
   if (it.k === "r") {
-    const r = wtRight(it), ja = (t) => { const d = EN_DATA[it.key].find(x => x.tag === t); return d ? wtMeanOf(d) : ""; };
-    return `<div class="vq vx-page">${head(a, it.list.indexOf(r) + 1, r)}
-      <section class="vx-sec"><div class="vx-h"><span>例文</span></div><p class="vq-ex">${q.full}</p>${q.ja ? `<p class="vq-exj">${esc(q.ja)}</p>` : ""}</section>
-      <section class="vx-sec tip"><div class="vx-h"><span>解説</span></div><p class="sr-exp">${esc(q.exp)}</p></section>
-      ${back(it.list.map(t => ({ t, ja: ja(t) })), r)}</div>`;
+    const list = it.list.map(t => { const d = EN_DATA[it.key].find(x => x.tag === t); return { t, ja: d ? wtMeanOf(d) : "" }; }), r = wtRight(it);
+    return `<div class="vq ex">${exMark(ok, label)}${exWord(r, list[at(list, r)]?.ja ?? "")}${exSec("例文", exLine(q.full, q.ja))}${exChoices(list, at(list, r), at(list, a))}${exSec("解説", exText(q.exp))}</div>`;
   }
-  return srAnswerHTML(it.key, it.id, none(q), { ok, pick: a ?? -1 }, it.order);
+  return srAnswerHTML(it.key, it.k === "l" ? `${it.id}:${it.qi}` : it.id, q, { ok, pick: a ?? -1 }, it.order);
 }
 $("weekly-body").addEventListener("toggle", (e) => {
   const d = e.target.closest?.("[data-wt-q]"); if (!d?.open || !wt) return;
@@ -4684,27 +4837,51 @@ $("weekly-body").addEventListener("toggle", (e) => {
 
 /* カード：やることタブ（受ける・先生は数学の範囲を選ぶ）と、成績タブ（推移とこれまでの結果） */
 const wtScoreOf = (w, s) => { const x = w?.phase === "done" ? w.score[s] : null; return x?.n ? x : null; };
+// 先生が数学の単元を選ぶところ（毎週テスト・月一模試で共通）
+function wtRangeHTML(kind) {
+  const on = new Set(wtUnits(kind).map(u => u.id)), mock = kind === "mock", own = !mock || Array.isArray(curStudent()?.mockUnits), started = wtFind(mock ? wtMockWeek() : wtWeek(), "math", kind);
+  return `<details class="wt-range" data-wt-range="${kind}"${wtRangeOpen[kind] ? " open" : ""}><summary><b>数学の出題範囲</b><span>${on.size ? `${on.size}単元${own ? "" : "（毎週テストと同じ）"}` : "なし"}</span></summary>
+    ${WT_SUB.map(([sub, name]) => { const us = WT_UNITS.filter(u => u.sub === sub), all = us.every(u => on.has(u.id));
+      return `<div class="wt-sub"><div class="wt-sub-h"><b>${name}</b><button type="button" class="small outline" data-wt-suball="${kind}|${sub}">${all ? "すべて外す" : "すべて選ぶ"}</button></div>
+        <div class="wt-units">${us.map(u => { const x = on.has(u.id); return `<button type="button" class="su-chip${x ? " on" : ""}" data-wt-unit="${kind}|${u.id}" aria-pressed="${x}">${x ? ICON_CHECK : ""}${wtUnitName(u)}</button>`; }).join("")}</div></div>`; }).join("")}
+    ${mock && own ? `<button type="button" class="small outline" data-wt-same>毎週テストと同じ範囲に戻す</button>` : ""}
+    <p class="mock-note">${on.size ? `選んだ単元から同じくらいずつ、合わせて${mock ? MOCK_SET.math.n : WT_N}問出ます。` : "1つも選んでいないので、数学は出ません。"}${started ? `${mock ? "今回" : "今週"}の数学はもう始まっているので、変更は次の回からです。` : ""}</p></details>`;
+}
+const wtStateText = (w, s) => { const sc = wtScoreOf(w, s); return sc ? `${wtPoint(w, s) ? `スコア ${wtPoint(w, s).pt}・` : ""}${sc.ok}/${sc.n} 正解` : ""; };
 function renderWeekly() {
-  // 生徒と保護者には宿題と同じ並びで出すので、カードは先生だけ（お試し・数学の範囲）
+  // 毎週テストは、生徒と保護者には宿題と同じ並びで出すので、カードは先生だけ（お試し・数学の範囲）
   const card = $("weekly-card");
   card.hidden = !currentSid || role !== "tutor";
   if (!card.hidden) {
-    const week = wtWeek(), subs = wtMathSubs();
+    const week = wtWeek();
     card.innerHTML = `<div class="wt-head"><p class="vc-kicker">毎週テスト</p><span>${wtBegun() ? `しめきり ${fmtMD(wtDue(week))}（日）` : `${fmtMD(WT_START)}（土）から始まります`}</span></div>
-      ${wtSubjs().map(s => { const cur = wtFind(week, s), sc = wtScoreOf(cur, s);
-        return `<div class="wt-line"><b>${WT_NAME[s]}<small>${WT_N}問</small></b><span>${sc ? `${wtPoint(cur, s) ? `スコア ${wtPoint(cur, s).pt}・` : ""}${sc.ok}/${sc.n} 正解` : cur ? `${Object.keys(cur.ans ?? {}).length}問まで解答` : wtBegun() ? "まだ始めていません" : ""}</span>${sc ? `<button type="button" class="small outline" data-wt-view="${wtId(cur)}">結果</button>` : ""}<button type="button" class="small outline" data-wt-trial="${s}">お試し</button></div>`; }).join("")}
-      <div class="wt-range"><p>数学で出題する科目</p><div class="su-chips">${WT_SUB.map(([k, name]) => { const on = subs.includes(k); return `<button type="button" class="su-chip${on ? " on" : ""}" data-wt-sub="${k}" aria-pressed="${on}">${on ? ICON_CHECK : ""}${name}</button>`; }).join("")}</div>
-        <p class="mock-note">${subs.length ? `選んだ科目のすべての分野から、合わせて${WT_N}問出ます。` : "1つも選んでいないので、数学は出ません。"}${wtFind(week, "math") ? "今週の数学はもう始まっているので、変更は来週からです。" : ""}</p></div>`;
+      ${wtSubjs().map(s => { const cur = wtFind(week, s), done = wtStateText(cur, s);
+        return `<div class="wt-line"><b>${WT_NAME[s]}<small>${WT_N}問</small></b><span>${done || (cur ? `${Object.keys(cur.ans ?? {}).length}問まで解答` : wtBegun() ? "まだ始めていません" : "")}</span>${done ? `<button type="button" class="small outline" data-wt-view="${wtId(cur)}">結果</button>` : ""}<button type="button" class="small outline" data-wt-trial="${s}">お試し</button></div>`; }).join("")}
+      ${wtRangeHTML("week")}`;
   }
+  renderMonthly();
   renderWeeklyHist();
+}
+// 月一模試のカード（模試タブ）。期間の前は、次の期間と範囲を知らせる
+function renderMonthly() {
+  const card = $("monthly-card"), subjs = currentSid ? wtSubjs("mock") : [], tutor = role === "tutor";
+  card.hidden = !currentSid || (!tutor && !subjs.length);
+  if (card.hidden) { card.innerHTML = ""; return; }
+  const week = wtMockWeek(), open = week === wtWeek(), range = wtRangeText("mock");
+  card.innerHTML = `<div class="wt-head"><p class="vc-kicker">月一模試 ${wtMonthName(week)}</p><span>${wtMockSpan(week)}</span></div>
+    ${subjs.map(s => { const cur = wtFind(week, s, "mock"), done = wtStateText(cur, s), over = cur && !done && wtLeft(cur) <= 0;
+      return `<div class="wt-line"><b>${WT_NAME[s]}<small>${MOCK_SET[s].n}問・${MOCK_SET[s].min}分</small></b><span>${done || (over ? "時間切れ（採点待ち）" : cur ? "受験中" : !open ? "期間前" : tutor ? "まだ受けていません" : "")}</span>${done ? `<button type="button" class="small outline" data-wt-view="${wtId(cur)}">結果</button>` : role === "student" && open ? `<button type="button" class="small primary" data-wt-start="mock-${s}">${cur ? "続きから" : "はじめる"}</button>` : ""}${tutor ? `<button type="button" class="small outline" data-wt-trial="mock-${s}">お試し</button>` : ""}</div>`; }).join("")}
+    ${tutor ? wtRangeHTML("mock") : `${range ? `<p class="mock-note"><b>数学の範囲</b>　${esc(range)}</p>` : ""}<p class="mock-note">期間中に、英語と数学を1回ずつ受けます。始めると時間は止まりません。</p>`}`;
 }
 // 推移：回ごとの正解率（英語・数学）→ ジャンル・科目ごとの推移 → 回ごとの結果
 function renderWeeklyHist() {
-  const hist = $("weekly-hist"), done = weekly.filter(w => w.phase === "done");
-  hist.hidden = !currentSid || !done.length;
+  const hist = $("weekly-hist"), fin = weekly.filter(w => w.phase === "done"), kinds = ["week", "mock"].filter(k => fin.some(w => wtKindOf(w) === k));
+  hist.hidden = !currentSid || !fin.length;
   if (hist.hidden) return;
+  if (!kinds.includes(wtKind)) wtKind = kinds[0];
+  const mock = wtKind === "mock", kn = mock ? "月一模試" : "毎週テスト", done = fin.filter(w => wtKindOf(w) === wtKind), nm = mock ? wtMonthName : fmtMD;
   // スコアを残していない回があれば、問題データを読んで計算してから描き直す（1回だけ）
-  if (!wtTried && done.some(w => ["en", "math"].some(s => w.score[s].n && !wtPoint(w, s)))) { wtTried = true; Promise.all([loadEn(), loadShort()]).then(renderWeeklyHist); }
+  if (!wtTried && done.some(w => ["en", "math"].some(s => w.score[s].n && !wtPoint(w, s)))) { wtTried = true; Promise.all([loadHbEn(), loadShort(), loadHbMath()]).then(renderWeeklyHist); }
   const open = [...hist.querySelectorAll("details[open]")].map(d => d.dataset.wtFold);
   const weeks = [...new Set(done.map(w => w.week))].sort().slice(-12), at = (wk, s) => { const w = done.filter(x => x.week === wk && wtScoreOf(x, s)); return w.find(x => x.subj) ?? w[0]; };
   if (!weeks.includes(wtSel)) wtSel = weeks.at(-1);
@@ -4714,57 +4891,66 @@ function renderWeeklyHist() {
   const W = 340, H = 190, L = 32, R = 14, T = 10, B = 26, n = weeks.length;
   const X = (i) => n === 1 ? (L + W - R) / 2 : L + 10 + (W - R - L - 20) * i / (n - 1), vOf = (w, s) => wtMode === "pt" ? wtPoint(w, s)?.pt : wtPct(w.score[s]),
     top = wtMode === "pt" ? Math.max(200, Math.ceil(Math.max(0, ...weeks.flatMap(k => subjs.map(s => at(k, s) ? vOf(at(k, s), s) ?? 0 : 0))) / 100) * 100) : 100, Y = (p) => H - B - (H - B - T) * p / top, slot = n === 1 ? W - L - R : (W - R - L - 20) / (n - 1), step = Math.ceil(n / 6);
-  const chart = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="毎週テストの${wtMode === "pt" ? "スコア" : "正解率"}の推移">
+  const chart = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${kn}の${wtMode === "pt" ? "スコア" : "正解率"}の推移">
     ${[0, top / 2, top].map(p => `<line x1="${L}" y1="${Y(p)}" x2="${W - R}" y2="${Y(p)}" style="stroke:var(--line)"/><text x="${L - 5}" y="${Y(p) + 4}" font-size="12" text-anchor="end" style="fill:var(--muted)">${p}</text>`).join("")}
     <line x1="${X(weeks.indexOf(wtSel))}" y1="${T}" x2="${X(weeks.indexOf(wtSel))}" y2="${H - B}" style="stroke:var(--muted)"/>
-    ${weeks.map((k, i) => (n - 1 - i) % step ? "" : `<text x="${X(i)}" y="${H - 7}" font-size="12" text-anchor="middle" style="fill:var(--muted)">${fmtMD(k)}</text>`).join("")}
+    ${weeks.map((k, i) => (n - 1 - i) % step ? "" : `<text x="${X(i)}" y="${H - 7}" font-size="12" text-anchor="middle" style="fill:var(--muted)">${nm(k)}</text>`).join("")}
     ${subjs.map(s => { const ps = weeks.map((k, i) => [at(k, s), i]).filter(([w]) => w && vOf(w, s) != null).map(([w, i]) => [X(i), Y(vOf(w, s))]);
       return `<polyline fill="none" stroke="${col[s]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${ps.map(p => p.join(",")).join(" ")}"/>${ps.map(([x, y]) => dot(s, x, y, 4.5)).join("")}`; }).join("")}
     ${weeks.map((k, i) => `<rect class="wt-hit" x="${X(i) - slot / 2}" y="0" width="${slot}" height="${H}" fill="transparent" data-wt-wk="${k}"/>`).join("")}</svg>`;
   const key = (s) => `<svg viewBox="0 0 12 12" class="wt-key" aria-hidden="true">${dot(s, 6, 6, 4.5)}</svg>`;
   const val = (s) => { const w = at(wtSel, s), q = w && wtPoint(w, s); return `<span>${key(s)}${WT_NAME[s]} ${w ? (wtMode === "pt" ? `<b>${q ? q.pt : "—"}</b><small>${q ? `難易度${q.lv.toFixed(1)}・` : ""}${wtPct(w.score[s])}%</small>` : `<b>${wtPct(w.score[s])}%</b><small>${w.score[s].ok}/${w.score[s].n}</small>`) : "受けていません"}</span>`; };
   // ジャンル・科目ごと：小さな折れ線、いちばん新しい回の正解率、その前の回との差
-  const part = (s) => { const rows = (s === "en" ? WT_SEC : WT_SUB).map(([id, name]) => {
+  const part = (s) => { const rows = (s === "math" ? WT_SUB : mock ? WT_MSEC : WT_SEC).map(([id, name]) => {
       const v = weeks.map((k, i) => [i, at(k, s)]).map(([i, w]) => [i, w && wtSecs(w)[id]]).filter(([, b]) => b);
       if (!v.length) return "";
       const x = (i) => n === 1 ? 45 : 5 + 80 * i / (n - 1), y = (b) => 23 - 18 * b.ok / b.n, last = v.at(-1), pre = v.at(-2), d = pre ? wtPct(last[1]) - wtPct(pre[1]) : null;
       return `<li><span class="wt-p-n">${name}</span><svg viewBox="0 0 90 28" class="wt-spark" aria-hidden="true"><line x1="0" y1="23" x2="90" y2="23" style="stroke:var(--line)"/><polyline fill="none" stroke="${col[s]}" stroke-width="2" stroke-linejoin="round" points="${v.map(([i, b]) => `${x(i)},${y(b)}`).join(" ")}"/>${dot(s, x(last[0]), y(last[1]), 3.5)}</svg><b>${wtPct(last[1])}%</b><small>${d == null ? "" : d > 0 ? `＋${d}` : d < 0 ? `−${-d}` : "±0"}</small></li>`; }).join("");
     return rows ? `<p class="wk-sub">${WT_NAME[s]}の${s === "en" ? "ジャンル" : "科目"}ごとの正解率<small>（右は前の回との差）</small></p><ul class="wt-parts">${rows}</ul>` : ""; };
-  const cell = (k, s) => { const w = at(k, s); return `<td>${w ? `<button type="button" class="small outline" data-wt-view="${esc(wtId(w))}" aria-label="${fmtMD(k)} ${WT_NAME[s]}の結果を見る">${wtPoint(w, s)?.pt ?? "—"}<small>${w.score[s].ok}/${w.score[s].n}</small></button>` : "—"}</td>`; };
-  hist.innerHTML = `<h3>毎週テストの推移</h3>
+  const cell = (k, s) => { const w = at(k, s); return `<td>${w ? `<button type="button" class="small outline" data-wt-view="${esc(wtId(w))}" aria-label="${nm(k)} ${WT_NAME[s]}の結果を見る">${wtPoint(w, s)?.pt ?? "—"}<small>${w.score[s].ok}/${w.score[s].n}</small></button>` : "—"}</td>`; };
+  hist.innerHTML = `<h3>${kinds.length > 1 ? "テストの推移" : `${kn}の推移`}</h3>
+    ${kinds.length > 1 ? `<div class="wt-mode" role="group" aria-label="テストの種類">${[["week", "毎週テスト"], ["mock", "月一模試"]].map(([k, l]) => `<button type="button" class="hw-chip${wtKind === k ? " active" : ""}" data-wt-kind="${k}" aria-pressed="${wtKind === k}">${l}</button>`).join("")}</div>` : ""}
     <div class="wt-mode" role="group" aria-label="グラフに出すもの">${[["pt", "スコア"], ["pct", "正解率"]].map(([k, l]) => `<button type="button" class="hw-chip${wtMode === k ? " active" : ""}" data-wt-mode="${k}" aria-pressed="${wtMode === k}">${l}</button>`).join("")}</div>
-    <p class="wt-sel"><b>${fmtMD(wtSel)}</b>${subjs.map(val).join("")}</p>
+    <p class="wt-sel"><b>${nm(wtSel)}</b>${subjs.map(val).join("")}</p>
     <div class="wt-chart">${chart}</div>
     ${n === 1 ? `<p class="mock-note">2回目からは、線でつながって推移が見えます。</p>` : ""}
     ${subjs.map(part).join("")}
     <details class="wt-good" data-wt-fold="all"${open.includes("all") ? " open" : ""}><summary>回ごとの結果と解説</summary>
-      <table class="wt-table"><thead><tr><th>回</th>${subjs.map(s => `<th>${WT_NAME[s]}</th>`).join("")}</tr></thead><tbody>${[...new Set(done.map(w => w.week))].sort().reverse().map(k => `<tr><th>${fmtMD(k)}</th>${subjs.map(s => cell(k, s)).join("")}</tr>`).join("")}</tbody></table></details>`;
+      <table class="wt-table"><thead><tr><th>回</th>${subjs.map(s => `<th>${WT_NAME[s]}</th>`).join("")}</tr></thead><tbody>${[...new Set(done.map(w => w.week))].sort().reverse().map(k => `<tr><th>${nm(k)}</th>${subjs.map(s => cell(k, s)).join("")}</tr>`).join("")}</tbody></table></details>`;
 }
 ["click", "pointerover"].forEach(ev => $("weekly-hist").addEventListener(ev, (e) => {
   const k = e.target.dataset?.wtWk; if (k && k !== wtSel) { wtSel = k; renderWeeklyHist(); }
 }));
-[$("weekly-card"), $("weekly-hist")].forEach(el => el.addEventListener("click", async (e) => {
+[$("weekly-card"), $("monthly-card"), $("weekly-hist")].forEach(el => el.addEventListener("click", async (e) => {
   const md = e.target.closest("[data-wt-mode]"); if (md) { wtMode = md.dataset.wtMode; return renderWeeklyHist(); }
+  const kd = e.target.closest("[data-wt-kind]"); if (kd) { wtKind = kd.dataset.wtKind; return renderWeeklyHist(); }
+  const go = e.target.closest("[data-wt-start]"); if (go) return wtStart(go.dataset.wtStart);
   const tr = e.target.closest("[data-wt-trial]"); if (tr) return wtStart(tr.dataset.wtTrial, true);
   const v = e.target.closest("[data-wt-view]"); if (v) return wtView(v.dataset.wtView);
-  const sb = e.target.closest("[data-wt-sub]");
-  if (!sb || role !== "tutor" || !currentSid) return;
-  const k = sb.dataset.wtSub, cur = wtMathSubs(), next = WT_SUB.map(x => x[0]).filter(x => x === k ? !cur.includes(x) : cur.includes(x));
-  sb.disabled = true;
-  try { await updateDoc(doc(db, "students", currentSid), { weeklyMath: next }); }
-  catch { alert("保存できませんでした。通信を確かめてください。"); sb.disabled = false; }
+  const b = e.target.closest("[data-wt-unit], [data-wt-suball], [data-wt-same]");
+  if (!b || role !== "tutor" || !currentSid) return;
+  let set = { mockUnits: null };   // null＝毎週テストと同じ
+  if (!("wtSame" in b.dataset)) {
+    const [kind, id] = (b.dataset.wtUnit ?? b.dataset.wtSuball).split("|"), on = new Set(wtUnits(kind).map(u => u.id));
+    const ids = b.dataset.wtUnit ? [id] : WT_UNITS.filter(u => u.sub === id).map(u => u.id), add = !ids.every(x => on.has(x));
+    ids.forEach(x => add ? on.add(x) : on.delete(x));
+    set = { [kind === "mock" ? "mockUnits" : "weeklyUnits"]: WT_UNITS.map(u => u.id).filter(x => on.has(x)) };
+  }
+  b.disabled = true;
+  try { await updateDoc(doc(db, "students", currentSid), set); }
+  catch { alert("保存できませんでした。通信を確かめてください。"); b.disabled = false; }
 }));
+[$("weekly-card"), $("monthly-card")].forEach(el => el.addEventListener("toggle", (e) => { const k = e.target.dataset?.wtRange; if (k && e.target.isConnected) wtRangeOpen[k] = e.target.open; }, true));
 // 解いている途中で画面を離れても、最後の答えが残るように
 document.addEventListener("visibilitychange", () => { if (document.hidden && wt?.phase === "main") wtSave(); });
 // 宿題と同じ行（英語・数学で1行ずつ。先生・保護者には受けたかどうかだけ）
 function wtTodo() {
-  if (!wtBegun()) return [];
-  const week = wtWeek(), due = wtDue(week);
-  return wtSubjs().map(s => {
-    const cur = wtFind(week, s), done = cur?.phase === "done", sc = wtScoreOf(cur, s), got = cur && !done ? Object.keys(cur.ans ?? {}).length : 0;
-    return { done, due, group: s === "en" ? "english" : "math", mark: done ? "ok" : "", chip: subjectChip(s === "en" ? "english" : "math"), title: "毎週テスト", sub: done ? (sc ? `${wtPoint(cur, s) ? `スコア ${wtPoint(cur, s).pt}・` : ""}${sc.ok}/${sc.n} 正解` : "受けました") : `${hwRelDue({ dueDate: due })}・${WT_N}問${cur ? `中${got}問 解答ずみ` : ""}`,
-      side: done ? `<button type="button" class="small outline" data-wt-view="${wtId(cur)}">結果</button>` : role === "student" ? `<button type="button" class="small primary" data-wt-start="${s}">${cur ? "続きから" : "はじめる"}</button>` : "" };
-  });
+  const week = wtWeek(), due = wtDue(week), row = (kind, s) => {
+    const mock = kind === "mock", cur = wtFind(week, s, kind), done = cur?.phase === "done", got = cur && !done ? Object.keys(cur.ans ?? {}).length : 0, size = mock ? `${MOCK_SET[s].n}問・${MOCK_SET[s].min}分` : `${WT_N}問`;
+    return { done, due, mock, running: mock && cur && !done, group: s === "en" ? "english" : "math", mark: done ? "ok" : "", chip: subjectChip(s === "en" ? "english" : "math"), title: mock ? "月一模試" : "毎週テスト", sub: done ? wtStateText(cur, s) || "受けました" : `${hwRelDue({ dueDate: due })}・${size}${cur ? `中${got}問 解答ずみ` : ""}`,
+      side: done ? `<button type="button" class="small outline" data-wt-view="${wtId(cur)}">結果</button>` : role === "student" ? `<button type="button" class="small primary" data-wt-start="${mock ? "mock-" : ""}${s}">${cur ? "続きから" : "はじめる"}</button>` : "" };
+  };
+  return [...(wtBegun() ? wtSubjs().map(s => row("week", s)) : []), ...(wtMockMonth(week) ? wtSubjs("mock").map(s => row("mock", s)) : [])];
 }
 
 /* ---------- 成績（外部の模試・テスト） ---------- */
