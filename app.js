@@ -185,6 +185,7 @@ function start(r, code) {
   updateNotifBar();
   registerPushToken().catch(() => {});
   scrollTodayIntoView("calendar");
+  if (role === "student") document.querySelector('.tabs [data-tab="homework"]').click();
 }
 $("pass-ok").addEventListener("click", async () => {
   await bootReady;
@@ -241,30 +242,38 @@ function updateDailyRail() {
     if (tag && tag.textContent !== txt) tag.textContent = txt;
   });
   cards.forEach(c => c.classList.toggle("is-hw", !!c.querySelector(".vc-hw")));
-  const done = cards.filter(c => c.classList.contains("is-done")).length;
-  $("daily-status").textContent = cards.length > 1 ? (done === cards.length ? `今日の${cards.length}つ 全部完了` : `のこり ${cards.length - done}つ`) : "";
+  renderDailyRows(cards);
   rail.classList.toggle("single", cards.length <= 1);
   updateDailyDots();
 }
+// 毎日の学習の一覧：名前・進み具合・はじめるボタン。宿題に出ているものは「今日やること」にあるので出さない（先生には全部出す）
+function renderDailyRows(cards) {
+  const box = $("daily-index"), list = cards.filter(c => role === "tutor" || !c.classList.contains("is-hw"));
+  $("daily-label").textContent = role !== "tutor" && list.length < cards.length ? "毎日の学習（宿題のほかに）" : "毎日の学習";
+  box.innerHTML = list.map(c => {
+    const name = (c.querySelector(".vc-kicker")?.textContent ?? "").replace(/^今日の/, ""), done = c.classList.contains("is-done");
+    const prog = c.querySelector(".vc-gauge span")?.textContent ?? "", lv = c.querySelector(".mc-lv.on b")?.textContent ?? "", b = c.querySelector(".vc-btn");
+    const label = role === "tutor" ? "お試し" : done ? "見直す" : b?.textContent.trim();
+    const key = DAILY_CARD_KEY[c.id] ?? c.dataset.sr;
+    return `<div class="todo-row${done ? " ok" : ""}"><div class="todo-line"><span class="todo-mark${done ? " ok" : ""}" aria-hidden="true">${done ? ICON_CHECK : ""}</span>
+      <span class="todo-main"><span class="todo-t">${esc(name)}</span><span class="todo-s">${esc([lv, done ? "今日は完了" : prog].filter(Boolean).join("・"))}</span></span>
+      ${b ? `<span class="todo-side"><button type="button" class="small outline" data-daily-go="${esc(key)}">${esc(label)}</button></span>` : ""}</div></div>`;
+  }).join("");
+  $("daily-more").hidden = !cards.length;
+}
+$("daily-index").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-daily-go]"); if (!b) return;
+  const key = b.dataset.dailyGo, id = Object.keys(DAILY_CARD_KEY).find(k => DAILY_CARD_KEY[k] === key);
+  (id ? $(id) : document.querySelector(`[data-sr="${CSS.escape(key)}"]`))?.querySelector(".vc-btn")?.click();
+});
+$("daily-more").addEventListener("toggle", () => requestAnimationFrame(updateDailyDots));
 function updateDailyDots() {
-  const rail = $("daily-rail"), dots = $("daily-dots"), idx = $("daily-index");
+  const rail = $("daily-rail"), dots = $("daily-dots");
   if (!rail || !dots) return;
   const cards = dailyCards().sort((a, b) => a.offsetLeft - b.offsetLeft);
-  if (cards.length <= 1 || rail.scrollWidth <= rail.clientWidth + 4) { dots.innerHTML = ""; if (idx) idx.innerHTML = ""; return; }
+  if (cards.length <= 1 || rail.scrollWidth <= rail.clientWidth + 4) { dots.innerHTML = ""; return; }
   const mid = rail.scrollLeft + rail.clientWidth / 2;
   let cur = 0; cards.forEach((c, i) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(cards[cur].offsetLeft + cards[cur].offsetWidth / 2 - mid)) cur = i; });
-  // 一覧：「英単語 0/20」「英文法 ✓」のボタン。いま見ているカードを青く、宿題は橙の点、終わったものは緑
-  if (idx) {
-    idx.innerHTML = cards.map((c, i) => {
-      const name = (c.querySelector(".vc-kicker")?.textContent ?? `${i + 1}`).replace(/^今日の/, "");
-      const done = c.classList.contains("is-done"), prog = c.querySelector(".vc-gauge span")?.textContent ?? "";
-      return `<button type="button" class="di-chip${i === cur ? " on" : ""}${done ? " done" : ""}${c.classList.contains("is-hw") ? " hw" : ""}" data-rail-go="${i}" role="tab" aria-selected="${i === cur}">
-        <span class="di-n">${esc(name)}</span><span class="di-p">${done ? ICON_CHECK : esc(prog)}</span></button>`;
-    }).join("");
-    // いま見ているボタンが一覧の中で見えるように（ページ全体は動かさない）
-    const on = idx.children[cur];
-    if (on && (on.offsetLeft < idx.scrollLeft || on.offsetLeft + on.offsetWidth > idx.scrollLeft + idx.clientWidth)) idx.scrollLeft = on.offsetLeft - 12;
-  }
   dots.innerHTML = `<button type="button" class="dd-arrow" data-rail-step="-1" aria-label="前のカード" ${cur === 0 ? "disabled" : ""}>‹</button>`
     + `<span class="dd-count">${cur + 1} / ${cards.length}</span>`
     + `<button type="button" class="dd-arrow" data-rail-step="1" aria-label="次のカード" ${cur === cards.length - 1 ? "disabled" : ""}>›</button>`;
@@ -286,7 +295,6 @@ if ($("daily-rail")) {
     if (c) rail.scrollTo({ left: c.offsetLeft - parseFloat(getComputedStyle(rail).paddingLeft || 0), behavior: "smooth" });
   };
   $("daily-dots").addEventListener("click", railGo);
-  $("daily-index")?.addEventListener("click", railGo);
   window.addEventListener("resize", () => requestAnimationFrame(updateDailyDots));
 }
 
@@ -588,72 +596,117 @@ function renderHomework() {
   $("hw-ring-sub").textContent = rows.length ? `${rows.length}件中 ${doneCount}件 できた` : "まだ宿題がありません。";
 
 }
-/* ---------- 宿題タブ：締め切り前／締め切り済み（または科目別）。やっていないものを上に、終わったものはたたむ ---------- */
-let hwView = "due", hwSubject = "all";
-try { hwView = localStorage.getItem("hwView") === "subject" ? "subject" : "due"; } catch {}
+/* ---------- 「やること」タブ：今日やること（宿題・毎日の宿題・毎週テスト・模試・指導を1つの一覧に）→ これからの宿題 → 終わった宿題 ----------
+   1件1行。右のボタンですぐ始められ、行を押すと中身（番号のチェック・説明・写真・質問）が開く */
+let hwSubject = "all";
 const hwDone = (r) => hwProgress(r) >= 100;
 const hwLate = (r) => !!r.dueDate && r.dueDate < today();
 const byDueAsc = (a, b) => (a.dueDate ?? "").localeCompare(b.dueDate ?? "");
 const byDueDesc = (a, b) => (b.dueDate ?? "").localeCompare(a.dueDate ?? "");
-// 1つのかたまり：見出し → やっていない宿題 → 終わった宿題（たたむ）
-function hwGroupHTML(title, rows, { tone = "", note = "", sortTodo = byDueAsc, sortDone = byDueDesc } = {}) {
-  const todo = rows.filter(r => !hwDone(r)).sort(sortTodo), done = rows.filter(hwDone).sort(sortDone);
-  return `<section class="hw-group ${tone}">
-      <div class="hw-group-head"><p class="hw-gtitle">${title}</p>
-        <span class="hw-count">${todo.length ? `<b>まだ ${todo.length}件</b>` : rows.length ? "全部できた" : ""}${done.length ? ` ・ できた ${done.length}件` : ""}</span></div>
-      ${note ? `<p class="hint left">${note}</p>` : ""}
-      ${todo.length ? `<div class="list">${todo.map(homeworkItemHTML).join("")}</div>` : `<div class="hw-empty">${rows.length ? "ここの宿題は全部終わっています" : "宿題はありません"}</div>`}
-      ${done.length ? `<details class="hw-done"><summary>できた宿題 ${done.length}件を見る</summary><div class="list">${done.map(homeworkItemHTML).join("")}</div></details>` : ""}
-    </section>`;
+// 期間が過ぎた「毎日の宿題」は、もうその日の分をやれないので「終わった」に入れる
+const hwOver = (r) => hwDone(r) || (!!DAILY_HW[r.type] && hwLate(r));
+const hwToday = (r) => !!DAILY_HW[r.type] && hwDays(r).includes(today());
+// 今日の分を途中まで解いているか
+function hwDailyStarted(r) {
+  const k = DAILY_HW[r.type].series, st = k === "vocab" ? vocab : k === "math-1a" ? math : EXT_MATH.includes(k) ? mstateOf(k) : srState(k), td = st?.today;
+  return td?.date === today() && (td.idx > 0 || !!td.answered || td.phase === "review");
+}
+function hwRelDue(r) {
+  if (!r.dueDate) return "期限なし";
+  const [y, m, d] = r.dueDate.split("-").map(Number), day = `${m}/${d}（${"日月火水木金土"[new Date(y, m - 1, d).getDay()]}）`;
+  const left = Math.round((new Date(y, m - 1, d) - new Date(today().replace(/-/g, "/"))) / 86400000);
+  return hwOver(r) ? `${day}まで` : left < 0 ? `${day}・${-left}日過ぎ` : left === 0 ? "今日まで" : left === 1 ? "明日まで" : `${day}まで`;
+}
+// 1行：mark＝左の印（ok 終わった／late 期限切れ）、side＝右のボタン、body＝開いたときの中身
+function todoRowHTML({ id = "", card = "", mark = "", chip = "", title, sub = "", side = "", body = "", kind = "" }) {
+  const m = `<span class="todo-mark ${mark}" aria-hidden="true">${mark === "ok" ? ICON_CHECK : mark === "late" ? "!" : ""}</span>`;
+  const main = `${m}<span class="todo-main"><span class="todo-t">${chip}${esc(title)}</span><span class="todo-s ${mark === "late" ? "late" : ""}">${sub}</span></span>${side ? `<span class="todo-side">${side}</span>` : ""}`;
+  return body ? `<details class="todo-row ${mark} ${kind}" data-hw-open="row-${esc(id)}"${card ? ` data-hw-card="${esc(card)}"` : ""}${hwOpenSet.has(`row-${id}`) ? " open" : ""}><summary>${main}<span class="todo-go" aria-hidden="true"></span></summary><div class="todo-body">${body}</div></details>`
+    : `<div class="todo-row ${mark} ${kind}"><div class="todo-line">${main}</div></div>`;
+}
+function hwRowHTML(r) {
+  const dh = DAILY_HW[r.type], over = hwOver(r), late = !over && hwLate(r), student = role === "student";
+  let sub = hwRelDue(r), side = "", mark = over ? "ok" : late ? "late" : "";
+  if (dh) {
+    const day = dh.days()?.[today()], n = hwDays(r).length, q = hwQuota(r) || dh.quota;
+    sub = `${over ? "" : `1日${q}${dh.unit}・`}${hwDailyDone(r).length}/${n}日・${fmtMD(r.dueDate)}まで`;
+    if (hwToday(r)) {
+      if (day?.done) mark = "ok";
+      else if (student) side = `<button type="button" class="small primary" data-hw-daily="${esc(r.type)}">${hwDailyStarted(r) ? "続きから" : "はじめる"}</button>`;
+    }
+  } else if (r.type === "tettei") {
+    sub += `・${ttCleared(r).length}/${(r.probs ?? []).length}問`;
+    if (student && !over) side = `<button type="button" class="small primary" data-tt-board="${esc(r.id)}">ボードで解く</button>`;
+  } else if (r.type === "count") {
+    sub += `・${(r.clearedCounts ?? []).length}/${hwCounts(r).length}${esc(r.unit ?? "")}`;
+    if (student && !over) side = `<button type="button" class="small outline" data-row-open>チェック</button>`;
+  } else if (student && !over) side = `<button type="button" class="small outline" data-toggle="${esc(r.id)}" data-done="0">できた</button>`;
+  if (r.question && role === "tutor") sub += `・<b class="todo-q">質問あり</b>`;
+  return todoRowHTML({ id: r.id, card: r.id, mark, chip: subjectChip(r.subject), title: r.title, sub, side, body: hwRowBodyHTML(r) });
+}
+function hwRowBodyHTML(r) {
+  const student = role === "student", pdfs = hwPdfList(r), photos = hwPhotoList(r);
+  const nums = (list, on, attr) => `<div class="page-grid">${list.map(p => student ? `<button type="button" class="page-chip${on(p) ? " on" : ""}" ${attr(p)}>${p}</button>` : `<span class="page-chip${on(p) ? " on" : ""} readonly">${p}</span>`).join("")}</div>`;
+  return `${r.detail ? `<p class="todo-detail">${esc(r.detail)}</p>` : ""}
+    ${pdfs.length ? `<div class="pdf-list">${pdfs.map((p, i) => `<p><a href="${esc(p.url)}" class="zoom-link pdf-open-link">${ICON_CLIP}${esc(p.name || `添付PDF${i + 1}`)}</a></p>`).join("")}</div>` : ""}
+    ${DAILY_HW[r.type] ? hwDaysHTML(r) : r.type === "tettei" ? `<p class="todo-hint">${student ? "終わった問題を押すとチェックが付きます" : "青い問題が終わったところです"}</p>
+      <div class="page-grid tt-grid">${(r.probs ?? []).map(id => { const on = ttCleared(r).includes(id);
+        return student ? `<button type="button" class="page-chip${on ? " on" : ""}" data-tt-toggle="${esc(r.id)}" data-prob="${esc(id)}">${esc(ttLabel(id))}</button>` : `<span class="page-chip${on ? " on" : ""} readonly">${esc(ttLabel(id))}</span>`; }).join("")}</div>`
+      : r.type === "count" ? `<p class="todo-hint">${student ? "終わった番号を押すとチェックが付きます" : "青い番号が終わったところです"}</p>${nums(hwCounts(r), p => (r.clearedCounts ?? []).includes(p), p => `data-count-toggle="${esc(r.id)}" data-count="${p}"`)}` : ""}
+    ${r.question ? `<p class="label">生徒からの質問</p><p class="todo-detail">${esc(r.question)}</p>` : ""}
+    ${photos.length ? `<div class="hw-photo-grid">${photos.map(src => `<img class="hw-photo" src="${esc(src)}" alt="提出写真">`).join("")}</div>` : ""}
+    ${role === "parent" ? "" : `<div class="actions">
+      ${student && hwOver(r) && r.done ? `<button class="small outline" data-toggle="${esc(r.id)}" data-done="1">まだに戻す</button>` : ""}
+      ${role === "tutor" && r.type === "tettei" ? `<button class="small outline" data-tt-board="${esc(r.id)}">ノビボードで見る</button>` : ""}
+      <button class="small outline" data-photo="${esc(r.id)}">写真を付ける</button>
+      ${student ? `<button class="small outline" data-ask="${esc(r.id)}">先生に質問する</button>`
+        : `<button class="small outline" data-hw-edit="${esc(r.id)}">編集</button><button class="small outline danger" data-del="${esc(r.id)}">削除</button>`}</div>
+      <input type="file" accept="image/*" multiple class="hidden-file" data-photo-input="${esc(r.id)}">`}
+    ${role === "parent" && !r.detail && !pdfs.length && !photos.length && !DAILY_HW[r.type] && r.type !== "tettei" && r.type !== "count" ? `<p class="todo-hint">くわしい説明はありません</p>` : ""}`;
 }
 function renderHwTab() {
   const box = $("hw-list");
   if (!box) return;
-  // タブのバッジ：やっていない宿題のうち、期限切れか2日以内のもの
-  const soon = addDays(today(), 2);
-  const urgent = homework.filter(r => !hwDone(r) && r.dueDate && r.dueDate <= soon).length;
-  $("hw-badge").hidden = !urgent || role === "tutor"; $("hw-badge").textContent = urgent;
-  const upcoming = homework.filter(r => !hwLate(r)), past = homework.filter(hwLate);
-  // 「急ぎ」＝タブの赤い数字と同じ（期限切れか、期限まで2日以内でまだの宿題）
-  const todoAll = homework.filter(r => !hwDone(r)).length, restN = todoAll - urgent;
-  $("hw-summary").hidden = !homework.length;
-  document.querySelector("#tab-homework .hw-view")?.toggleAttribute("hidden", !homework.length);
-  $("hw-summary").innerHTML = `
-    <div class="${urgent ? "ng" : ""}"><b>${urgent}</b><span>急ぎ・期限切れ</span></div>
-    <div class="${restN ? "warn" : ""}"><b>${restN}</b><span>そのほかのまだ</span></div>
-    <div class="ok"><b>${homework.filter(hwDone).length}</b><span>できた宿題</span></div>`;
-  document.querySelectorAll("[data-hw-view]").forEach(b => b.classList.toggle("active", b.dataset.hwView === hwView));
-  const filter = $("hw-subject-filter");
-  if (!homework.length) { filter.hidden = true; box.innerHTML = `<div class="empty">まだ宿題はありません。</div>`; return; }
-  if (hwView === "due") {
-    filter.hidden = true;
-    box.innerHTML = hwGroupHTML("締め切り前", upcoming, { tone: "upcoming", note: "期限の近い順" })
-      + hwGroupHTML("締め切り済み", past, { tone: "past", note: "まだの宿題は新しい順。早めに終わらせよう", sortTodo: byDueDesc });
-    return;
-  }
-  // 科目別（教科ごとにまとめる）：やっていない宿題が多い教科を上に、教科なしは最後
-  const grpOf = (r) => SUBJECTS.find(x => x.id === r.subject)?.group ?? "";
-  const grpLabel = (g) => g ? (SUBJECT_GROUPS.find(x => x.id === g)?.label ?? g) : "教科なし";
-  const grps = [...new Set(homework.map(grpOf))];
-  const todoOf = (g) => homework.filter(r => grpOf(r) === g && !hwDone(r)).length;
-  grps.sort((a, b) => (!a) - (!b) || todoOf(b) - todoOf(a) || SUBJECT_GROUPS.findIndex(x => x.id === a) - SUBJECT_GROUPS.findIndex(x => x.id === b));
+  if (!currentSid) { box.innerHTML = ""; $("todo-count").textContent = ""; $("hw-badge").hidden = true; $("hw-subject-filter").hidden = true; return; }
+  const t = today(), tmr = addDays(t, 1), old = addDays(t, -14), student = role === "student";
+  const open = homework.filter(r => !hwOver(r)), lateOld = open.filter(r => hwLate(r) && r.dueDate < old);
+  const now = open.filter(r => !lateOld.includes(r) && (hwToday(r) || (!DAILY_HW[r.type] && r.dueDate && r.dueDate <= tmr)));
+  const later = open.filter(r => !lateOld.includes(r) && !now.includes(r)).sort((a, b) => (!a.dueDate) - (!b.dueDate) || byDueAsc(a, b));
+  // 期間中の「毎日の宿題」は、最終日までやり切っても今日のうちは「今日やること」に終わった印で残す
+  const doneToday = homework.filter(r => hwToday(r) && hwDone(r)), over = homework.filter(r => hwOver(r) && !doneToday.includes(r)).sort(byDueDesc);
+  const dailyOk = (r) => !!DAILY_HW[r.type]?.days()?.[t]?.done;
+  // 教科でしぼる（教科が2つ以上あるときだけ）
+  const grpOf = (r) => SUBJECTS.find(x => x.id === r.subject)?.group ?? "", grps = [...new Set(homework.map(grpOf))].filter(Boolean);
   if (hwSubject !== "all" && !grps.includes(hwSubject)) hwSubject = "all";
-  filter.hidden = false;
-  filter.innerHTML = [["all", "すべて", homework.filter(r => !hwDone(r)).length], ...grps.map(g => [g, grpLabel(g), todoOf(g)])]
-    .map(([g, label, n]) => `<button type="button" class="hw-chip${hwSubject === g ? " active" : ""}" data-hw-subject="${esc(g)}">${esc(label)}${n ? `<b>${n}</b>` : ""}</button>`).join("");
-  box.innerHTML = grps.filter(g => hwSubject === "all" || g === hwSubject).map(g => {
-    const rows = homework.filter(r => grpOf(r) === g);
-    // 期限切れでまだの宿題を先頭に、そのあと期限の近い順
-    const sortTodo = (a, b) => (hwLate(b) - hwLate(a)) || byDueAsc(a, b);
-    return hwGroupHTML(g ? (SUBJECTS.some(x => x.id === g) ? subjectChip(g) : esc(grpLabel(g))) : "教科なし", rows, { tone: "subject", sortTodo });
-  }).join("");
+  const filter = $("hw-subject-filter");
+  filter.hidden = grps.length < 2;
+  filter.innerHTML = ["all", ...grps].map(g => `<button type="button" class="hw-chip${hwSubject === g ? " active" : ""}" data-hw-subject="${esc(g)}" aria-pressed="${hwSubject === g}">${esc(g === "all" ? "すべて" : SUBJECT_GROUPS.find(x => x.id === g)?.label ?? g)}</button>`).join("");
+  const on = (r) => hwSubject === "all" || grpOf(r) === hwSubject, all = hwSubject === "all";
+
+  // ならび：期限切れ → 今日の指導 → 今日まで → 毎日の宿題 → 毎週テスト → 模試 → 明日まで。終わったものは最後
+  const items = [];   // { o: 順番, done, count: 数に入れるか, html }
+  now.concat(doneToday).filter(on).forEach(r => { const d = dailyOk(r); items.push({ o: hwLate(r) ? 0 : DAILY_HW[r.type] ? 3 : r.dueDate === t ? 2 : 6, k: r.dueDate, done: d, html: hwRowHTML(r) }); });
+  if (all) schedule.filter(s => s.date === t).forEach(s => items.push({ o: 1, k: s.time ?? "", lesson: true, html: todoRowHTML({ kind: "lesson", title: `今日の指導 ${s.time || ""}`, sub: esc(s.memo || ""), side: `${s.zoomUrl ? `<a class="zoom-btn" href="${esc(s.zoomUrl)}" target="_blank" rel="noopener">ZOOM</a>` : ""}${boardBtnHTML("ボード", "共有")}` }) }));
+  const w = all ? wtTodo() : null;
+  if (w) items.push({ o: 4, k: "", done: w.done, html: todoRowHTML(w) });
+  const mockTodo = mocks.filter(m => mockDef(m.mockId) && (m.status === "started" || ((m.status ?? "assigned") === "assigned" && m.dueDate && m.dueDate <= addDays(t, 2))));
+  if (all) mockTodo.forEach(m => { const late = (m.status ?? "assigned") === "assigned" && m.dueDate < t;
+    items.push({ o: late ? 0 : 5, k: m.dueDate ?? "", html: todoRowHTML({ mark: late ? "late" : "", title: mockDef(m.mockId).title, sub: `模試・${m.status === "started" ? "とちゅう" : late ? `${fmtMD(m.dueDate)}まで（期限切れ）` : `${fmtMD(m.dueDate)}まで`}`, side: `<button type="button" class="small ${student ? "primary" : "outline"}" data-feed-mock="${esc(m.id)}">開く</button>` }) }); });
+  items.sort((a, b) => (!!a.done) - (!!b.done) || a.o - b.o || a.k.localeCompare(b.k));
+
+  // 残りの数（しぼりこみに関係なく数える）。タブの赤い数字も同じ数
+  const rest = now.filter(r => !dailyOk(r)).length + mockTodo.length + (wtTodo() && !wtTodo().done ? 1 : 0);
+  $("todo-count").textContent = rest ? `のこり ${rest}つ` : items.some(i => !i.lesson) ? "全部できました" : "";
+  $("todo-count").classList.toggle("ok", !rest);
+  $("hw-badge").hidden = !rest || role === "tutor"; $("hw-badge").textContent = rest;
+
+  const fold = (key, title, rows) => rows.length ? `<details class="todo-fold" data-hw-open="fold-${key}"${hwOpenSet.has(`fold-${key}`) ? " open" : ""}><summary>${title}<span>${rows.length}件</span></summary><div class="todo-list">${rows.map(hwRowHTML).join("")}</div></details>` : "";
+  const lt = later.filter(on);
+  box.innerHTML = `${items.length ? `<div class="todo-list">${items.map(i => i.html).join("")}</div>` : `<div class="hw-empty">今日やることはありません</div>`}
+    ${fold("old", "前の宿題で残っているもの", lateOld.filter(on).sort(byDueDesc))}
+    ${lt.length ? `<p class="hw-section-label">これからの宿題</p><div class="todo-list">${lt.map(hwRowHTML).join("")}</div>` : ""}
+    ${fold("done", "終わった宿題", over.filter(on))}`;
 }
-document.querySelector(".hw-view").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-hw-view]"); if (!b) return;
-  hwView = b.dataset.hwView;
-  try { localStorage.setItem("hwView", hwView); } catch {}
-  renderHwTab();
-});
 $("hw-subject-filter").addEventListener("click", (e) => {
   const b = e.target.closest("[data-hw-subject]"); if (!b) return;
   hwSubject = b.dataset.hwSubject; renderHwTab();
@@ -742,20 +795,24 @@ const hwBarHTML = (pct, text) => `<div class="hw-bar${pct >= 100 ? " full" : ""}
 // 「くわしく」を開いたかどうか（チェックして描き直しても閉じない）
 const hwOpenSet = new Set();
 document.addEventListener("toggle", (e) => { const id = e.target?.dataset?.hwOpen; if (id) e.target.open ? hwOpenSet.add(id) : hwOpenSet.delete(id); }, true);
-// 毎日の宿題：解くのは上の「毎日の学習」のカードから。一覧では進み具合だけ出し、日ごとの記録はたたむ
-function hwDailyHTML(r) {
+function hwDaysHTML(r) {
   const dh = DAILY_HW[r.type], days = dh.days() ?? {}, t = today(), wk = ["日", "月", "火", "水", "木", "金", "土"], q = hwQuota(r);
-  const todayIn = hwDays(r).includes(t), todayOk = hwDayOk(r, days[t]);
-  return `<p class="hw-quota">毎日 <b>${q || dh.quota}${dh.unit}</b>（${hwDays(r).length}日間）${todayIn ? `・今日は<b class="${todayOk ? "ok" : "todo"}">${todayOk ? "できた" : "まだ"}</b>` : ""}</p>
-    ${hwBarHTML(hwProgress(r), `できた日 ${hwDailyDone(r).length} / ${hwDays(r).length}日`)}
-    ${role === "student" && todayIn && !todayOk ? `<p class="hw-goto"><button type="button" class="text-link" data-goto-daily="${esc(dh.series)}">上の「${esc(dh.name)}」から解く ›</button></p>` : ""}
-    <details class="hw-open" data-hw-open="${esc(r.id)}"${hwOpenSet.has(r.id) ? " open" : ""}><summary>日ごとの記録を見る</summary>
-    <div class="hw-days">${hwDays(r).map(d => {
+  return `<div class="hw-days">${hwDays(r).map(d => {
       const [y, m, dd] = d.split("-").map(Number), day = days[d], ok = hwDayOk(r, day), short = !ok && day?.done;
       const cls = ok ? "done" : short ? "short" : d < t ? "miss" : d === t ? "today" : "";
       const mark = ok ? ICON_CHECK : short ? `<b>${day.units ?? day.total ?? 0}/${q}</b>` : d < t ? ICON_CROSS : "";
       return `<span class="hw-day ${cls}" title="${d}${ok ? " できた" : short ? ` ${day.units ?? day.total ?? 0}${dh.unit}（${q}${dh.unit}に足りない）` : ""}"><small>${m}/${dd}(${wk[new Date(y, m - 1, dd).getDay()]})</small>${mark}</span>`;
-    }).join("")}</div></details>`;
+    }).join("")}</div>`;
+}
+// 毎日の宿題（カレンダーの日の詳細）：解くのは上の「毎日の学習」のカードから。一覧では進み具合だけ出し、日ごとの記録はたたむ
+function hwDailyHTML(r) {
+  const dh = DAILY_HW[r.type], days = dh.days() ?? {}, t = today(), q = hwQuota(r);
+  const todayIn = hwDays(r).includes(t), todayOk = hwDayOk(r, days[t]);
+  return `<p class="hw-quota">毎日 <b>${q || dh.quota}${dh.unit}</b>（${hwDays(r).length}日間）${todayIn ? `・今日は<b class="${todayOk ? "ok" : "todo"}">${todayOk ? "できた" : "まだ"}</b>` : ""}</p>
+    ${hwBarHTML(hwProgress(r), `できた日 ${hwDailyDone(r).length} / ${hwDays(r).length}日`)}
+    ${role === "student" && todayIn && !todayOk ? `<div class="actions"><button type="button" class="primary" data-hw-daily="${esc(r.type)}">今日の分をはじめる</button></div>` : ""}
+    <details class="hw-open" data-hw-open="${esc(r.id)}"${hwOpenSet.has(r.id) ? " open" : ""}><summary>日ごとの記録を見る</summary>
+    ${hwDaysHTML(r)}</details>`;
 }
 let editingHwId = null;
 function startEditHomework(r) {
@@ -1037,59 +1094,8 @@ $("plan-form").addEventListener("submit", async (e) => {
   $("plan-modal").hidden = true;
 });
 
-/* ---------- ホームの「今日やること」：今日の指導・期限が近い宿題・今日の英単語・模試 ---------- */
-function renderTodayCard() {
-  const box = $("today-card");
-  if (!box) return;
-  if (!currentSid) { box.hidden = true; return; }
-  const t = today(), tmr = addDays(t, 1);
-  const rows = [];
-  schedule.filter(s => s.date === t).forEach(s => rows.push(`<li class="td-row lesson">
-      <span class="td-dot"></span><div class="td-main"><b>今日の指導 ${esc(s.time || "")}</b>${s.memo ? `<small>${esc(s.memo)}</small>` : ""}</div>
-      <span class="lesson-links">${s.zoomUrl ? `<a class="zoom-btn" href="${esc(s.zoomUrl)}" target="_blank" rel="noopener">ZOOM</a>` : ""}${boardBtnHTML("ボード", "共有")}</span></li>`));
-  const lateHw = homework.filter(h => h.dueDate && h.dueDate < t && h.dueDate >= startOfWeekISO() && hwProgress(h) < 100);
-  if (lateHw.length) rows.push(`<li class="td-row due late"><span class="td-dot"></span>
-      <div class="td-main"><b>期限切れの宿題 ${lateHw.length}件</b><small>${lateHw.map(h => esc(h.title)).slice(0, 2).join("、")}${lateHw.length > 2 ? " ほか" : ""}</small></div>
-      <button type="button" class="small outline" data-td-late>見る</button></li>`);
-  homework.filter(h => h.dueDate && h.dueDate >= t && h.dueDate <= tmr && hwProgress(h) < 100)
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate)).forEach(h => {
-      const late = h.dueDate < t;
-      rows.push(`<li class="td-row due${late ? " late" : ""}"><span class="td-dot"></span>
-        <div class="td-main"><b>${esc(h.title)}</b><small>${late ? "期限切れ" : h.dueDate === t ? "今日まで" : "明日まで"}・宿題${h.type === "count" ? `（${(h.clearedCounts ?? []).length}/${hwCounts(h).length}）` : h.type === "tettei" ? `（${ttCleared(h).length}/${(h.probs ?? []).length}問）` : ""}</small></div>
-        <button type="button" class="small outline" data-td-hw="${esc(h.id)}">見る</button></li>`);
-    });
-  mocks.filter(m => m.status === "started" || (m.status === "assigned" && m.dueDate && m.dueDate <= addDays(t, 2))).forEach(m => {
-    const late = m.status === "assigned" && m.dueDate < t;
-    rows.push(`<li class="td-row mock${late ? " late" : ""}"><span class="td-dot"></span>
-      <div class="td-main"><b>${esc(mockDef(m.mockId)?.title ?? "模試")}</b><small>${m.status === "started" ? "受験中" : late ? "期限切れ" : `期限 ${fmtMD(m.dueDate)}`}・模試</small></div>
-      <button type="button" class="small outline" data-feed-mock="${esc(m.id)}">開く</button></li>`);
-  });
-  rows.push(...[wtTodayRow()].filter(Boolean));
-  const vdone = vocab.days?.[localToday()]?.done;
-  if (role === "student") rows.push(`<li class="td-row vocab${vdone ? " done" : ""}"><span class="td-dot"></span>
-      <div class="td-main"><b>今日の英単語</b><small>${vdone ? "完了しました" : `${vocabN()}問`}</small></div>
-      ${vdone ? "" : `<button type="button" class="small primary" data-vocab-open>はじめる</button>`}</li>`);
-  const mdone = math.days?.[localToday()]?.done;
-  if (role === "student") rows.push(`<li class="td-row math${mdone ? " done" : ""}"><span class="td-dot"></span>
-      <div class="td-main"><b>今日の数学ⅠA</b><small>${mdone ? "完了しました" : `${MATH_N}問`}</small></div>
-      ${mdone ? "" : `<button type="button" class="small primary" data-math-open>はじめる</button>`}</li>`);
-  box.hidden = false;
-  box.innerHTML = `<p class="td-title">今日やること<span>${fmtDateLong(t)}</span></p>
-    ${rows.length ? `<ul class="td-list">${rows.join("")}</ul>` : `<p class="td-empty">今日やることはありません。</p>`}`;
-}
-$("today-card")?.addEventListener("click", (e) => {
-  if (e.target.closest("[data-vocab-open]")) return openVocab();
-  if (e.target.closest("[data-math-open]")) return openMath();
-  if (e.target.closest("[data-wt-start]")) return wtStart();
-  const fm = e.target.closest("[data-feed-mock]");
-  if (fm) return handleHomeworkFeedClick(e);
-  if (e.target.closest("[data-td-late]")) { $("hw-ring-card").click(); return; }
-  const hw = e.target.closest("[data-td-hw]");
-  if (hw) {
-    const h = homework.find(x => x.id === hw.dataset.tdHw);
-    if (h) openDayModal(h.dueDate);
-  }
-});
+// 指導・模試・毎週テストが変わったときも「今日やること」を描き直す
+function renderTodayCard() { renderHwTab(); }
 
 /* ---------- カレンダー下：日付別フィード（宿題・指導予定・指導記録・予定を統合、新しい日付が上） ---------- */
 // カレンダーの下の宿題：1行だけ。押すと宿題タブのその宿題へ
@@ -1160,8 +1166,8 @@ async function handleHomeworkFeedClick(e) {
       // 科目別で別の教科に絞っているときは「すべて」に戻す
       if (!find() && hwSubject !== "all") { hwSubject = "all"; renderHwTab(); }
       let card = find();
-      // 「できた宿題」はたたんだ中にあるので開く
-      card?.closest("details")?.setAttribute("open", "");
+      // たたんだ中にあるときは、外側も開く
+      for (let d = card; d; d = d.parentElement?.closest("details")) if (d.tagName === "DETAILS") d.open = true;
       card ??= $("hw-list");
       card?.scrollIntoView({ block: "center", behavior: "smooth" });
       card?.classList.add("flash"); setTimeout(() => card?.classList.remove("flash"), 1600);
@@ -1221,25 +1227,13 @@ async function handleHomeworkFeedClick(e) {
   }
   const ple = e.target.closest("[data-plan-edit]");
   if (ple) { const p = plans.find(x => x.id === ple.dataset.planEdit); if (p) startEditPlan(p); }
+  const ro = e.target.closest("[data-row-open]");
+  if (ro) { const d = ro.closest("details"); d.open = !d.open; return; }
   const hwd = e.target.closest("[data-hw-daily]");
-  if (hwd) { DAILY_HW[hwd.dataset.hwDaily]?.open(); return; }
-  const gd = e.target.closest("[data-goto-daily]");
-  if (gd) {
-    // 宿題一覧の「上の○○から解く」：毎日の学習のそのカードへ送って光らせる
-    const key = gd.dataset.gotoDaily;
-    const card = key === "vocab" ? $("vocab-card") : key === "math-1a" ? $("math-card") : $(`${key}-card`) ?? document.querySelector(`[data-sr="${CSS.escape(key)}"]`);
-    $("day-modal").hidden = true;
-    document.querySelector('.tabs [data-tab="homework"]').click();
-    if (card) setTimeout(() => {
-      const rail = $("daily-rail");
-      // 横は一気に、縦はなめらかに（同時になめらかにすると横が止まる）
-      rail.scrollTo({ left: card.offsetLeft - parseFloat(getComputedStyle(rail).paddingLeft || 0), behavior: "instant" });
-      $("daily-rail").scrollIntoView({ block: "center", behavior: "smooth" });
-      card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1600);
-      updateDailyDots();
-    }, 60);
-    return;
-  }
+  if (hwd) { $("day-modal").hidden = true; DAILY_HW[hwd.dataset.hwDaily]?.open(); return; }
+  if (e.target.closest("[data-wt-start]")) return wtStart();
+  const wv = e.target.closest("[data-wt-view]");
+  if (wv) return wtView(wv.dataset.wtView);
   const hwe = e.target.closest("[data-hw-edit]");
   if (hwe) { const h = homework.find(x => x.id === hwe.dataset.hwEdit); if (h) startEditHomework(h); }
   const le = e.target.closest("[data-lesson-edit]");
@@ -4526,7 +4520,8 @@ function renderWeekly() {
   const card = $("weekly-card"), hist = $("weekly-hist");
   const subj = [wtEnKeys().length ? `英語${WT_N.en}問` : "", wtMathKeys().length ? `数学${WT_N.math}問` : ""].filter(Boolean).join("・");
   const done = weekly.filter(w => w.phase === "done");
-  card.hidden = !currentSid || !subj;
+  // 土日は「今日やること」に出るので、生徒と保護者にはカードを出さない
+  card.hidden = !currentSid || !subj || (wtOpenNow() && role !== "tutor");
   if (!card.hidden) {
     const week = wtWeek(), now = wtOpenNow(), cur = weekly.find(w => w.week === week);
     const sc = (w) => [w.score.en.n ? `英語 ${w.score.en.ok}/${w.score.en.n}` : "", w.score.math.n ? `数学 ${w.score.math.ok}/${w.score.math.n}` : ""].filter(Boolean).join("・");
@@ -4547,12 +4542,13 @@ function renderWeekly() {
   if (e.target.closest("[data-wt-trial]")) return wtStart(true);
   const v = e.target.closest("[data-wt-view]"); if (v) wtView(v.dataset.wtView);
 }));
-// 今日やることの1行（土日の生徒だけ）
-function wtTodayRow() {
-  if (role !== "student" || !wtOpenNow() || !(wtEnKeys().length || wtMathKeys().length)) return "";
-  const cur = weekly.find(w => w.week === wtWeek()), done = cur?.phase === "done";
-  return `<li class="td-row weekly${done ? " done" : ""}"><span class="td-dot"></span><div class="td-main"><b>毎週テスト</b><small>${done ? "提出しました" : wtDow(localToday()) === 0 ? "今日まで" : "日曜まで"}</small></div>
-    ${done ? "" : `<button type="button" class="small primary" data-wt-start>${cur ? "続きから" : "はじめる"}</button>`}</li>`;
+// 「今日やること」の1行（土日。先生・保護者には受けたかどうかだけ）
+function wtTodo() {
+  if (!wtOpenNow() || !(wtEnKeys().length || wtMathKeys().length)) return null;
+  const week = wtWeek(), cur = weekly.find(w => w.week === week), done = cur?.phase === "done";
+  const sc = done ? [["英語", cur.score.en], ["数学", cur.score.math]].filter(([, x]) => x.n).map(([l, x]) => `${l} ${x.ok}/${x.n}`).join("・") : "";
+  return { done, mark: done ? "ok" : "", title: "毎週テスト", sub: done ? sc : `${wtDow(localToday()) === 0 ? "今日まで" : "明日まで"}・1回だけ`,
+    side: done ? `<button type="button" class="small outline" data-wt-view="${week}">結果</button>` : role === "student" ? `<button type="button" class="small primary" data-wt-start>${cur ? "続きから" : "はじめる"}</button>` : "" };
 }
 
 /* ---------- 成績（外部の模試・テスト） ---------- */

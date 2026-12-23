@@ -1411,3 +1411,52 @@ button.wt-num.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .wt-h-s i{font-style:normal;color:var(--muted)}
 .wt-h-s .mw-bar i{background:var(--c-vocab-mid)}.wt-h-s.math .mw-bar i{background:var(--c-math-mid)}
 .wt-h-s b{text-align:right;color:var(--navy)}
+
+/* ---------- やることタブ：1件1行の一覧 ---------- */
+.section-head.todo-head{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;text-align:left;margin-bottom:.8rem}
+.todo-head > div{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+.todo-count{font-size:.95rem;font-weight:800;color:var(--warn)}
+.todo-count.ok{color:var(--ok)}
+#tab-homework .hw-filter{margin-bottom:.7rem}
+#tab-homework .hw-chip{min-height:40px}
+#tab-homework .hw-section-label{margin:1.5rem 0 .5rem;font-size:1rem;color:var(--navy);letter-spacing:0}
+.todo-list{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.todo-list:empty{display:none}
+.todo-row + .todo-row{border-top:1px solid var(--line)}
+.todo-row > summary,.todo-line{display:flex;align-items:center;gap:.7rem;padding:.7rem .8rem;min-height:64px}
+.todo-row > summary{cursor:pointer;list-style:none}
+.todo-row > summary::-webkit-details-marker{display:none}
+.todo-row > summary:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.todo-mark{flex:none;width:1.5rem;height:1.5rem;border:2px solid var(--blue-line);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;line-height:1}
+.todo-mark.ok{border-color:var(--ok);background:var(--ok);color:#fff}
+.todo-mark .ic-check{width:1rem;height:1rem;stroke:#fff}
+.todo-mark.late{border-color:var(--err);background:var(--err);color:#fff}
+.todo-row.lesson .todo-mark{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 4px #fff}
+.todo-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.todo-t{font-weight:800;color:var(--navy);line-height:1.45;overflow-wrap:anywhere}
+.todo-t .badge{margin-right:.4rem;vertical-align:.08em;padding:.05rem .5rem}
+.todo-s{font-size:.8rem;color:var(--muted);line-height:1.45}
+.todo-s:empty{display:none}
+.todo-s.late{color:var(--err);font-weight:800}
+.todo-q{color:var(--warn)}
+.todo-side{flex:none;display:flex;gap:.4rem;align-items:center}
+.todo-side .small{white-space:nowrap}
+.todo-side .zoom-btn{padding:.45rem .8rem;font-size:.85rem;min-height:44px;display:inline-flex;align-items:center;margin:0}
+.todo-row.ok .todo-t{color:var(--muted);font-weight:700}
+.todo-go{flex:none;width:.5rem;height:.5rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px)}
+details.todo-row[open] > summary .todo-go{transform:rotate(-135deg) translate(-2px,-2px)}
+.todo-body{padding:0 .8rem .9rem 3rem}
+.todo-detail{margin:0 0 .6rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.todo-hint{margin:0 0 .2rem;font-size:.8rem;color:var(--muted)}
+.todo-body .actions{margin-top:.8rem}
+.todo-fold{margin-top:.9rem}
+.todo-fold > summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:.5rem;font-size:.9rem;font-weight:800;color:var(--blue)}
+.todo-fold > summary::-webkit-details-marker{display:none}
+.todo-fold > summary::before{content:"";width:.45rem;height:.45rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+.todo-fold[open] > summary::before{transform:rotate(45deg)}
+.todo-fold > summary span{color:var(--muted);font-weight:700}
+.todo-fold.daily-more{margin-top:.3rem}
+#tab-homework .weekly-card{margin-top:1.4rem}
+#tab-homework .series-unlock{margin-bottom:.7rem}
+.todo-row.flash{animation:flash 1.6s ease}
+@media (max-width:420px){.todo-body{padding-left:.8rem}}
