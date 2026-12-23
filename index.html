@@ -103,6 +103,8 @@
       <div><h2 class="section-title">宿題</h2></div>
       <button type="button" class="primary tutor-only" hidden data-open-modal="hw-modal">宿題を出す</button>
     </div>
+    <!-- 毎週テスト（土日に1回。その生徒の弱点から出す） -->
+    <div id="weekly-card" class="card weekly-card" hidden></div>
     <div class="daily-head"><p class="hw-section-label">毎日の学習</p><span id="daily-status" class="daily-status"></span></div>
     <div id="series-unlock" class="card series-unlock" hidden></div>
     <!-- 今日のカードの一覧（名前と進み具合。押すとそのカードへ） -->
@@ -145,6 +147,7 @@
     <div class="section-head"><div><h2 class="section-title">成績</h2></div></div>
     <!-- 苦手まとめ（先生・保護者だけ）：英単語のまちがえた単語、数学の分野ごとの正答率など -->
     <div id="weak-card" class="card weak-card" hidden></div>
+    <div id="weekly-hist" class="card" hidden></div>
     <div class="card"><h3>得点率の推移</h3><div id="chart"></div><div id="chart-legend" class="chart-legend"></div></div>
     <details class="card form-details student-only-form">
       <summary>外部の模試・テストの結果を追加</summary>
@@ -542,6 +545,15 @@
     <div class="exam-title"><b id="math-title">今日の数学ⅠA</b><span id="math-progress"></span></div>
   </header>
   <div id="math-body" class="exam-body"></div>
+</div>
+
+<!-- 毎週テスト -->
+<div id="weekly-view" class="exam-view" hidden>
+  <header class="exam-head">
+    <button type="button" id="weekly-close" class="small ghost-dark">閉じる</button>
+    <div class="exam-title"><b id="weekly-title">毎週テスト</b><span id="weekly-progress"></span></div>
+  </header>
+  <div id="weekly-body" class="exam-body"></div>
 </div>
 
 <script type="module" src="app.js"></script>
