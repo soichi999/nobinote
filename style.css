@@ -881,6 +881,8 @@ details.form-details[open] > summary::before{transform:rotate(45deg)}
 /* 答えの形の分数：分子・分母の枠と分数の線が重ならないよう、分子を上・分母を下にずらし、線を太く・枠より少し長くする */
 .mq-form .mfrac>.vlist-t>.vlist-r>.vlist>span:first-child{transform:translateY(.24em)}
 .mq-form .mfrac>.vlist-t>.vlist-r>.vlist>span:last-child{transform:translateY(-.24em)}
+/* 分数の線は枠より左右に少し長いので、となりの π などにくっつかないように間をあける */
+.mq-form .mfrac{margin-inline:.2em}
 .mq-form .mfrac .frac-line{border-bottom-width:.09em!important;width:calc(100% + .5em);margin-left:-.25em;border-color:var(--navy)}
 .mq-form:has(.mfrac){padding-block:.9rem}
 .mq-marks{margin-top:.8rem;gap:.55rem}
@@ -1561,6 +1563,7 @@ button.wt-sec.on{border-color:var(--navy);background:var(--navy);color:#fff}
 .ex .katex .base,.mq-text .katex .base{margin-block:.1em}
 .ex .mq-form .katex{display:inline;max-width:none}
 .ex .mq-form .katex .base{margin-block:0}
+.ex .mq-form .katex .base:has(.mfrac){margin-block:.35em}
 /* テストの一覧の中では、○× は一覧の行に出ているので省く */
 .wt-q-b .ex-mark{display:none}
 .ex-mine{margin:.3rem 0 0;font-size:.95rem;color:var(--muted)}

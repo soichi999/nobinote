@@ -52,6 +52,8 @@ const FT = (list) => {
 };
 const xm = (a, v = "x") => (a === 0 ? v : `${v}${a > 0 ? "-" : "+"}${Math.abs(a)}`);
 const sg = (v) => (v ? (v > 0 ? "+" : "-") + Math.abs(v) : "");
+// 符号つきの項：sv(-3, "x") → -3x、sv(1, "x") → +x、sv(0, "x") → なし（sg のあとに文字を続けると、0 のとき文字だけ残る）
+const sv = (v, s) => (v ? (v > 0 ? "+" : "-") + (Math.abs(v) === 1 ? "" : Math.abs(v)) + s : "");
 const pa = (v) => (v < 0 ? `(${v})` : `${v}`);
 const pit = ([n, d]) => {
   const a = Math.abs(n), sgn = n < 0 ? "-" : "";
@@ -147,7 +149,7 @@ add("x7-logquad", "func", "Ⅱ", 3, "対数をおきかえた2次関数の最大
     form: `最大値 $${F.n(M)}$（$x=${F.f(xM)}$）、最小値 $${F.n(mn)}$（$x=${F.f(xm0)}$）`,
     steps: [
       `$t=${L}$ とおくと、$\\dfrac{1}{${B ** m}}\\le x\\le ${B ** n}$ より $${-m}\\le t\\le ${n}$`,
-      `$y=t^2${sg(-2 * a)}t${sg(c)}=(${xm(a, "t")})^2${sg(mn)}$`,
+      `$y=t^2${sv(-2 * a, "t")}${sg(c)}=(${xm(a, "t")})^2${sg(mn)}$`,
       `軸 $t=${a}$ は範囲内なので、最小値は $t=${a}$ のとき $${mn}$。このとき $x=${a === 1 ? "" : `${pw(B, a)}=`}${ftex(xm0)}$`,
       `軸から遠いはしは $t=${far}$ なので、最大値は $${M}$。このとき $x=${far === 1 ? "" : `${pw(B, far)}=`}${ftex(xM)}$`,
     ],
@@ -860,7 +862,7 @@ add("x7-cplxpow", "cplx", "C", 3, "極形式と累乗が正の実数になる条
     steps: [
       w ? `$${u.tex}=${polar(u)}$、$${w.tex}=${polar(w)}$` : `$z=${polar(u)}$`,
       w ? `割り算は「絶対値は割る・偏角は引く」：$|z|=${modz}$、$\\arg z=${pit(fr(phi, 180))}$` : `$|z|=${modz}$、$\\arg z=${pit(fr(phi, 180))}$`,
-      `ド・モアブルの定理より $\\arg z^n=n\\times${pit(fr(phi, 180))}$。これが $2\\pi$ の倍数になる最小の $n$ は $${n}$`,
+      `ド・モアブルの定理より $\\arg z^n=n\\times${phi < 0 ? `\\left(${pit(fr(phi, 180))}\\right)` : pit(fr(phi, 180))}$。これが $2\\pi$ の倍数になる最小の $n$ は $${n}$`,
       `$z^n=|z|^{${n}}=${ftex(val)}$`,
     ],
     point: "累乗は極形式で。$z^n$ が正の実数 ⇔ 偏角の $n$ 倍が $2\\pi$ の整数倍。",

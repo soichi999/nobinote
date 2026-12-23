@@ -8,6 +8,7 @@ import { MATH4_TYPES, makeProblem4 } from "./hibi/math4.js";
 import { MATH5_TYPES, makeProblem5 } from "./hibi/math5.js";
 import { MATH6_TYPES, makeProblem6 } from "./hibi/math6.js";
 import { MATH7_TYPES, makeProblem7 } from "./hibi/math7.js";
+import { tidyTex } from "./hibi/tidy.js";
 
 // コース:分野 → 「型の id 難易度」
 const MAP = {
@@ -47,13 +48,7 @@ Object.entries(MAP).forEach(([k, s]) => { const [key, f] = k.split(":");
 
 // 1問作る。解答欄の改行（<br>）は、ノビノートの解答欄では「。」が改行になる
 const cache = new Map();
-// 式の書き方を整える：1x → x、0x の項は消す、+− → −、−− → +、おわりの +0 は消す（$ … $ の中だけ。数の計算の途中の 0 や 1 はそのまま）
-const TERM = "(?:[a-zA-Z](?![a-zA-Z])(?:\\^(?:\\d|\\{[^{}]*\\}))?)";
-const RULES = [[/\+\s*-/g, "-"], [/-\s*-/g, "+"],
-  [new RegExp(`(?<=[\\w})])\\s*[-+]\\s*0${TERM}`, "g"), ""], [new RegExp(`(^|=)\\s*0${TERM}$`, "g"), "$10"],
-  [/(^|[-+=<>(（\s])1(?=[a-zA-Z](?![a-zA-Z]))/g, "$1"], [/(?<=[a-zA-Z}\d])\s*\+\s*0(?=$|\s*=\s*0$)/g, (m, i, all) => (/[a-zA-Z]/.test(all.replace(/\\[a-zA-Z]+/g, "")) ? "" : m)],
-  [/(?<=[^_]\{|\\(?:sin|cos|tan)\^2\s?)1(?=[a-zA-Z](?![a-zA-Z]))/g, ""]];
-export const tidyTex = (x) => String(x).split("$").map((g, i) => (i % 2 ? RULES.reduce((t, [a, b]) => t.replace(a, b), g) : g)).join("$");
+// 式の書き方（1x → x、+− → − など）は、日々トレと同じ hibi/tidy.js で整える
 export function makeHibi(key, t, field, seed) {
   const ck = `${t.id}:${seed}`;
   if (!cache.has(ck)) { const p = SRC[t.id].make(t.id, seed); cache.set(ck, { ...p, q: tidyTex(p.q), point: tidyTex(p.point), steps: p.steps.map(tidyTex), course: key, f: t.f, lv: t.lv, field, title: t.title, form: p.form.replace(/<br>/g, "。"), opts: p.opts ?? {} }); }

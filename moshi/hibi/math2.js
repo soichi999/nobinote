@@ -87,7 +87,7 @@ add("x2-complex", "num", "Ⅱ", 1, "複素数の計算", (t, F) => {
   return {
     q: `$(${z(a, b)})(${z(c, d)})$ を計算し、$a+bi$（$a,\\ b$ は実数）の形で表せ。`,
     form: `$${F.n(re)}+(${F.n(im)})i$`,
-    steps: [`展開して $i^2=-1$ を使う`, `実部：$${a}\\times${c}-${b}\\times(${d})=${re}$`, `虚部：$${a}\\times(${d})+${b}\\times${c}=${im}$`],
+    steps: [`展開して $i^2=-1$ を使う`, `実部：$${a}\\times${pn(c)}-${b}\\times${pn(d)}=${re}$`, `虚部：$${a}\\times${pn(d)}+${b}\\times${pn(c)}=${im}$`],
     point: "$i^2=-1$ を忘れると実部の符号がずれる。",
   };
 });
@@ -245,7 +245,7 @@ add("x2-expeq", "func", "Ⅱ", 3, "指数方程式（おきかえ）", (t, F) =>
   // (b^x)^2 - (b^k - neg) b^x - b^k·neg = 0 → (t - b^k)(t + neg) = 0
   const B = b ** k, s = B - neg, P = B * neg;
   return {
-    q: `方程式 $${b * b}^{x}${s ? (s > 0 ? "-" : "+") + (Math.abs(s) === 1 ? "" : Math.abs(s)) + "\\cdot" + b + "^{x}" : ""}-${P}=0$ を解け。`,
+    q: `方程式 $${b * b}^{x}${s ? (s > 0 ? "-" : "+") + (Math.abs(s) === 1 ? "" : Math.abs(s) + "\\cdot") + b + "^{x}" : ""}-${P}=0$ を解け。`,
     form: `$x=${F.n(k)}$`,
     steps: [`$${b}^x=X$ とおくと $X>0$ で $X^2${s ? (s > 0 ? "-" : "+") + Math.abs(s) + "X" : ""}-${P}=0$`, `$(X-${B})(X+${neg})=0$、$X>0$ より $X=${B}$`, `$${b}^x=${B}$ より $x=${k}$`],
     point: "おきかえたら $X>0$ の条件を忘れない（負の解は捨てる）。",
@@ -557,7 +557,7 @@ add("x3-limsin", "seq", "Ⅲ", 1, "$\\dfrac{\\sin x}{x}$ の極限", (t, F) => {
   need(a !== b);
   const v = fr(a, b);
   return {
-    q: `$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin${a === 1 ? "" : a}x}{${b === 1 ? "" : b}x}$ を求めよ。`,
+    q: `$\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin ${a === 1 ? "" : a}x}{${b === 1 ? "" : b}x}$ を求めよ。`,
     form: `$${F.f(v)}$`,
     steps: [`$\\dfrac{\\sin${a}x}{${b}x}=\\dfrac{${a}}{${b}}\\cdot\\dfrac{\\sin${a}x}{${a}x}$`, `$\\dfrac{\\sin${a}x}{${a}x}\\to1$ なので $${ftex(v)}$`],
     point: "$\\displaystyle\\lim_{\\theta\\to0}\\dfrac{\\sin\\theta}{\\theta}=1$。角と分母をそろえる。",
@@ -660,7 +660,7 @@ add("x3-maxlog", "diff", "Ⅲ", 3, "$\\dfrac{\\log x}{x^n}$ の最大値", (t, F
   return {
     q: `$x>0$ で、関数 $f(x)=\\dfrac{\\log x}{x${n === 1 ? "" : "^{" + n + "}"}}$ の最大値を求めよ。`,
     form: `$\\dfrac{${F.n(1)}}{${F.n(n)}e}$`,
-    steps: [`$f'(x)=\\dfrac{1-${n === 1 ? "" : n}\\log x}{x^{${n + 1}}}$`, `$\\log x=\\dfrac{1}{${n}}$、つまり $x=e^{\\frac{1}{${n}}}$ で最大`, `$f=\\dfrac{1/${n}}{e}=\\dfrac{1}{${n}e}$`],
+    steps: [`$f'(x)=\\dfrac{1-${n === 1 ? "" : n}\\log x}{x^{${n + 1}}}$`, `$\\log x=${ftex([1, n])}$、つまり $x=e^{\\frac{1}{${n}}}$ で最大`, n === 1 ? `$f=\\dfrac{1}{e}$` : `$f=\\dfrac{1/${n}}{e}=\\dfrac{1}{${n}e}$`],
     point: "$\\log x$ の値から $x$ を決めるより、$\\log x$ のまま代入すると楽。",
   };
 });
@@ -670,7 +670,7 @@ add("x3-isin", "integ", "Ⅲ", 1, "三角関数の定積分", (t, F) => {
   const a = t.ri(1, 6);
   const v = fr(2, a);
   return {
-    q: `$\\displaystyle\\int_0^{\\frac{\\pi}{${a}}}\\sin${a === 1 ? "" : a}x\\,dx$ を求めよ。`.replace("\\frac{\\pi}{1}", "\\pi"),
+    q: `$\\displaystyle\\int_0^{\\frac{\\pi}{${a}}}\\sin ${a === 1 ? "" : a}x\\,dx$ を求めよ。`.replace("\\frac{\\pi}{1}", "\\pi"),
     form: `$${F.f(v)}$`,
     steps: [`$\\left[-\\dfrac{1}{${a}}\\cos${a}x\\right]_0^{\\frac{\\pi}{${a}}}=-\\dfrac{1}{${a}}(\\cos\\pi-\\cos0)=${ftex(v)}$`],
     point: "$\\displaystyle\\int\\sin ax\\,dx=-\\dfrac1a\\cos ax+C$。",
@@ -1198,13 +1198,13 @@ add("x5-rootsunity", "cplx", "C", 5, "1の $n$ 乗根の積", (t, F) => {
   return {
     q: `$z=\\cos\\dfrac{2\\pi}{${n}}+i\\sin\\dfrac{2\\pi}{${n}}$ のとき、$(1-z)(1-z^2)\\cdots(1-z^{${n - 1}})$ の値を求めよ。`,
     form: `$${F.n(n)}$`,
-    steps: [`$1,\\ z,\\ z^2,\\ \\dots,\\ z^{${n - 1}}$ は $x^{${n}}=1$ の解`, `$x^{${n}}-1=(x-1)(x-z)\\cdots(x-z^{${n - 1}})$ より $(x-z)\\cdots(x-z^{${n - 1}})=x^{${n - 1}}+\\cdots+x+1$`, `$x=1$ を代入して $${n}$`],
+    steps: [`$1,\\ z,\\ z^2,\\ \\dots,\\ z^{${n - 1}}$ は $x^{${n}}=1$ の解`, `$x^{${n}}-1=(x-1)(x-z)\\cdots(x-z^{${n - 1}})$ より $(x-z)\\cdots(x-z^{${n - 1}})=${n === 3 ? "x^{2}+x+1" : `x^{${n - 1}}+\\cdots+x+1`}$`, `$x=1$ を代入して $${n}$`],
     point: "1の $n$ 乗根は $x^n-1=0$ の解。因数分解された形に代入する。",
     detail: [
       `【方針】$(1-z)(1-z^2)\\cdots$ を1つずつ計算するのは大変です。$z^k$ が「$x^{${n}}=1$ の解」であることに気づくと、多項式の因数分解に1を代入するだけで求まります。`,
       `ド・モアブルの定理より $(z^k)^{${n}}=\\cos2k\\pi+i\\sin2k\\pi=1$。$1,\\ z,\\ \\dots,\\ z^{${n - 1}}$ は単位円を $${n}$ 等分する異なる点なので、$x^{${n}}=1$ の $${n}$ 個の解がすべてそろっています。`,
       `よって $x^{${n}}-1=(x-1)(x-z)(x-z^2)\\cdots(x-z^{${n - 1}})$ と因数分解できます。`,
-      `一方 $x^{${n}}-1=(x-1)(x^{${n - 1}}+x^{${n - 2}}+\\cdots+x+1)$ でもあるので、$x-1$ で割って $(x-z)\\cdots(x-z^{${n - 1}})=x^{${n - 1}}+\\cdots+x+1$。`,
+      `一方 $x^{${n}}-1=(x-1)(${n === 3 ? "x^{2}+x+1" : `x^{${n - 1}}+x^{${n - 2}}+\\cdots+x+1`})$ でもあるので、$x-1$ で割って $(x-z)\\cdots(x-z^{${n - 1}})=${n === 3 ? "x^{2}+x+1" : `x^{${n - 1}}+\\cdots+x+1`}$。`,
       `$x=1$ を代入すると、右辺は $1$ が $${n}$ 個で $${n}$。よって $(1-z)(1-z^2)\\cdots(1-z^{${n - 1}})=${n}$ です。`,
       `【確かめ】同じ考えで $n=2$ なら $z=-1$、$1-(-1)=2$ となり「答え ＝ $n$」が成り立ちます。`,
       `【よくあるまちがい】$x^{${n}}-1=(x-1)(x-z)\\cdots$ に直接 $x=1$ を入れて「$0$」と答えてしまうこと。先に $x-1$ で割っておくのがポイントです。`,

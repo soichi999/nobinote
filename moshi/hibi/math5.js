@@ -18,6 +18,8 @@ const fdiv = ([a, b], [c, d]) => fr(a * d, b * c);
 const fcmp = ([a, b], [c, d]) => a * d - c * b;
 const ftex = ([n, d]) => (d === 1 ? `${n}` : `${n < 0 ? "-" : ""}\\dfrac{${Math.abs(n)}}{${d}}`);
 const fpa = (f) => (f[0] < 0 ? `\\left(${ftex(f)}\\right)` : ftex(f));
+// 分数・負の数の2乗（かっこつき）
+const fsq = (f) => (f[1] === 1 && f[0] >= 0 ? `${f[0]}^2` : `\\left(${ftex(f)}\\right)^2`);
 const C = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
 
 class Form {
@@ -52,6 +54,8 @@ const FT = (list) => {
 };
 const xm = (a, v = "x") => (a === 0 ? v : `${v}${a > 0 ? "-" : "+"}${Math.abs(a)}`);
 const sg = (v) => (v ? (v > 0 ? "+" : "-") + Math.abs(v) : "");
+// 符号つきの項：sv(-3, "x") → -3x、sv(1, "x") → +x、sv(0, "x") → なし（sg のあとに文字を続けると、0 のとき文字だけ残る）
+const sv = (v, s) => (v ? (v > 0 ? "+" : "-") + (Math.abs(v) === 1 ? "" : Math.abs(v)) + s : "");
 const pa = (v) => (v < 0 ? `(${v})` : `${v}`);
 const pit = ([n, d]) => {
   const a = Math.abs(n), sgn = n < 0 ? "-" : "";
@@ -478,7 +482,7 @@ add("x8-ceqtri", "cplx", "C", 4, "正三角形になる条件", (t, F) => {
       `方針：$\\alpha,\\ \\beta$ を直接使わず、正三角形の条件を対称式 $\\alpha^2+\\beta^2+\\gamma^2-\\alpha\\beta-\\beta\\gamma-\\gamma\\alpha=0$ にして、$\\alpha+\\beta$ と $\\alpha\\beta$ で表す。`,
       `理由：$\\omega=\\dfrac{\\gamma-\\alpha}{\\beta-\\alpha}$ が $\\cos\\dfrac{\\pi}{3}\\pm i\\sin\\dfrac{\\pi}{3}$ ⇔ $\\omega^2-\\omega+1=0$。これを $\\alpha,\\ \\beta,\\ \\gamma$ にもどすと上の対称な式になる（どの頂点から見ても同じ形）。`,
       `代入：$\\alpha^2+\\beta^2=(\\alpha+\\beta)^2-2\\alpha\\beta$ なので、式は $(\\alpha+\\beta)^2-3\\alpha\\beta+c^2-(\\alpha+\\beta)c=0$。`,
-      `数値：$\\alpha+\\beta=${2 * a}$、$\\alpha\\beta=${C0}$ より $${4 * a * a}-${3 * C0}+c^2${sg(-2 * a)}c=0$、$(${xm(a, "c")})^2=${9 * m * m}$。`,
+      `数値：$\\alpha+\\beta=${2 * a}$、$\\alpha\\beta=${C0}$ より $${4 * a * a}-${3 * C0}+c^2${sv(-2 * a, "c")}=0$、$(${xm(a, "c")})^2=${9 * m * m}$。`,
       `答え：$c-${pa(a)}=\\pm${3 * m}$ より $c=${c1},\\ ${c2}$。`,
       `面積：$\\alpha,\\ \\beta=${a === 0 ? "" : a}\\pm${mi}$ なので1辺は $${2 * m}\\sqrt3$。面積は $\\dfrac{\\sqrt3}{4}\\times${12 * m * m}=${ar}\\sqrt3$。`,
       `確かめ：C$(${c2})$ と A の距離は $\\sqrt{(${3 * m})^2+(${m === 1 ? "" : m}\\sqrt3)^2}=\\sqrt{${12 * m * m}}=${2 * m}\\sqrt3$ で、1辺と等しい。`,
@@ -941,7 +945,7 @@ add("x8-expmin", "func", "Ⅱ", 4, "a^x+a^{-x} のおきかえと最小値", (t,
       kind === "in"
         ? `$x$ にもどす：$X=${B}^x>0$ とおくと $X^2-${ftex(ha)}X+1=0$。解は $X=${B ** m}$ と $\\dfrac{1}{${B ** m}}$ なので $x=${m}$、$-${m}$。`
         : `$x$ にもどす：$t=2$ は相加・相乗平均の等号のときで、$x=0$。`,
-      `確かめ：${kind === "in" ? `$x=${m}$ を入れると $t=${B ** m}+\\dfrac{1}{${B ** m}}=${ftex(ha)}$、$y=${ftex(ha)}^2-2${aT}\\cdot${ftex(ha)}${sg(b)}=${ftex(mn)}$。` : `$x=0$ を入れると $y=1+1${aT}\\cdot2${sg(b)}=${ftex(mn)}$。`}`,
+      `確かめ：${kind === "in" ? `$x=${m}$ を入れると $t=${B ** m}+\\dfrac{1}{${B ** m}}=${ftex(ha)}$、$y=${fsq(ha)}-2${aT}\\cdot${ftex(ha)}${sg(b)}=${ftex(mn)}$。` : `$x=0$ を入れると $y=1+1${aT}\\cdot2${sg(b)}=${ftex(mn)}$。`}`,
       `よくあるまちがい：$t$ の範囲を考えず、${kind === "in" ? "頂点の値をそのまま使ってよいかを確かめない" : "頂点 $t=" + ftex(ha) + "$ の値を最小値としてしまう（$t\\ge2$ の外）"}。また、$${B * B}^x+${B * B}^{-x}=t^2$ と $-2$ を忘れる。`,
     ],
     v: { B, a, b },
@@ -959,7 +963,7 @@ add("x8-digits2", "func", "Ⅱ", 5, "常用対数で桁数・最高位・小数�
   need(LOG.slice(1).every((x) => Math.abs(f - x) > 0.005 && Math.abs(g - x) > 0.005));
   let lead = 1, li = 1;
   for (let d = 1; d <= 9; d++) { if (LOG[d] < f) lead = d; if (LOG[d] < g) li = d; }
-  const Nt = b ? `2^{${a}}\\cdot3^{${b}}` : `2^{${a}}`;
+  const Nt = b ? `2^{${a}}\\cdot3${b === 1 ? "" : `^{${b}}`}` : `2^{${a}}`;
   const lg = (d) => (d === 10 ? "1" : `\\log_{10}${d}`);
   const v4 = (x) => x.toFixed(4);
   return {

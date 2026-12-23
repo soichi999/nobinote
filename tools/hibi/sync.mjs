@@ -1,13 +1,13 @@
 // 日々トレ（../juken_app）の問題を、ノビノートの moshi/ に取りこむ。
 // 使い方： node tools/hibi/sync.mjs　（日々トレ側の問題を直したら、もう一度動かす）
-// ・数学：app/lib/math2〜7.js と mc.js を moshi/hibi/ にそのままコピー（どれを使うか・難易度は moshi/hibi_math.js）
+// ・数学：app/lib/math2〜7.js と mc.js・tidy.js（式の書き方を整える）を moshi/hibi/ にそのままコピー（どれを使うか・難易度は moshi/hibi_math.js）
 // ・英語：難単語・英文解釈・文法・長文から、ノビノートにないものを選んで moshi/hibi_en.js を作る（難易度は下の表）
 import fs from "fs"; import path from "path"; import { fileURLToPath, pathToFileURL } from "url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.resolve(ROOT, "../juken_app/app/lib"), OUT = path.join(ROOT, "moshi");
 const load = (f) => import(pathToFileURL(path.join(SRC, f)));
 const die = (m) => { console.error("やめました：" + m); process.exit(1); };
 
-for (const f of ["mc", "math2", "math3", "math4", "math5", "math6", "math7"]) {
+for (const f of ["mc", "tidy", "math2", "math3", "math4", "math5", "math6", "math7"]) {
   // math6 の x9-commonroot は、ポイントの文が "…${m}…" のままで数が入らないので、ここで直す（元が直れば何もしない）
   const t = fs.readFileSync(path.join(SRC, f + ".js"), "utf8").replace(/point: "([^"\n]*\$\{m\}[^"\n]*)"/g, "point: `$1`");
   fs.writeFileSync(path.join(OUT, "hibi", f + ".js"), "// 日々トレ（juken_app/app/lib）からコピー。直すときは元を直して tools/hibi/sync.mjs を動かす\n" + t);
