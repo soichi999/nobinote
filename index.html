@@ -310,6 +310,10 @@
             <option value="count">単位ごとにチェック（p.12〜15 など）</option>
             <option value="tettei">徹底基礎演習（ノビボードで解く）</option>
           </optgroup>
+          <optgroup label="共通テスト・英検">
+            <option value="mock">共通テスト型・実力テスト（アプリで解いて自動採点）</option>
+            <option value="eiken">英検2級の長文（ノビボードで解く）</option>
+          </optgroup>
           <optgroup label="毎日の英語（期間中、毎日）">
             <option value="daily-vocab">毎日の英単語</option>
             <option value="daily-en-hard">毎日の難単語</option>
@@ -345,17 +349,23 @@
       <!-- 徹底基礎演習：教材と単元を選び、出す問題を押して選ぶ（ノビボードの解説データから一覧を作る） -->
       <div id="h-tt" hidden>
         <div class="grid">
-          <label>教材
+          <label id="h-tt-src-wrap">教材
             <select id="h-tt-src">
               <option value="1a">数学ⅠA</option>
               <option value="2b">数学ⅡB</option>
               <option value="3c">数学ⅢC</option>
+              <option value="e2" hidden disabled>英検2級の長文</option>
             </select>
           </label>
-          <label>単元<select id="h-tt-unit"></select></label>
+          <label><span id="h-tt-unit-name">単元</span><select id="h-tt-unit"></select></label>
         </div>
         <p class="hint left" id="h-tt-msg"></p>
         <div class="tt-pick" id="h-tt-probs"></div>
+      </div>
+      <!-- 共通テスト型・実力テスト：まるごとでも、大問1つだけでも出せる。提出すると自動で「できた」になる -->
+      <div id="h-mk" hidden>
+        <label>テスト<select id="h-mk-test"></select></label>
+        <p class="hint left" id="h-mk-info"></p>
       </div>
       <div class="grid" id="h-count-numbers" hidden>
         <label>開始<input type="number" id="h-count-from" min="1" value="1"></label>

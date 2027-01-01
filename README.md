@@ -108,6 +108,10 @@
   宿題には `tpl`（教材）・`probs`（問題ID）・`cleared`（終わった問題）を入れる。カードの「ノビボードで解く」で
   `…/nobiboard/?s=<生徒ID>&role=student|teacher&hw=<教材>:<問題ID,…>` を開くと、ノビボードがその問題のページを開き、「解説」で右に問題ごとの解説を出す。
   終わった問題は、生徒がカードの番号を押してチェックする（達成度は チェック数 / 問題数）
+- **宿題：英検2級の長文（ノビボードで解く）**：形式「英検2級の長文」で長文を選び、問題を押して選ぶ。中身は徹底基礎演習と同じしくみ（保存は `type:"tettei"`・`tpl:"e2"`。問題は A18 → 画面では「問18」）
+- **宿題：共通テスト型・実力テスト**：形式「共通テスト型・実力テスト」でテストを選ぶ。共通テスト型は「第1問だけ」のように大問1つでも出せる。
+  宿題（`type:"mock"`, `mockId`, `mref`）と模試の記録（`mocks/{id}`, `hwId`）を同時に作り、期限の変更・削除・「受験前に戻す」は両方に反映する。
+  提出すると自動で採点され、宿題も「できた」になる。やることとカレンダーには宿題の側だけを出す（二重に出さない）
 - **予定**：生徒・保護者・チューターの誰でも追加できる汎用の予定（タイトル・日付・時刻・メモ）。
   カレンダー・日付詳細・下部フィードすべてに反映される。カレンダー上のバッジには「予定」ではなく
   タイトルそのものを表示（収まらない分は省略）
@@ -144,6 +148,11 @@
 - 採点済みになると、全員に合計点・分野別・難易度別の得点率と「復習したい内容」（得点率60%未満の内容）が表示される
 - テストの一覧と各問の分野・内容・難易度・配点は `moshi/catalog.js`、PDFは `moshi/` にある。
   **正解・解説はこのリポジトリに入れない**（公開されるため）
+- **共通テスト型（`kt1`）**：本番と同じ大問4つ・全問必答・70分・100点のオリジナル問題。`catalog.js` の `kyotsu` のテストからは、
+  大問だけのテスト `kt1-s1`〜`kt1-s4`（`base`・`sec`）を app.js が自動で作る（問題・正解・解説はもとのテストのものを使う。成績タブには入れない）。
+  大問だけを解いた生徒には、まるごとの解答PDFは出さない（ほかの大問の答えが見えるため。まるごとを提出したあとに出る）。解説は「答案を見る」で問題ごとに開く。
+  問題データは文章をHTMLで持つ形（`html:true`、各問の `h`）。`[[アイ]]` が解答欄、`[[~ア]]` が2回目以降の欄。`parts` と `pp` で欄のまとまりごとに部分配点。
+  原稿・図・検算・正解・登録の道具は、正解が入るのでこのリポジトリの外（`../nobinote_kyotsu`）に置く
 - 期限はカレンダーにも「模試」として表示され、カレンダー下の日付別一覧にも模試のカード（状態・点数・「模試を開く」ボタン）が出る
 - 生徒向けの使いやすさ：カードに「印刷→解く→写真で提出→結果」の手順を表示。受けていない模試があると
   画面上部に案内、受験中は残り時間のバーを上部に固定表示。写真は撮るたびに送信して一覧で確認・削除でき、
@@ -362,9 +371,11 @@ students/{sid}/plans/{id}           { title, date, time, memo, authorRole }
 students/{sid}/homework/{id}        { title, subject, type, detail, dueDate,
                                        photos[], pdfs[{ name, url }],     // 複数対応（photo/pdfは旧単数形式との互換用）
                                        done,                              // type: tf
-                                       unit, countFrom, countTo, clearedCounts[] } // type: count
+                                       unit, countFrom, countTo, clearedCounts[], // type: count
+                                       tpl, probs[], cleared[],           // type: tettei（tpl: 1a/2b/3c/e2）
+                                       mockId, mref }                     // type: mock（mref＝mocks の id）
 students/{sid}/mocks/{id}           { mockId, mode(web/paper), answers: { 問題id: { 枠: 記号 } }, practice: { 問題id: 正誤 }, dueDate, memo, status, startedAt, submittedAt, gradedAt,
-                                       photoCount, scores: { 問題id: 得点 } }   // status: assigned→started→submitted→grading→graded
+                                       photoCount, scores: { 問題id: 得点 }, hwId }   // status: assigned→started→submitted→grading→graded
 students/{sid}/mocks/{id}/photos/{id} { src, createdAt }   ← 提出した解答用紙の写真
 students/{sid}/books, studyLogs     （旧機能。画面からは外したがデータは残っている）
 students/{sid}/tests/{id}           { examName, date, subject, score, max, deviation }

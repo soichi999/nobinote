@@ -6,7 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 import {
   getFirestore, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-  query, orderBy, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, getDocs
+  query, orderBy, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, getDocs, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getDatabase, ref as rRef, onValue as rOnValue, set as rSet, serverTimestamp as rNow } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { SUBJECTS, SUBJECT_GROUPS, subjectLabel, subjectColor, subjectOptionsHTML, subjectPickerHTML } from "./subjects.js";
@@ -95,8 +95,20 @@ $("h-type").addEventListener("change", () => {
   $("h-daily-range").hidden = !daily;
   $("h-start-wrap").hidden = !daily;
   $("h-pdf-wrap").hidden = !!daily;
-  $("h-tt").hidden = ty !== "tettei";
-  if (ty === "tettei") { $("h-subject").value = "math"; ttFillForm(true); } else ttSel.clear();
+  $("h-tt").hidden = !isTT(ty);
+  $("h-mk").hidden = ty !== "mock";
+  if (ty === "mock") $("h-pdf-wrap").hidden = true;
+  // 前の形式で自動で入ったタイトルは、形式を変えたら消す
+  const at = $("h-title").value.trim();
+  if (!editingHwId && (Object.values(TT_BOOK).some(b => at.startsWith(b.name)) || MOCKS_ALL.some(m => m.title === at))) $("h-title").value = "";
+  if (isTT(ty)) {
+    // 英検は教材が1つなので、教材の欄は出さない
+    const ek = ty === "eiken", src = $("h-tt-src");
+    if (ek !== (src.value === "e2")) { src.value = ek ? "e2" : "1a"; ttSel.clear(); }
+    $("h-tt-src-wrap").hidden = ek; $("h-tt-unit-name").textContent = ek ? "長文" : "単元";
+    $("h-subject").value = TT_BOOK[src.value].subject; ttFillForm(true);
+  } else ttSel.clear();
+  if (ty === "mock") hwMockInfo();
   if (daily) {
     if (!$("h-start").value) hwSetWeek();
     $("h-subject").value = daily.subject;
@@ -114,6 +126,21 @@ $("h-unit-select").addEventListener("change", () => {
 
 // 毎日の数の上限：数学は1日30問まで（それ以上は作らないので、宿題も30まで）
 const hwQuotaMax = (type) => (DAILY_HW[type]?.subject === "math" ? 30 : 100);
+
+// 宿題で出す模試（共通テスト型・実力テスト）：選んだテストの範囲・時間・点数を出し、タイトルと教科を入れる
+function hwMockInfo() {
+  const m = mockDef($("h-mk-test").value), tt = $("h-title").value.trim();
+  $("h-mk-info").textContent = `${m.scope}／${m.minutes}分／${m.total}点`;
+  $("h-subject").value = m.subject === "english" ? "english" : "math";
+  if (!tt || MOCKS_ALL.some(x => x.title === tt)) $("h-title").value = m.title;
+}
+$("h-mk-test").addEventListener("change", hwMockInfo);
+// 編集中は、模試の宿題とほかの形式を行き来できない（受験の記録とつながっているため）
+function hwLockMock(r) {
+  const on = r?.type === "mock";
+  $("h-type").disabled = on; $("h-mk-test").disabled = on;
+  $("h-type").querySelector('option[value="mock"]').disabled = !!r && !on;
+}
 
 /* ---------- 起動 ---------- */
 let bootResolve, cfgLoaded = false, studentsLoaded = false;
@@ -387,7 +414,7 @@ function watchAll() {
     if (homework.some(r => r.type === "daily-math")) { renderHomework(); renderCalendarFeed(); }
   }));
   watchExtMath();
-  sub("mocks", "dueDate", "desc", rows => { mocks = rows; renderMocks(); renderCalendars(); renderCalendarFeed(); renderTests(); });
+  sub("mocks", "dueDate", "desc", rows => { mocks = rows; renderMocks(); if (homework.some(h => h.type === "mock")) renderHomework(); renderCalendars(); renderCalendarFeed(); renderTests(); });
   sub("schedule", "date", "asc", rows => { schedule = rows; renderHomework(); renderCalendarFeed(); renderCalendars(); });
   sub("plans", "date", "asc", rows => { plans = rows; renderCalendarFeed(); renderCalendars(); });
   sub("tuition", "createdAt", "desc", rows => { tuition = rows; renderTuition(); });
@@ -427,38 +454,43 @@ const hwQuota = (r) => Number(r.quota) || 0;
    問題の一覧はノビボードの解説データ（kaisetsu/<教材>.json の items：A1, C3 …）から作る。
    宿題には tpl（教材）と probs（問題ID）を入れ、終わった問題は cleared に入れる。
    「ノビボードで解く」で ?hw=<教材>:<問題ID,…> をつけて開くと、ノビボードがその問題のページと解説を出す */
-const TT_NAME = { "1a": "ⅠA", "2b": "ⅡB", "3c": "ⅢC" };
+// 教材：name＝宿題のタイトルに使う名前、unit＝問題の分け方（英検は長文ごと）、label＝問題の呼び方
+const TT_BOOK = {
+  "1a": { name: "徹底基礎演習ⅠA", subject: "math" }, "2b": { name: "徹底基礎演習ⅡB", subject: "math" }, "3c": { name: "徹底基礎演習ⅢC", subject: "math" },
+  "e2": { name: "英検2級の長文", subject: "english", unit: (id, s) => s.match(/^長文\d+(（[^）]*）)?/)?.[0] ?? "その他", plain: true },
+};
+const isTT = (ty) => ty === "tettei" || ty === "eiken";   // フォームの形式。英検も、保存するときは type: "tettei"（tpl: "e2"）
 const ttData = {}, ttLoading = {};
 function ttLoad(src) {
   if (ttData[src]) return Promise.resolve(ttData[src]);
   return ttLoading[src] ??= fetch(`${BOARD_URL}kaisetsu/${src}.json`, { cache: "no-cache" })
     .then(r => (r.ok ? r.json() : null))
-    .then(d => d?.items ? (ttData[src] = Object.entries(d.items).map(([id, v]) => ({ id, unit: id.match(/^[A-Z]+/)?.[0] ?? "", no: id.replace(/^[A-Z]+/, ""), s: v.s ?? "" }))) : null)
+    .then(d => d?.items ? (ttData[src] = Object.entries(d.items).map(([id, v]) => ({ id, unit: TT_BOOK[src]?.unit?.(id, v.s ?? "") ?? id.match(/^[A-Z]+/)?.[0] ?? "", no: id.replace(/^[A-Z]+/, ""), s: v.s ?? "" }))) : null)
     .catch(() => null).finally(() => { delete ttLoading[src]; });
 }
-const ttLabel = (id) => id.replace(/^([A-Z]+)(\d+)$/, "$1問$2");
+const ttLabel = (id, src) => id.replace(/^([A-Z]+)(\d+)$/, TT_BOOK[src]?.plain ? "問$2" : "$1問$2");
 // 「C問3〜5」「C問3・D問1」のように短く
-function ttRangeText(ids) {
-  const parts = [];
+function ttRangeText(ids, src) {
+  const parts = [], plain = TT_BOOK[src]?.plain;
   for (const id of ids) {
     const m = id.match(/^([A-Z]+)(\d+)$/), last = parts[parts.length - 1];
-    if (m && last && last.u === m[1] && last.to + 1 === Number(m[2])) last.to++;
+    if (m && last && (plain || last.u === m[1]) && last.to + 1 === Number(m[2])) last.to++;
     else parts.push(m ? { u: m[1], from: Number(m[2]), to: Number(m[2]) } : { raw: id });
   }
-  return parts.map(p => p.raw ?? `${p.u}問${p.from}${p.to > p.from ? `〜${p.to}` : ""}`).join("・");
+  return parts.map(p => p.raw ?? `${plain ? "" : p.u}問${p.from}${p.to > p.from ? `〜${p.to}` : ""}`).join("・");
 }
 const ttCleared = (r) => (r.cleared ?? []).filter(id => (r.probs ?? []).includes(id));
 let ttSel = new Set();
 async function ttFillForm(keepUnit) {
   const src = $("h-tt-src").value, list = await ttLoad(src);
-  if ($("h-tt-src").value !== src || $("h-type").value !== "tettei") return;
+  if ($("h-tt-src").value !== src || !isTT($("h-type").value)) return;
   if (!list) {
     $("h-tt-unit").innerHTML = ""; $("h-tt-probs").innerHTML = "";
-    $("h-tt-msg").textContent = `数学${TT_NAME[src]}の問題は、ノビボードでまだ準備中です。`;
+    $("h-tt-msg").textContent = `${TT_BOOK[src].name}の問題を、ノビボードから読み込めませんでした。`;
     return;
   }
   const units = [...new Set(list.map(x => x.unit))];
-  const want = keepUnit && units.includes($("h-tt-unit").value) ? $("h-tt-unit").value : [...ttSel][0]?.match(/^[A-Z]+/)?.[0];
+  const want = keepUnit && units.includes($("h-tt-unit").value) ? $("h-tt-unit").value : list.find(x => ttSel.has(x.id))?.unit;
   $("h-tt-unit").innerHTML = units.map(u => `<option value="${u}">${u}（${list.filter(x => x.unit === u).length}問）</option>`).join("");
   $("h-tt-unit").value = units.includes(want) ? want : units[0];
   ttRenderProbs();
@@ -469,9 +501,9 @@ function ttRenderProbs() {
   $("h-tt-probs").innerHTML = inUnit.map(x => `<button type="button" class="tt-chip${ttSel.has(x.id) ? " on" : ""}" data-tt-pick="${esc(x.id)}" aria-pressed="${ttSel.has(x.id)}"><b>問${esc(x.no)}</b><small>${esc(x.s.replace(/\$/g, ""))}</small></button>`).join("")
     + (inUnit.length ? `<button type="button" class="small outline tt-all" data-tt-all>${all ? "この単元を外す" : "この単元を全部"}</button>` : "");
   const ids = list.filter(x => ttSel.has(x.id)).map(x => x.id);
-  $("h-tt-msg").textContent = ids.length ? `選んだ問題：${ttRangeText(ids)}（${ids.length}問）` : "出す問題を押して選んでください（ほかの単元もまぜられます）";
+  $("h-tt-msg").textContent = ids.length ? `選んだ問題：${ttRangeText(ids, src)}（${ids.length}問）` : "出す問題を押して選んでください（ほかの単元もまぜられます）";
   const tt = $("h-title").value.trim();
-  if (!tt || tt.startsWith("徹底基礎演習")) $("h-title").value = ids.length ? `徹底基礎演習${TT_NAME[src]} ${ttRangeText(ids)}` : "";
+  if (!tt || Object.values(TT_BOOK).some(b => tt.startsWith(b.name))) $("h-title").value = ids.length ? `${TT_BOOK[src].name} ${ttRangeText(ids, src)}` : "";
 }
 $("h-tt-src").addEventListener("change", () => { ttSel.clear(); ttFillForm(false); });
 $("h-tt-unit").addEventListener("change", ttRenderProbs);
@@ -526,9 +558,22 @@ function ttHomeworkHTML(r) {
     <div class="page-grid tt-grid">${probs.map(id => {
       const on = done.includes(id);
       return role === "student"
-        ? `<button type="button" class="page-chip${on ? " on" : ""}" data-tt-toggle="${esc(r.id)}" data-prob="${esc(id)}">${esc(ttLabel(id))}</button>`
-        : `<span class="page-chip${on ? " on" : ""} readonly">${esc(ttLabel(id))}</span>`;
+        ? `<button type="button" class="page-chip${on ? " on" : ""}" data-tt-toggle="${esc(r.id)}" data-prob="${esc(id)}">${esc(ttLabel(id, r.tpl))}</button>`
+        : `<span class="page-chip${on ? " on" : ""} readonly">${esc(ttLabel(id, r.tpl))}</span>`;
     }).join("")}</div></details>`;
+}
+/* 模試の宿題（type: "mock"）：mref＝受験の記録（mocks）の id。提出したら自動で「できた」になる（done も入れるので、通知や集計もそのまま使える） */
+const hwMock = (r) => r?.type === "mock" ? mocks.find(m => m.id === r.mref) : null;
+const mockHw = (id) => homework.find(h => h.type === "mock" && h.mref === id);
+const mockSubmitted = (m) => ["submitted", "grading", "graded"].includes(m?.status);
+function hwMockText(r) {
+  const m = hwMock(r), def = mockDef(r.mockId), st = m?.status === "graded" && def ? mockStats(def, m.scores) : null;
+  return st ? `${st.got}/${st.max}点` : mockSubmitted(m) ? "採点中" : m?.status === "started" ? "受験中" : def ? `${def.minutes}分・${def.total}点` : "";
+}
+function hwMockBtnHTML(r, cls) {
+  const m = hwMock(r); if (!m) return "";
+  const label = mockSubmitted(m) ? "結果を見る" : role !== "student" ? "模試を見る" : m.status === "started" ? "続きから" : "解く";
+  return `<button type="button" class="${cls(role === "student" && !mockSubmitted(m))}" data-feed-mock="${esc(m.id)}">${label}</button>`;
 }
 const hwDayOk = (r, day) => !!day?.done && (day.units ?? day.total ?? 0) >= hwQuota(r);
 const hwDailyDone = (r) => { const days = DAILY_HW[r.type].days() ?? {}; return hwDays(r).filter(d => hwDayOk(r, days[d])); };
@@ -544,6 +589,7 @@ function hwCounts(r) {
 function hwProgress(r) {
   if (DAILY_HW[r.type]) { const n = hwDays(r).length; return n ? Math.round(hwDailyDone(r).length / n * 100) : 0; }
   if (r.type === "tettei") { const n = (r.probs ?? []).length; return n ? Math.round(ttCleared(r).length / n * 100) : 0; }
+  if (r.type === "mock") return r.done || mockSubmitted(hwMock(r)) ? 100 : 0;
   if (r.type === "count") {
     const counts = hwCounts(r);
     const cleared = (r.clearedCounts ?? []).length;
@@ -567,6 +613,7 @@ function hwBadge(r) {
     return `<span class="badge${pct >= 100 ? " done" : ""}">${hwDailyDone(r).length}/${hwDays(r).length}日</span>${pct >= 100 ? "" : soonTag}`;
   }
   if (r.type === "tettei") return `<span class="badge${pct >= 100 ? " done" : ""}">${ttCleared(r).length}/${(r.probs ?? []).length}問</span>`;
+  if (r.type === "mock") return `<span class="badge${pct >= 100 ? " done" : ""}">${hwMockText(r)}</span>`;
   if (r.type === "count") {
     const cleared = (r.clearedCounts ?? []).length, total = hwCounts(r).length;
     return `<span class="badge${pct >= 100 ? " done" : ""}">${cleared}/${total}${esc(r.unit ?? "")}</span>${pct >= 100 ? "" : soonTag}`;
@@ -639,6 +686,9 @@ function hwRowHTML(r) {
   } else if (r.type === "tettei") {
     sub += `・${ttCleared(r).length}/${(r.probs ?? []).length}問`;
     if (student && !over) side = `<button type="button" class="small primary" data-tt-board="${esc(r.id)}">ボードで解く</button>`;
+  } else if (r.type === "mock") {
+    sub += `・${hwMockText(r)}`;
+    side = hwMockBtnHTML(r, (main) => `small ${main ? "primary" : "outline"}`);
   } else if (r.type === "count") {
     sub += `・${(r.clearedCounts ?? []).length}/${hwCounts(r).length}${esc(r.unit ?? "")}`;
     if (student && !over) side = `<button type="button" class="small outline" data-row-open>チェック</button>`;
@@ -653,12 +703,12 @@ function hwRowBodyHTML(r) {
     ${pdfs.length ? `<div class="pdf-list">${pdfs.map((p, i) => `<p><a href="${esc(p.url)}" class="zoom-link pdf-open-link">${ICON_CLIP}${esc(p.name || `添付PDF${i + 1}`)}</a></p>`).join("")}</div>` : ""}
     ${DAILY_HW[r.type] ? hwDaysHTML(r) : r.type === "tettei" ? `<p class="todo-hint">${student ? "終わった問題を押すとチェックが付きます" : "青い問題が終わったところです"}</p>
       <div class="page-grid tt-grid">${(r.probs ?? []).map(id => { const on = ttCleared(r).includes(id);
-        return student ? `<button type="button" class="page-chip${on ? " on" : ""}" data-tt-toggle="${esc(r.id)}" data-prob="${esc(id)}">${esc(ttLabel(id))}</button>` : `<span class="page-chip${on ? " on" : ""} readonly">${esc(ttLabel(id))}</span>`; }).join("")}</div>`
+        return student ? `<button type="button" class="page-chip${on ? " on" : ""}" data-tt-toggle="${esc(r.id)}" data-prob="${esc(id)}">${esc(ttLabel(id, r.tpl))}</button>` : `<span class="page-chip${on ? " on" : ""} readonly">${esc(ttLabel(id, r.tpl))}</span>`; }).join("")}</div>`
       : r.type === "count" ? `<p class="todo-hint">${student ? "終わった番号を押すとチェックが付きます" : "青い番号が終わったところです"}</p>${nums(hwCounts(r), p => (r.clearedCounts ?? []).includes(p), p => `data-count-toggle="${esc(r.id)}" data-count="${p}"`)}` : ""}
     ${r.question ? `<p class="label">生徒からの質問</p><p class="todo-detail">${esc(r.question)}</p>` : ""}
     ${photos.length ? `<div class="hw-photo-grid">${photos.map(src => `<img class="hw-photo" src="${esc(src)}" alt="提出写真">`).join("")}</div>` : ""}
     ${role === "parent" ? "" : `<div class="actions">
-      ${student && hwOver(r) && r.done ? `<button class="small outline" data-toggle="${esc(r.id)}" data-done="1">まだに戻す</button>` : ""}
+      ${student && hwOver(r) && r.done && r.type !== "mock" ? `<button class="small outline" data-toggle="${esc(r.id)}" data-done="1">まだに戻す</button>` : ""}
       ${role === "tutor" && r.type === "tettei" ? `<button class="small outline" data-tt-board="${esc(r.id)}">ノビボードで見る</button>` : ""}
       <button class="small outline" data-photo="${esc(r.id)}">写真を付ける</button>
       ${student ? `<button class="small outline" data-ask="${esc(r.id)}">先生に質問する</button>`
@@ -728,7 +778,7 @@ function renderHwTab() {
   // 毎週テスト：しめきりの前の日から（終わったら日曜まで）「今日やること」に、それまでは「これからの宿題」に出す
   const wts = wtTodo(), wtOn = wts.filter(w => all || w.group === hwSubject), wtNow = (w) => w.done || w.running || w.due <= tmr;
   wtOn.filter(wtNow).forEach((w, i) => items.push({ o: w.due === t ? 2 : 4, k: w.due + i, done: w.done, html: todoRowHTML(w) }));
-  const mockTodo = mocks.filter(m => mockDef(m.mockId) && (m.status === "started" || ((m.status ?? "assigned") === "assigned" && m.dueDate && m.dueDate <= addDays(t, 2))));
+  const mockTodo = mocks.filter(m => mockDef(m.mockId) && !mockHw(m.id) && (m.status === "started" || ((m.status ?? "assigned") === "assigned" && m.dueDate && m.dueDate <= addDays(t, 2))));
   if (all) mockTodo.forEach(m => { const late = (m.status ?? "assigned") === "assigned" && m.dueDate < t;
     items.push({ o: late ? 0 : 5, k: m.dueDate ?? "", html: todoRowHTML({ mark: late ? "late" : "", title: mockDef(m.mockId).title, sub: `模試・${m.status === "started" ? "とちゅう" : late ? `${fmtMD(m.dueDate)}まで（期限切れ）` : `${fmtMD(m.dueDate)}まで`}`, side: `<button type="button" class="small ${student ? "primary" : "outline"}" data-feed-mock="${esc(m.id)}">開く</button>` }) }); });
   items.sort((a, b) => (!!a.done) - (!!b.done) || a.o - b.o || a.k.localeCompare(b.k));
@@ -807,7 +857,7 @@ function homeworkItemHTML(r) {
             ? `<span class="page-chip${on ? " on" : ""} readonly">${p}</span>`
             : `<button type="button" class="page-chip${on ? " on" : ""}" data-count-toggle="${esc(r.id)}" data-count="${p}">${p}</button>`;
         }).join("")}</div></details>
-      ` : role === "parent" || role === "tutor" ? "" : `
+      ` : r.type === "mock" ? `<div class="actions">${hwMockBtnHTML(r, (main) => main ? "primary" : "small outline")}</div>` : role === "parent" || role === "tutor" ? "" : `
         <div class="actions">
           <button class="${r.done ? "small outline" : "primary"}" data-toggle="${esc(r.id)}" data-done="${r.done ? 1 : 0}">
             ${r.done ? "未完了に戻す" : "完了にする"}</button>
@@ -856,9 +906,12 @@ function hwDailyHTML(r) {
 let editingHwId = null;
 function startEditHomework(r) {
   editingHwId = r.id;
+  hwLockMock(r);
   $("h-title").value = r.title ?? "";
   $("h-subject").value = r.subject ?? "";
-  $("h-type").value = r.type ?? "tf";
+  if (r.type === "tettei") $("h-tt-src").value = r.tpl ?? "1a";
+  if (r.type === "mock") $("h-mk-test").value = r.mockId;
+  $("h-type").value = r.type === "tettei" && r.tpl === "e2" ? "eiken" : r.type ?? "tf";
   $("h-type").dispatchEvent(new Event("change"));
   if (r.type === "count") {
     $("h-unit-select").value = ["問", "ページ", "回"].includes(r.unit) ? r.unit : "custom";
@@ -867,7 +920,7 @@ function startEditHomework(r) {
     $("h-count-from").value = r.countFrom ?? 1;
     $("h-count-to").value = r.countTo ?? 10;
   }
-  if (r.type === "tettei") { $("h-tt-src").value = r.tpl ?? "1a"; ttSel = new Set(r.probs ?? []); ttFillForm(false); }
+  if (r.type === "tettei") { ttSel = new Set(r.probs ?? []); ttFillForm(false); }
   $("h-start").value = r.startDate ?? "";
   if (DAILY_HW[r.type]) { $("h-quota").value = r.quota ?? DAILY_HW[r.type].quota; $("h-quota-unit").textContent = DAILY_HW[r.type].unit; }
   $("h-detail").value = r.detail ?? "";
@@ -899,7 +952,7 @@ $("hw-form").addEventListener("submit", async (e) => {
     alert("PDFは合計750KBまでです。ファイルサイズを小さくするか、枚数を減らしてください。");
     return;
   }
-  const type = $("h-type").value;
+  const form = $("h-type").value, type = form === "eiken" ? "tettei" : form;
   const base = {
     title: $("h-title").value.trim(), subject: $("h-subject").value, type,
     detail: $("h-detail").value.trim(), dueDate: $("h-due").value
@@ -923,6 +976,7 @@ $("hw-form").addEventListener("submit", async (e) => {
     base.countFrom = Number($("h-count-from").value) || 1;
     base.countTo = Number($("h-count-to").value) || base.countFrom;
   }
+  if (type === "mock") base.mockId = $("h-mk-test").value;
   const newPdfs = pdfFiles.length
     ? (await Promise.all(pdfFiles.map(async f => ({ name: f.name, url: await fileToDataUrlRaw(f).catch(() => null) }))))
       .filter(p => p.url)
@@ -931,13 +985,24 @@ $("hw-form").addEventListener("submit", async (e) => {
     if (editingHwId) {
       if (newPdfs.length) base.pdfs = arrayUnion(...newPdfs);
       await updateDoc(doc(db, "students", currentSid, "homework", editingHwId), base);
-      editingHwId = null;
+      const em = hwMock(homework.find(h => h.id === editingHwId));
+      if (em) await updateDoc(mockRef(em.id), { dueDate: base.dueDate, memo: base.detail });
+      editingHwId = null; hwLockMock(null);
       $("h-save-btn").textContent = "追加";
     } else {
       base.question = ""; base.createdAt = serverTimestamp(); base.pdfs = newPdfs;
       if (type === "count") base.clearedCounts = []; else base.done = false;
       if (type === "tettei") base.cleared = [];
-      await addDoc(collection(db, "students", currentSid, "homework"), base);
+      const ref = doc(collection(db, "students", currentSid, "homework"));
+      // 模試の宿題：受験の記録（mocks）を同時に作り、たがいの id を持たせる
+      if (type === "mock") {
+        const mref = doc(collection(db, "students", currentSid, "mocks"));
+        base.mref = mref.id;
+        const bt = writeBatch(db);
+        bt.set(mref, { mockId: base.mockId, mode: "web", dueDate: base.dueDate, memo: base.detail, hwId: ref.id, status: "assigned", scores: {}, photoCount: 0, createdAt: serverTimestamp() });
+        bt.set(ref, base);
+        await bt.commit();
+      } else await setDoc(ref, base);
     }
   } catch (err) {
     if (String(err?.message ?? err).includes("longer than")) {
@@ -1245,7 +1310,12 @@ async function handleHomeworkFeedClick(e) {
   const hwRef = (id) => doc(db, "students", currentSid, "homework", id);
   if (t) await updateDoc(hwRef(t.dataset.toggle), { done: t.dataset.done !== "1", doneAt: serverTimestamp() });
   else if (a) { const q = prompt("先生への質問を入力してください"); if (q) await updateDoc(hwRef(a.dataset.ask), { question: q }); }
-  else if (d && confirm("この宿題を削除しますか？")) await deleteDoc(hwRef(d.dataset.del));
+  else if (d && confirm("この宿題を削除しますか？")) {
+    // 模試の宿題：まだ受けていなければ模試も消す。受けたあとは、結果を模試タブに残す
+    const m = hwMock(homework.find(h => h.id === d.dataset.del));
+    await deleteDoc(hwRef(d.dataset.del));
+    if (m && (m.status ?? "assigned") === "assigned") await deleteDoc(mockRef(m.id));
+  }
   else if (p) document.querySelector(`[data-photo-input="${p.dataset.photo}"]`).click();
   else if (ttb) { const r = homework.find(h => h.id === ttb.dataset.ttBoard); if (r) openTab(ttBoardURL(r)); }
   else if (ttt) {
@@ -1433,7 +1503,7 @@ function renderCalendars() {
   schedule.forEach(s => add(s.date, "lesson", s.time || "指導日"));
   plans.forEach(p => add(p.date, "plan", p.title || "予定"));
   if (role === "tutor") tuition.forEach(t => (t.dates ?? []).forEach(d => add(d, "tuition", "月謝")));
-  mocks.forEach(m => { if (m.status !== "graded") add(m.dueDate, "mock", "模試"); });
+  mocks.forEach(m => { if (m.status !== "graded" && !mockHw(m.id)) add(m.dueDate, "mock", "模試"); });
   const marks = {};
   Object.entries(raw).forEach(([date, list]) => {
     const dueCount = list.filter(k => k.kind === "due").length;
@@ -1510,7 +1580,7 @@ function openDayModal(iso) {
       </div>`).join("")}
     </div>`);
   }
-  const dayMocks = mocks.filter(m => m.dueDate === iso);
+  const dayMocks = mocks.filter(m => m.dueDate === iso && !mockHw(m.id));
   if (dayMocks.length) {
     sections.push(`<div class="modal-section"><h4 class="modal-sub">模試の期限</h4>${dayMocks.map(m => `<div class="item">
       <h4>${esc(mockDef(m.mockId)?.title ?? "模試")}</h4><span class="status-chip ${m.status}">${MOCK_STATUS[m.status] ?? ""}</span>
@@ -1535,7 +1605,7 @@ $("day-modal").addEventListener("click", (e) => { if (e.target.id === "day-modal
 // 「宿題を出す」などで新しく開くときは、前に「編集」で開いたまま閉じた内容を消す（前の記録を上書きしないように）
 function resetEditForm(id) {
   if (id === "hw-modal" && editingHwId != null) {
-    editingHwId = null; $("hw-form").reset(); $("h-save-btn").textContent = "追加"; $("h-pdf-current").hidden = true;
+    editingHwId = null; hwLockMock(null); $("hw-form").reset(); $("h-type").dispatchEvent(new Event("change")); $("h-save-btn").textContent = "追加"; $("h-pdf-current").hidden = true;
     $("h-type").dispatchEvent(new Event("change"));
   }
   if (id === "lesson-modal" && editingLessonId != null) { editingLessonId = null; $("lesson-form").reset(); $("l-date").value = today(); $("l-save-btn").textContent = "保存"; }
@@ -1571,12 +1641,22 @@ function fileToDataUrl(file, maxSize = 480, quality = 0.8) {
   });
 }
 /* ---------- 模試（実力テスト：出題 → 受験 → 提出 → 採点 → 弱点分析） ---------- */
-const mockDef = (id) => MOCKS.find(m => m.id === id);
+// 共通テスト型（kyotsu）は、大問1つずつでも出せるように「第2問だけ」などのテストを自動で足す。
+// base＝元のテスト、sec＝大問の番号。問題・正解・解説・PDF は元のものを使う
+const MOCKS_ALL = MOCKS.flatMap(m => !m.kyotsu ? [m] : [m, ...m.secMinutes.map((min, i) => {
+  const items = m.items.filter(it => it.id.startsWith(`${i + 1}-`));
+  return { ...m, id: `${m.id}-s${i + 1}`, base: m.id, sec: i, title: `${m.title} 第${i + 1}問だけ`, scope: m.secScope[i], minutes: min, items, total: items.reduce((a, it) => a + it.pts, 0) };
+})]);
+const mockDef = (id) => MOCKS_ALL.find(m => m.id === id);
+const mockBase = (def) => def.base ?? def.id;   // 正解・解説・PDF を探すときの id
+const mockOptionsHTML = (list) => { const o = (m) => `<option value="${m.id}">${esc(m.title)}</option>`;
+  return `<optgroup label="共通テスト型">${list.filter(m => m.kyotsu).map(o).join("")}</optgroup><optgroup label="実力テスト">${list.filter(m => !m.kyotsu).map(o).join("")}</optgroup>`; };
 const MOCK_STATUS = { assigned: "未受験", started: "受験中", submitted: "採点待ち", grading: "採点中", graded: "採点済み" };
 const mockRef = (id) => doc(db, "students", currentSid, "mocks", id);
 let mockTimer = null;
 
-$("mk-test").innerHTML = MOCKS.map(m => `<option value="${m.id}">${esc(m.title)}</option>`).join("");
+$("mk-test").innerHTML = mockOptionsHTML(MOCKS_ALL);
+$("h-mk-test").innerHTML = mockOptionsHTML(MOCKS_ALL.filter(m => m.web));
 function showMockInfo() {
   const m = mockDef($("mk-test").value);
   $("mk-test-info").textContent = m ? `${m.scope}／${m.minutes}分／${m.items.length}問・${m.total}点` : "";
@@ -1641,6 +1721,13 @@ $("mock-form").addEventListener("submit", async (e) => {
         try { sessionStorage.removeItem("tnote.mockTimeUp." + editingMockId); } catch {}
       }
       await updateDoc(mockRef(editingMockId), data);
+      // 宿題として出した模試なら、宿題のほうも合わせる
+      const hw = mockHw(editingMockId);
+      if (hw) {
+        const nd = mockDef(data.mockId ?? hw.mockId), od = mockDef(hw.mockId);
+        await updateDoc(doc(db, "students", currentSid, "homework", hw.id), { dueDate: data.dueDate, detail: data.memo, mockId: nd.id, subject: nd.subject === "english" ? "english" : "math",
+          ...(hw.title === od?.title ? { title: nd.title } : {}), ...(reset ? { done: false } : {}) });
+      }
     } else {
       await addDoc(collection(db, "students", currentSid, "mocks"), {
         ...base, status: "assigned", scores: {}, photoCount: 0, createdAt: serverTimestamp()
@@ -1759,12 +1846,13 @@ function mockCardHTML(r) {
   const stats = mockStats(def, r.scores);
   const late = st === "assigned" && r.dueDate && r.dueDate < today();
   const afterSubmit = ["submitted", "grading", "graded"].includes(st);
-  const canKey = role === "tutor" || afterSubmit;
+  // 大問だけのテストは、まるごとの解答PDFを出すと、まだ解いていない大問の答えが見える。まるごとを提出したあとだけ出す（解説は「答案を見る」で読める）
+  const canKey = role === "tutor" || (afterSubmit && (!def.base || mocks.some(m => m.mockId === def.base && mockSubmitted(m))));
   const web = isWeb(r);
   const pdfs = `<div class="mock-pdfs">
       <a class="pdf-btn" href="${def.q}" download="${esc(def.title)}_問題用紙.pdf">問題（PDF）</a>
       ${web ? "" : `<a class="pdf-btn" href="${def.a}" download="${esc(def.title)}_解答用紙.pdf">解答用紙（PDF）</a>`}
-      ${canKey ? `<button type="button" class="pdf-btn key" data-mock-key="${esc(def.id)}">解答・解説（PDF）</button>` : ""}
+      ${canKey ? `<button type="button" class="pdf-btn key" data-mock-key="${esc(mockBase(def))}">解答・解説（PDF）</button>` : ""}
     </div>`;
   let body = "";
   if (web) {
@@ -1897,7 +1985,7 @@ function renderTrialCard() {
   box.hidden = role !== "tutor";
   if (role !== "tutor") return;
   box.innerHTML = `<p class="trial-tag">先生用：お試し受験（記録されません・何度でも）</p>
-    <div class="trial-list">${MOCKS.filter(m => m.web).map(m => `<button type="button" class="outline" data-trial-start="${m.id}">${esc(m.title)}</button>`).join("")}</div>`;
+    <div class="trial-list">${MOCKS_ALL.filter(m => m.web && !m.base).map(m => `<button type="button" class="outline" data-trial-start="${m.id}">${esc(m.title)}</button>`).join("")}</div>`;
 }
 $("mock-trial")?.addEventListener("click", (e) => {
   const b = e.target.closest("[data-trial-start]");
@@ -2035,10 +2123,12 @@ $("mock-list").addEventListener("click", async (e) => {
       await updateDoc(mockRef(id), { photoCount: photoCache[id].length });
     }
   } else if ((x = b("mock-del"))) {
-    if (confirm("この模試を削除しますか？（提出写真と採点も消えます）")) {
+    if (confirm(`この模試を削除しますか？（提出写真と採点${mockHw(x.dataset.mockDel) ? "、出した宿題" : ""}も消えます）`)) {
       const id = x.dataset.mockDel;
+      const hw = mockHw(id);
       await deleteMockPhotos(id);
       await deleteDoc(mockRef(id));
+      if (hw) await deleteDoc(doc(db, "students", currentSid, "homework", hw.id));
     }
   } else if ((x = b("mock-photos"))) {
     openMockPhotos(x.dataset.mockPhotos, "mock-photo-body");
@@ -2188,7 +2278,9 @@ function openResult(id) {
 /* ---------- ウェブ受験（マーク式）：画面でマーク → 自動保存 → 提出 → 自動採点 ---------- */
 const isWeb = (r) => r?.mode === "web" && !!mockDef(r?.mockId)?.web;
 const webCache = {};
-const loadWeb = (def) => (webCache[def.id] ??= fetch(def.web).then(res => { if (!res.ok) throw new Error("問題データを読み込めませんでした"); return res.json(); }));
+const loadWeb = (def) => (webCache[def.id] ??= fetch(def.web).then(res => { if (!res.ok) throw new Error("問題データを読み込めませんでした"); return res.json(); })
+  .then(d => def.base ? { ...d, title: def.title, intro: String(d.intro ?? "").replace(/^[^。]*。/, ""), sections: [d.sections[def.sec]] } : d)
+  .catch(err => { delete webCache[def.id]; throw err; }));
 const KATEX_MACROS = { "\\le": "\\leqq", "\\ge": "\\geqq", "\\paren": "\\left(#1\\right)", "\\nCr": "{}_{#1}\\mathrm{C}_{#2}" };
 function renderTex(tex) {
   if (!window.katex) return esc(tex);
@@ -2204,12 +2296,22 @@ function richText(src, labels = []) {
       .replace(blank, (m, l) => labels.includes(l) ? `<span class="blank">${esc(l)}</span>` : m);
   }).join("");
 }
+// 共通テスト型の問題文（自分で作った moshi/web/*.json の h だけに使う）。HTML はそのまま、$…$ は数式。
+// [[アイ]]＝解答欄、[[~ア]]＝同じ欄が2回目以降に出てくるとき。key があれば、欄に正解を入れて見せる（解き直しの「ここまで」用）
+function examHTML(src, key) {
+  const re = /\[\[(~?)([^\]]+)\]\]/g, val = (l) => key ? Array.from(l).map(c => key[c] ?? c).join("") : l;
+  const tex = (g) => { const t = g.replace(re, (m, a, l) => `\\htmlClass{${a || key ? "kbr" : "kb"}}{\\boxed{\\,\\text{${val(l)}}\\,}}`);
+    try { return window.katex.renderToString(t, { throwOnError: false, strict: false, trust: (c) => c.command === "\\htmlClass", macros: { ...KATEX_MACROS } }); } catch { return esc(g); } };
+  return String(src ?? "").split("$").map((g, i) => i % 2 ? tex(g) : g.replace(re, (m, a, l) => `<span class="kbx${a || key ? " re" : ""}">${esc(val(l))}</span>`)).join("");
+}
 function scoreWebItem(item, pts, keyStr, ans) {
   const keyChars = Array.from(keyStr ?? "");
   const labels = item.blanks.map(b => b.label);
   const ok = {};
   labels.forEach((l, i) => { ok[l] = (ans?.[l] ?? "") === keyChars[i]; });
   const groups = item.parts?.length ? item.parts : [labels];
+  // pp＝まとまりごとの配点（共通テスト型）。なければ等分
+  if (item.pp) return { score: groups.reduce((a, g, i) => a + (g.every(l => ok[l]) ? item.pp[i] : 0), 0), ok };
   const good = groups.filter(g => g.every(l => ok[l])).length;
   return { score: Math.round(pts * good / groups.length * 2) / 2, ok };
 }
@@ -2265,12 +2367,13 @@ async function openExam(id, review = false, mode) {
     if (examMode === "exam") examAnswers = id === TRIAL_ID ? (r.answers ?? {}) : mergedAnswers(r);
     else if (examMode === "review") examAnswers = JSON.parse(JSON.stringify(r.answers ?? {}));
     else examAnswers = {};
-    if (examMode !== "exam") examKey = await loadAnswerKey(def.id).catch(() => null);
+    if (examMode !== "exam") examKey = await loadAnswerKey(mockBase(def)).catch(() => null);
+    examExp = examMode === "review" && examData.html && examKey ? await loadExplanations(mockBase(def)).catch(() => null) : null;
     if (examMode === "practice") {
       practiceIds = practiceSet(r, def).map(it => it.id);
       practiceIdx = 0;
       if (!examKey) throw new Error("正解データを読み込めませんでした");
-      examExp = await loadExplanations(def.id);
+      examExp = await loadExplanations(mockBase(def));
     }
   } catch (err) {
     $("exam-body").innerHTML = `<p class="error">${esc(err?.message ?? err)}</p>`;
@@ -2288,6 +2391,7 @@ function closeExam() {
 }
 $("exam-close").addEventListener("click", closeExam);
 
+const expHTML = (it, exp) => it.h ? String(exp).split("\n").map(l => `<p>${examHTML(l)}</p>`).join("") : richText(exp);
 // 復習で出す問題：まちがえた（部分点を含む）問題と、得点率の低い内容の問題
 function practiceSet(r, def) {
   const s = mockStats(def, r.scores);
@@ -2365,7 +2469,7 @@ function itemHTML(it, metaById) {
   const single = it.blanks.length === 1 && !it.t;
   let q = it.q;
   if (single) q = String(q).replace(/[（(]\s*ア\s*[)）]/g, "〔空所〕");
-  const qHTML = richText(q, single ? [] : labels).replace(/〔空所〕/g, `<span class="ans-blank"></span>`);
+  const qHTML = it.h ? "" : richText(q, single ? [] : labels).replace(/〔空所〕/g, `<span class="ans-blank"></span>`);
   const choices = it.choices ? `<ol class="exam-choices">${it.choices.map((c, i) => `<li><span class="cnum">${i + 1}</span>${richText(c)}</li>`).join("")}</ol>` : "";
   const notes = it.notes ? `<div class="exam-notes">${it.notes.map(n => `<p>${richText(n)}</p>`).join("")}</div>` : "";
   // 枠だけの型（選択問題）は、マーク欄と同じなので表示しない
@@ -2386,11 +2490,20 @@ function itemHTML(it, metaById) {
     <div class="exam-q"><span class="exam-no">${esc(it.no)}</span>
       <span class="exam-tag">${esc(tagLabel(metaById[it.id]?.field, metaById[it.id]?.tag))}</span>
       ${res ? `<span class="exam-res ${mark}">${mark === "ok" ? "正解" : mark === "part" ? "部分点" : "不正解"}${examMode === "review" ? ` ${res.score}/${pts}` : ""}</span>` : ""}
-      <div>${qHTML}</div></div>
-    ${choices}${notes}${t}
+      ${it.h ? "" : `<div>${qHTML}</div>`}</div>
+    ${it.h ? `<div class="kt">${examHTML(it.h)}</div>` : ""}${choices}${notes}${t}
     <div class="marks">${rows}</div>
     ${practiceBtns}
   </article>`;
+}
+// 共通テスト型の解き直し：同じ中問の、この設問より前の部分（答えを入れたもの）を読めるようにする
+function ktBeforeHTML(sec, it) {
+  if (!it.h) return "";
+  const before = sec.items.slice(0, sec.items.indexOf(it)).filter(x => (x.g ?? "") === (it.g ?? ""));
+  if (!before.length) return "";
+  return `<details class="pr-passage" open><summary>ここまでの問題（答え入り）</summary><div class="exam-item kt">${before.map(x => {
+    const chars = Array.from(examKey?.[x.id] ?? ""); return examHTML(x.h, Object.fromEntries(x.blanks.map((b, i) => [b.label, b.opts[0] === "0" ? CIRC[chars[i]] ?? chars[i] : chars[i]])));
+  }).join("")}</div></details>`;
 }
 // 解き直し：1問ずつ出題 → 答え合わせ → その問題の解説 → 次の問題
 function renderPractice(r, def) {
@@ -2428,11 +2541,11 @@ function renderPractice(r, def) {
     <p class="pr-sec">${esc(sec.title)}</p>
     ${sec.instructions ? `<p class="exam-inst">${richText(String(sec.instructions).replace(/[（(]\s*ア\s*[)）]/g, "空所"))}</p>` : ""}
     ${sec.passage ? `<details class="pr-passage" open><summary>本文</summary><div class="exam-passage">${sec.passage.map(pp => `<p>${richText(pp)}</p>`).join("")}</div></details>` : ""}
-    ${itemHTML(it, metaById)}
+    ${ktBeforeHTML(sec, it)}${itemHTML(it, metaById)}
     ${checked ? `<div class="exp-box ${checked.ok ? "ok" : "ng"}">
         <p class="exp-result">${checked.ok ? "正解" : "不正解"}</p>
         <p class="exp-label">解説</p>
-        <div class="exp-text">${exp ? richText(exp) : "この問題の解説は、解答・解説PDFを見てください。"}</div>
+        <div class="exp-text">${exp ? expHTML(it, exp) : "この問題の解説は、解答・解説PDFを見てください。"}</div>
       </div>
       <div class="pr-nav"><button type="button" class="primary big-action" data-pr-next>${last ? "結果を見る" : "次の問題へ →"}</button></div>`
     : `<div class="pr-nav"><button type="button" class="primary big-action" data-pr-check="${esc(id)}">答え合わせ</button></div>`}`;
@@ -2472,7 +2585,7 @@ function renderExam() {
       <h3>${esc(sec.title)}<small class="sec-count">大問 ${examSec + 1}/${secs.length}</small></h3>
       ${sec.instructions ? `<p class="exam-inst">${richText(String(sec.instructions).replace(/[（(]\s*ア\s*[)）]/g, "空所"))}</p>` : ""}
       ${sec.passage ? `<div class="exam-passage">${sec.passage.map(pp => `<p>${richText(pp)}</p>`).join("")}</div>` : ""}
-      ${sec.items.map(it => itemHTML(it, metaById)).join("")}
+      ${sec.items.map(it => itemHTML(it, metaById) + (examMode === "review" && examExp?.[it.id] ? `<details class="rv-exp"><summary>解説</summary><div class="exp-text">${expHTML(it, examExp[it.id])}</div></details>` : "")).join("")}
     </section>
     <div class="sec-pager">${prev}${next}</div>`;
   $("exam-body").scrollTop = 0;
@@ -2579,6 +2692,8 @@ async function submitWeb(id, auto) {
   const answers = id === examMockId ? examAnswers : mergedAnswers(r);
   try {
     await updateDoc(mockRef(id), { answers, status: "submitted", submittedAt: Date.now(), autoSubmitted: !!auto });
+    const hw = mockHw(id);
+    if (hw) updateDoc(doc(db, "students", currentSid, "homework", hw.id), { done: true, doneAt: serverTimestamp() }).catch(() => {});
     try { localStorage.removeItem(backupKey(id)); } catch {}
   } catch (err) {
     submittingIds.delete(id);
@@ -2593,7 +2708,7 @@ async function submitWeb(id, auto) {
 async function submitTrial() {
   const def = mockDef(trialMock.mockId);
   try {
-    const [data, key] = await Promise.all([loadWeb(def), loadAnswerKey(def.id)]);
+    const [data, key] = await Promise.all([loadWeb(def), loadAnswerKey(mockBase(def))]);
     const metaById = Object.fromEntries(def.items.map(i => [i.id, i]));
     const scores = {};
     data.sections.forEach(sec => sec.items.forEach(it => {
@@ -2614,7 +2729,7 @@ async function autoGrade(id, showError, answersOverride) {
   const r = mocks.find(m => m.id === id), def = mockDef(r?.mockId);
   if (!def?.web) return;
   try {
-    const [data, key] = await Promise.all([loadWeb(def), loadAnswerKey(def.id)]);
+    const [data, key] = await Promise.all([loadWeb(def), loadAnswerKey(mockBase(def))]);
     const answers = answersOverride ?? r.answers ?? {};
     const metaById = Object.fromEntries(def.items.map(i => [i.id, i]));
     const scores = {};
@@ -4963,7 +5078,7 @@ function mockTestRows() {
   const isoOf = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   return mocks.filter(m => m.status === "graded").map(m => {
     const def = mockDef(m.mockId);
-    if (!def) return null;
+    if (!def || def.base) return null;
     const st = mockStats(def, m.scores);
     const series = MOCK_SERIES[def.id] ?? def.id;
     return { id: "mock-" + m.id, mockRow: true, series, examName: MOCK_SERIES_NAME[series] ?? def.title, partName: def.title,
@@ -4999,7 +5114,7 @@ function renderTests() {
     if (ex.mock) {
       const got = ex.rows.reduce((s, r) => s + r.score, 0), max = ex.rows.reduce((s, r) => s + r.max, 0);
       const parts = Object.entries(MOCK_SERIES).filter(([, v]) => v === ex.rows[0].series).length || ex.rows.length;
-      const order = (r) => MOCKS.findIndex(m => m.title === r.partName);
+      const order = (r) => MOCKS_ALL.findIndex(m => m.title === r.partName);
       const rows = [...ex.rows].sort((a, b) => order(a) - order(b));
       return `<article class="item">
         <div class="meta"><span class="date">${fmtDate(ex.date)}</span><span class="label">${esc(name)}</span></div>
