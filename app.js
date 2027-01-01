@@ -2299,10 +2299,10 @@ function richText(src, labels = []) {
 // 共通テスト型の問題文（自分で作った moshi/web/*.json の h だけに使う）。HTML はそのまま、$…$ は数式。
 // [[アイ]]＝解答欄、[[~ア]]＝同じ欄が2回目以降に出てくるとき。key があれば、欄に正解を入れて見せる（解き直しの「ここまで」用）
 function examHTML(src, key) {
-  const re = /\[\[(~?)([^\]]+)\]\]/g, val = (l) => key ? Array.from(l).map(c => key[c] ?? c).join("") : l;
-  const tex = (g) => { const t = g.replace(re, (m, a, l) => `\\htmlClass{${a || key ? "kbr" : "kb"}}{\\boxed{\\,\\text{${val(l)}}\\,}}`);
+  const re = /\[\[(~?)(=?)([^\]]+)\]\]/g, val = (l) => key ? Array.from(l).map(c => key[c] ?? c).join("") : l;
+  const tex = (g) => { const t = g.replace(re, (m, a, d, l) => `\\htmlClass{${a || key ? "kbr" : "kb"}${d ? " kbd" : ""}}{\\boxed{\\,\\text{${val(l)}}\\,}}`);
     try { return window.katex.renderToString(t, { throwOnError: false, strict: false, trust: (c) => c.command === "\\htmlClass", macros: { ...KATEX_MACROS } }); } catch { return esc(g); } };
-  return String(src ?? "").split("$").map((g, i) => i % 2 ? tex(g) : g.replace(re, (m, a, l) => `<span class="kbx${a || key ? " re" : ""}">${esc(val(l))}</span>`)).join("");
+  return String(src ?? "").split("$").map((g, i) => i % 2 ? tex(g) : g.replace(re, (m, a, d, l) => `<span class="kbx${a || key ? " re" : ""}${d ? " kbd" : ""}">${esc(val(l))}</span>`)).join("");
 }
 function scoreWebItem(item, pts, keyStr, ans) {
   const keyChars = Array.from(keyStr ?? "");

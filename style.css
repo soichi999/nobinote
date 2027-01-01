@@ -1576,17 +1576,19 @@ button.wt-sec.on{border-color:var(--navy);background:var(--navy);color:#fff}
 .kt .katex{font-size:1.06em;white-space:nowrap}
 .kbx{display:inline-block;min-width:2.1em;padding:0 .4em;border:1.6px solid currentColor;text-align:center;line-height:1.5;font-family:sans-serif;font-size:.84em;font-weight:700}
 .kbx.re{border-width:.8px;font-weight:400}
+/* 解答群から選ぶ欄は、本番と同じ二重の枠 */
+.kbx.kbd{min-width:2.6em;padding:.08em .5em;outline:.8px solid currentColor;outline-offset:-4px}.kbx.re.kbd{outline-width:.6px;outline-offset:-4px}.kbd .fbox{outline:.8px solid currentColor;outline-offset:-4px}
 .kb .fbox{border-width:1.6px!important}.kbr .fbox{border-width:.8px!important}.kb .text,.kbr .text{font-family:sans-serif;font-size:.82em}.kb .text{font-weight:700}
-.kt .kg,.kt .box{border:1px solid currentColor;padding:.35rem .8rem;margin:.6rem 0}
-.kt .kgl{list-style:none;margin:0;padding:0;display:grid;gap:.25rem .8rem}.kt .kgl li{display:flex;gap:.5rem;align-items:baseline}
-.kt .c2{grid-template-columns:repeat(2,1fr)}.kt .c3{grid-template-columns:repeat(3,1fr)}.kt .c4{grid-template-columns:repeat(4,1fr)}.kt .c6{grid-template-columns:repeat(6,1fr)}
+.kt .box,.kt .kbox,.kt .kgl{border:1px solid currentColor;padding:.35rem .8rem}.kt .kg,.kt .box{margin:.6rem 0}.kt .kgt{margin-bottom:.3rem}
+.kt .kgl{list-style:none;margin:0;display:grid;gap:.25rem .8rem}.kt .kgl li{display:flex;gap:.5rem;align-items:baseline}
+.kt .c2{grid-template-columns:repeat(2,1fr)}.kt .c3{grid-template-columns:repeat(3,1fr)}.kt .c4{grid-template-columns:repeat(4,1fr)}.kt .c5{grid-template-columns:repeat(5,1fr)}.kt .c6{grid-template-columns:repeat(6,1fr)}
 .kt .kfig{display:block;width:100%;height:auto;margin:.6rem auto;background:#fff}.kt .cap{text-align:center;font-size:.85rem}
 .kt .ktw{overflow-x:auto}.kt .ktb{border-collapse:collapse;margin:.5rem auto;font-size:.9rem;line-height:1.6;white-space:nowrap}.kt .ktb td{border:1px solid currentColor;padding:.1rem .5rem;text-align:center}
 .kt .talk p{display:flex;gap:.3rem}.kt .talk b{flex:none}
 .exp-text p{margin:.3rem 0;overflow-x:auto;overflow-y:hidden;padding:.1rem 0}.exp-text p .katex{white-space:nowrap;display:inline-block;padding:.22em 0}
 @media (max-width:600px){
-  .kt{font-size:.95rem}.kt .kg,.kt .box{padding:.3rem .55rem}
-  .kt .c3,.kt .c4{grid-template-columns:repeat(2,1fr)}.kt .c6{grid-template-columns:repeat(3,1fr)}
+  .kt{font-size:.95rem}.kt .box,.kt .kbox,.kt .kgl{padding:.3rem .55rem}
+  .kt .c3,.kt .c4{grid-template-columns:repeat(2,1fr)}.kt .c5,.kt .c6{grid-template-columns:repeat(3,1fr)}
   .kt .ktb{font-size:.78rem}.kt .ktb td{padding:.1rem .32rem}
 }
 .rv-exp{margin:-.3rem 0 1.1rem;padding:0 .2rem}.rv-exp summary{cursor:pointer;font-weight:700;color:var(--blue);font-size:.88rem;padding:.5rem 0}
